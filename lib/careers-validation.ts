@@ -53,9 +53,9 @@ export function validateCareerApplication(body: Record<string, unknown>): Valida
   }
   const gate = string("microGate");
   if (!["systems", "science"].includes(gate) || (role.gate !== "either" && gate !== role.gate)) {
-    return { ok: false, error: "Choose the micro-gate for your role; Wildcard applicants may choose either.", field: "microGate" };
+    return { ok: false, error: "Choose the technical challenge for your role; Wildcard applicants may choose either.", field: "microGate" };
   }
-  if (string("microGateResponse").length > 4000) return { ok: false, error: "Keep your micro-gate answer under 4,000 characters.", field: "microGateResponse" };
+  if (string("microGateResponse").length > 4000) return { ok: false, error: "Keep your technical challenge answer under 4,000 characters.", field: "microGateResponse" };
   return { ok: true, application: {
     name: string("name"), email: string("email").toLowerCase(), role: role.id,
     artifactUrl: new URL(string("artifactUrl")).href, agency: string("agency"), bsDetector: string("bsDetector"),

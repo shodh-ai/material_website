@@ -81,7 +81,7 @@ export default function ApplicationForm({ selectedRole, onRoleChange }: Props) {
           </fieldset>
           <fieldset className="careers-proof-field" data-proof-field="artifact" disabled={status === "submitting"}>
             <legend>01 — Your #1 shipped artifact</legend>
-            <p id="artifact-help">Link to ONE thing you built, broke, or published: a GitHub repo, paper, kernel benchmark, startup, or deep blog. A real artifact URL is required to submit.</p>
+            <p id="artifact-help">Link to ONE thing you built, broke, or published: a GitHub repo, paper, kernel benchmark, startup, or technical writeup. A real artifact URL is required to submit.</p>
             <label htmlFor="artifact-url">Artifact URL <span aria-hidden="true">*</span></label>
             <input id="artifact-url" name="artifactUrl" type="url" placeholder="https://github.com/you/your-project" autoComplete="url" maxLength={2000} aria-describedby="artifact-help" required />
           </fieldset>
@@ -92,13 +92,13 @@ export default function ApplicationForm({ selectedRole, onRoleChange }: Props) {
             <p id="agency-count" className={`careers-word-count ${agencyWords > PROOF_WORD_LIMIT ? "is-over-limit" : ""}`}>{agencyWords} / {PROOF_WORD_LIMIT} words</p>
           </fieldset>
           <fieldset className="careers-proof-field" data-proof-field="bs-detector" disabled={status === "submitting"}>
-            <legend>03 — The “BS detector”</legend>
+            <legend>03 — Catching a silent failure</legend>
             <label htmlFor="bs-detector">Tell us about a time a model, solver, or test looked green—and how you proved it was actually broken. <span aria-hidden="true">*</span></label>
             <textarea id="bs-detector" name="bsDetector" rows={5} maxLength={4000} value={bsDetector} onChange={(event) => setBsDetector(event.target.value)} aria-describedby="detector-count" aria-invalid={detectorWords > PROOF_WORD_LIMIT} required />
             <p id="detector-count" className={`careers-word-count ${detectorWords > PROOF_WORD_LIMIT ? "is-over-limit" : ""}`}>{detectorWords} / {PROOF_WORD_LIMIT} words</p>
           </fieldset>
           <fieldset className="careers-proof-field" data-proof-field="micro-gate" disabled={status === "submitting"}>
-            <legend>04 — A 15-minute micro-gate</legend>
+            <legend>04 — Technical sanity check</legend>
             <p>Choose one challenge matched to your role. Wildcard applicants can choose either. Spend about 15 minutes; there is no countdown.</p>
             <label htmlFor="micro-gate">Challenge <span aria-hidden="true">*</span></label>
             <select id="micro-gate" name="microGate" value={gate} onChange={(event) => setWildcardGate(event.target.value as MicroGate)} required>

@@ -28,7 +28,7 @@ export const careerRoles = [
     title: "Wildcard — Exceptional Builders / Former Founders",
     skills: "Don’t fit a box? Show us the hardest thing you’ve built from scratch.",
     description: "Bring a problem you have owned from zero to something real. We care about initiative, depth, and proof that you can build under uncertainty.",
-    requirements: ["Show one substantial artifact you personally shipped", "Explain the failures you found and the decisions you owned", "Choose either micro-gate and show how you think"],
+    requirements: ["Show one substantial artifact you personally shipped", "Explain the failures you found and the decisions you owned", "Choose either technical challenge and show how you think"],
     gate: "either",
   },
 ] as const;
