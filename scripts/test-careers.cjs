@@ -39,15 +39,14 @@ function load(file) {
   return module.exports;
 }
 const { validateCareerApplication, countWords } = load("lib/careers-validation.ts");
-const { careerRoles, microGates } = load("lib/careers-application.ts");
+const { careerRoles } = load("lib/careers-application.ts");
 const { POST, GET } = load("app/api/careers/route.ts");
 const { middleware } = load("middleware.ts");
 const { NextRequest } = require("next/server");
 const valid = {
   name: "Verification Candidate", email: "candidate@shodh.ai", role: "gpu-tpu-systems",
   artifactUrl: "https://github.com/shodh-ai/material_website", agency: "I built a working tool.",
-  bsDetector: "I compared the result to an independent reference.", microGate: "systems",
-  microGateResponse: "The host timer measures queued work. I would synchronize the device. I would use device events. I would repeat after warmup.",
+  bsDetector: "I compared the result to an independent reference.",
 };
 function check(condition) { assert.ok(condition); checks += 1; }
 async function request(body, options = {}) {
@@ -60,7 +59,6 @@ async function request(body, options = {}) {
   check((await middleware(new NextRequest("https://shodh.ai/api/careers"))).headers.get("x-middleware-next") === "1");
   check((await middleware(new NextRequest("https://shodh.ai/api/private-unlisted"))).status === 404);
   check(careerRoles.length === 4);
-  check(microGates.systems.code.split("\n").length === 15);
   check(countWords(" one\n two\t three ") === 3);
   check(validateCareerApplication(valid).ok);
   for (const field of Object.keys(valid)) check(!validateCareerApplication({ ...valid, [field]: "" }).ok);
@@ -71,10 +69,10 @@ async function request(body, options = {}) {
     check(validateCareerApplication({ ...valid, [field]: "word ".repeat(120) }).ok);
     check(!validateCareerApplication({ ...valid, [field]: "word ".repeat(121) }).ok);
   }
-  check(!validateCareerApplication({ ...valid, role: "frontier-models" }).ok);
-  check(validateCareerApplication({ ...valid, role: "frontier-models", microGate: "science" }).ok);
-  for (const microGate of ["science", "systems"]) check(validateCareerApplication({ ...valid, role: "wildcard", microGate }).ok);
-  check(!validateCareerApplication({ ...valid, microGateResponse: "x".repeat(4001) }).ok);
+  // All four roles can submit the remaining proof fields without a technical challenge.
+  for (const role of careerRoles) check(validateCareerApplication({ ...valid, role: role.id }).ok);
+  const legacy = validateCareerApplication({ ...valid, microGate: "systems", microGateResponse: "An old-tab answer." });
+  check(legacy.ok && !("microGate" in legacy.application) && !("microGateResponse" in legacy.application));
   for (const body of [null, [], "{", { ...valid, artifactUrl: "" }, { ...valid, bsDetector: "word ".repeat(121) }]) {
     const response = await request(body);
     check(response.status === 400);
@@ -97,9 +95,11 @@ async function request(body, options = {}) {
     const success = await request(valid);
     check(success.status === 201 && (await success.json()).success);
     const insert = queries.find((query) => query.text.includes("INSERT INTO careers_proof_applications"));
-    for (const value of [valid.name, valid.email, valid.role, valid.artifactUrl, valid.agency, valid.bsDetector, valid.microGate, valid.microGateResponse, microGates.systems.version]) {
+    for (const value of [valid.name, valid.email, valid.role, valid.artifactUrl, valid.agency, valid.bsDetector]) {
       check(insert.values.includes(value));
     }
+    check(insert.text.includes("'not_required'") && insert.text.includes("'not-required-v1'"));
+    check(insert.values.every((value) => value !== undefined && value !== null));
     check(queries.some((query) => query.text.includes("pg_advisory_xact_lock")));
     storage = "limited";
     check((await request(valid)).status === 429);

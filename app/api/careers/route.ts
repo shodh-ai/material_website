@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import { NextRequest, NextResponse } from "next/server";
-import { microGates } from "../../../lib/careers-application";
 import { validateCareerApplication } from "../../../lib/careers-validation";
 
 export const runtime = "nodejs";
@@ -72,14 +71,15 @@ export async function POST(request: NextRequest) {
     `;
     await sql`CREATE INDEX IF NOT EXISTS careers_proof_source_created_idx ON careers_proof_applications (source_hash, created_at DESC)`;
     // Serialize submissions from one source so concurrent requests cannot bypass the limit.
+    // Preserve historical challenge columns without requiring a new answer or changing existing records.
     const [, inserted] = await sql.transaction([
       sql`SELECT pg_advisory_xact_lock(hashtextextended(${sourceHash}, 0))`,
       sql`
         INSERT INTO careers_proof_applications
           (name, email, role, artifact_url, entrepreneurial_agency, bs_detector, micro_gate, micro_gate_version, micro_gate_response, source_hash, user_agent)
         SELECT ${application.name}, ${application.email}, ${application.role}, ${application.artifactUrl},
-          ${application.agency}, ${application.bsDetector}, ${application.microGate}, ${microGates[application.microGate].version},
-          ${application.microGateResponse}, ${sourceHash}, ${userAgent}
+          ${application.agency}, ${application.bsDetector}, 'not_required', 'not-required-v1',
+          '', ${sourceHash}, ${userAgent}
         WHERE (SELECT COUNT(*) FROM careers_proof_applications WHERE source_hash = ${sourceHash} AND created_at > NOW() - INTERVAL '15 minutes') < 5
         RETURNING id
       `,

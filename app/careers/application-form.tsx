@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Check } from "lucide-react";
-import { careerRoles, microGates, PROOF_WORD_LIMIT, type MicroGate } from "../../lib/careers-application";
+import { careerRoles, PROOF_WORD_LIMIT } from "../../lib/careers-application";
 import { countWords, validateCareerApplication } from "../../lib/careers-validation";
 
 type Props = { selectedRole: string; onRoleChange: (role: string) => void };
@@ -10,13 +10,8 @@ type Props = { selectedRole: string; onRoleChange: (role: string) => void };
 export default function ApplicationForm({ selectedRole, onRoleChange }: Props) {
   const [agency, setAgency] = useState("");
   const [bsDetector, setBsDetector] = useState("");
-  const [wildcardGate, setWildcardGate] = useState<MicroGate>("systems");
-  const [gateAnswers, setGateAnswers] = useState({ systems: "", science: "" });
   const [status, setStatus] = useState<"idle" | "submitting" | "success">("idle");
   const [error, setError] = useState("");
-  const role = careerRoles.find((item) => item.id === selectedRole);
-  const gate: MicroGate = role?.gate === "science" ? "science" : role?.gate === "systems" ? "systems" : wildcardGate;
-  const challenge = microGates[gate];
   const agencyWords = countWords(agency);
   const detectorWords = countWords(bsDetector);
   const overLimit = agencyWords > PROOF_WORD_LIMIT || detectorWords > PROOF_WORD_LIMIT;
@@ -56,9 +51,9 @@ export default function ApplicationForm({ selectedRole, onRoleChange }: Props) {
     <section id="apply" className="careers-application" aria-labelledby="application-title">
       <div className="careers-section-heading">
         <div><p className="careers-eyebrow">SHOW YOUR WORK</p><h2 id="application-title">PROOF OF WORK.</h2></div>
-        <p>ONE ARTIFACT. THREE ANSWERS. REAL EVIDENCE.</p>
+        <p>ONE ARTIFACT. TWO ANSWERS. REAL EVIDENCE.</p>
       </div>
-      <p className="careers-application-intro">Skip the résumé. Show us what you shipped, what you owned, and what you proved wrong. Four proof-of-work fields are required, alongside your contact details and role choice. Your answers will be reviewed by the team.</p>
+      <p className="careers-application-intro">Skip the résumé. Show us what you shipped, what you owned, and what you proved wrong. Three proof-of-work fields are required, alongside your contact details and role choice. Your answers will be reviewed by the team.</p>
       {status === "success" ? (
         <div className="careers-application-success" role="status" tabIndex={-1}>
           <Check size={28} aria-hidden="true" /><h3>Application received.</h3>
@@ -96,20 +91,6 @@ export default function ApplicationForm({ selectedRole, onRoleChange }: Props) {
             <label htmlFor="bs-detector">Tell us about a time a model, solver, or test looked green—and how you proved it was actually broken. <span aria-hidden="true">*</span></label>
             <textarea id="bs-detector" name="bsDetector" rows={5} maxLength={4000} value={bsDetector} onChange={(event) => setBsDetector(event.target.value)} aria-describedby="detector-count" aria-invalid={detectorWords > PROOF_WORD_LIMIT} required />
             <p id="detector-count" className={`careers-word-count ${detectorWords > PROOF_WORD_LIMIT ? "is-over-limit" : ""}`}>{detectorWords} / {PROOF_WORD_LIMIT} words</p>
-          </fieldset>
-          <fieldset className="careers-proof-field" data-proof-field="micro-gate" disabled={status === "submitting"}>
-            <legend>04 — Technical sanity check</legend>
-            <p>Choose one challenge matched to your role. Wildcard applicants can choose either. Spend about 15 minutes; there is no countdown.</p>
-            <label htmlFor="micro-gate">Challenge <span aria-hidden="true">*</span></label>
-            <select id="micro-gate" name="microGate" value={gate} onChange={(event) => setWildcardGate(event.target.value as MicroGate)} required>
-              {(["systems", "science"] as const).filter((option) => !role || role.gate === "either" || role.gate === option).map((option) => <option key={option} value={option}>{microGates[option].title}</option>)}
-            </select>
-            <div className="careers-micro-challenge" aria-live="polite">
-              <h3>{challenge.title}</h3>
-              {"code" in challenge ? <pre aria-label="GPU benchmark challenge"><code>{challenge.code}</code></pre> : <blockquote><span>Hypothetical benchmark claim</span>{challenge.claim}</blockquote>}
-              <label htmlFor="micro-gate-response">{challenge.prompt} <span aria-hidden="true">*</span></label>
-            </div>
-            <textarea id="micro-gate-response" name="microGateResponse" rows={7} maxLength={4000} value={gateAnswers[gate]} onChange={(event) => setGateAnswers((answers) => ({ ...answers, [gate]: event.target.value }))} placeholder={gate === "systems" ? "Four sentences: identify the failure, propose a fix, and verify it." : "1. First falsification test\n2. Second falsification test\n3. Third falsification test"} required />
           </fieldset>
           <div className="careers-honeypot" aria-hidden="true"><label>Leave this blank<input name="website" autoComplete="off" tabIndex={-1} /></label></div>
           {error && <p className="careers-form-error" role="alert">{error}</p>}
