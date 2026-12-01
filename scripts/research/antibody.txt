@@ -32,5 +32,3 @@ to coordinates must carry some notion of position. Materials representations hav
 the same trade-oﬀ for periodic crystals. Crystal graphs are invariant but not invertible.30, 31
 Generative models such as CDVAE represent structures through fractional coordinates and a
 1
-
-

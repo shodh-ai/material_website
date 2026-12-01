@@ -35,12 +35,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: "https://shodh.ai/research/LUCAN_Physical_Intelligence_Whitepaper_v3.pdf",
-      lastModified: new Date("2026-09-07T00:00:00.000Z"),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
       url: "https://shodh.ai/world-model",
       lastModified,
       changeFrequency: "monthly",
@@ -51,12 +45,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: "monthly",
       priority: 0.9,
-    },
-    {
-      url: "https://shodh.ai/research/Foundation_World_Model_for_Physical_Intelligence.pdf",
-      lastModified,
-      changeFrequency: "monthly",
-      priority: 0.8,
     },
     {
       url: "https://shodh.ai/materials-discovery",

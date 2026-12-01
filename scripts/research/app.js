@@ -1,9 +1,11 @@
 "use strict";
 const papers = JSON.parse(document.getElementById("paper-data").textContent);
+const engineering = JSON.parse(document.getElementById("engineering-data").textContent);
+const layers = JSON.parse(document.getElementById("layer-data").textContent);
 function legacyRoute() {
-  const match = location.hash.match(/^#paper\/(P\d+)(?:\/read)?$/);
+  const match = location.hash.match(/^#paper\/([A-Za-z0-9_-]+)(?:\/read)?$/);
   if (match) {
-    const paper = papers.find(p => p.id === match[1]);
+    const paper = papers.find((p) => p.id === match[1]);
     if (paper) location.replace("/research/" + paper.slug);
   } else if (location.hash === "#about") location.replace("/research/about");
 }
@@ -11,39 +13,72 @@ legacyRoute();
 window.addEventListener("hashchange", legacyRoute);
 const search = document.getElementById("search");
 if (search) {
-  let domain = "All topics";
-  const filters = document.getElementById("filters");
+  const validLayers = new Set(layers.map((layer) => layer.id));
+  let selectedLayer = "all";
   const reset = document.getElementById("reset-filters");
-  const domains = ["All topics", ...new Set(papers.map(p => p.domain))];
-  document.querySelectorAll("[data-enhanced]").forEach(el => el.hidden = false);
-  function update() {
-    let count = 0;
+  const all = document.getElementById("all-layers");
+  const featured = document.getElementById("featured-papers");
+  const controls = [...document.querySelectorAll("[data-layer]")];
+  document.querySelectorAll("[data-enhanced]").forEach((el) => { el.hidden = false; });
+
+  function fromUrl() {
+    const params = new URLSearchParams(location.search);
+    selectedLayer = validLayers.has(params.get("layer")) ? params.get("layer") : "all";
+    search.value = params.get("q") || "";
+  }
+  function matches(item, query) {
+    const names = (item.layers || []).map((id) => layers.find((layer) => layer.id === id)?.name || id);
+    return (selectedLayer === "all" || item.layers.includes(selectedLayer)) &&
+      [item.title, item.displayTitle, item.description, item.question, item.abstract, item.domain, ...(item.authors || []), ...names].filter(Boolean).join(" ").toLowerCase().includes(query);
+  }
+  function update(writeUrl = true) {
     const query = search.value.trim().toLowerCase();
-    for (const p of papers) {
-      const visible = (domain === "All topics" || p.domain === domain) &&
-        [p.title, p.question, p.abstract, p.domain, ...(p.authors || [])].join(" ").toLowerCase().includes(query);
-      document.querySelector(`[data-paper="${p.id}"]`).hidden = !visible;
-      if (visible) count++;
+    let paperCount = 0, engineeringCount = 0;
+    for (const paper of papers) {
+      const visible = matches(paper, query);
+      const node = document.querySelector(`[data-paper="${paper.id}"]`);
+      if (node) node.hidden = !visible;
+      if (visible) paperCount++;
     }
-    const filtered = domain !== "All topics" || query !== "";
-    document.getElementById("result-count").textContent = filtered ? `${count} of ${papers.length} papers` : `${papers.length} papers`;
+    for (const article of engineering) {
+      const visible = matches(article, query);
+      const node = document.querySelector(`[data-engineering="${article.slug}"]`);
+      if (node) node.hidden = !visible;
+      if (visible) engineeringCount++;
+    }
+    const filtered = selectedLayer !== "all" || query !== "";
+    const name = layers.find((layer) => layer.id === selectedLayer);
+    const prefix = name ? `${name.id} · ${name.name}: ` : "";
+    document.getElementById("result-count").textContent = filtered
+      ? `${prefix}${paperCount} of ${papers.length} papers · ${engineeringCount} of ${engineering.length} engineering articles`
+      : `${papers.length} flagship papers · ${engineering.length} engineering articles`;
     reset.hidden = !filtered;
-    filters.querySelectorAll("button").forEach(button => {
-      const active = button.textContent === domain;
-      button.classList.toggle("active", active);
+    featured.hidden = filtered;
+    document.getElementById("papers-empty").hidden = paperCount > 0;
+    document.getElementById("engineering-empty").hidden = engineeringCount > 0;
+    all.setAttribute("aria-pressed", String(selectedLayer === "all"));
+    for (const button of controls) {
+      const active = button.dataset.layer === selectedLayer;
       button.setAttribute("aria-pressed", String(active));
-    });
+      button.closest("li").classList.toggle("active", active);
+    }
+    if (writeUrl) {
+      const params = new URLSearchParams();
+      if (selectedLayer !== "all") params.set("layer", selectedLayer);
+      if (search.value.trim()) params.set("q", search.value.trim());
+      history.replaceState(null, "", location.pathname + (params.size ? "?" + params.toString() : "") + location.hash);
+    }
   }
-  for (const value of domains) {
-    const button = document.createElement("button");
-    button.className = "chip";
-    button.textContent = value;
-    button.addEventListener("click", () => { domain = value; update(); });
-    filters.append(button);
+  function showResults() {
+    document.getElementById("collection-title").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
-  search.addEventListener("input", update);
-  reset.addEventListener("click", () => { domain = "All topics"; search.value = ""; update(); });
-  update();
+  for (const button of controls) button.addEventListener("click", () => { selectedLayer = button.dataset.layer; update(); showResults(); });
+  function clear() { selectedLayer = "all"; search.value = ""; update(); showResults(); }
+  all.addEventListener("click", clear);
+  reset.addEventListener("click", clear);
+  search.addEventListener("input", () => update());
+  window.addEventListener("popstate", () => { fromUrl(); update(false); });
+  fromUrl(); update(false);
 }
 
 // Glass cards rise in as they scroll into view. Only content below the fold is

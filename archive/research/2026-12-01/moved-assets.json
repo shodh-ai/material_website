@@ -1,0 +1,847 @@
+[
+  {
+    "formerPublicPath": "public/research/library-content/beyond-reconstruction-error-falsification-tests-for-scientific-representations.html",
+    "sha": "a4fd33035fa9cfa7fea656e70afaab94a95ec245",
+    "bytes": 73756
+  },
+  {
+    "formerPublicPath": "public/research/library-content/contraction-precision-sensitivity-in-a-coupled-d3q19-rheology-particulate-workflow.html",
+    "sha": "9f85987f719f0f0f199cf2e801d23e36331c6284",
+    "bytes": 76148
+  },
+  {
+    "formerPublicPath": "public/research/library-content/discrete-constraints-harmonic-modes-and-reconstruction-fidelity-in-periodic-fluid-and-magnetic-autoencoders.html",
+    "sha": "b8c393594258371363e1485114d988a1d5d84243",
+    "bytes": 76726
+  },
+  {
+    "formerPublicPath": "public/research/library-content/energy-balance-and-comparison-observables-in-a-pmma-impact-fracture-simulation-audit.html",
+    "sha": "b72ba8bcfaf5c0b73cb3d7af89219fb6d8aa112d",
+    "bytes": 74047
+  },
+  {
+    "formerPublicPath": "public/research/library-content/explicit-coordinate-carriers-learned-distance-tails-and-runtime-frame-augmentation-in-an-atomwise-molecular-representation.html",
+    "sha": "cf0dcbb1f983cfaf8db84886f5db9dd7e690ebe0",
+    "bytes": 77325
+  },
+  {
+    "formerPublicPath": "public/research/library-content/independent-field-and-charge-fidelity-versus-constructed-constraints-in-a-three-dimensional-electromagnetic-spectral-codec.html",
+    "sha": "e47fe64d7a57c55f7d153efd6a7b33afba3aae4b",
+    "bytes": 75523
+  },
+  {
+    "formerPublicPath": "public/research/library-content/metric-semantics-and-geometry-constraints-in-neural-mixer-inverse-design-a-retrospective-retained-artifact-case-study.html",
+    "sha": "76eac53d4cdd957f583aafeb01e87cdbd9844473",
+    "bytes": 76020
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P02/Source-faithful-static-validation-of-archived-CALVADOS-2-interactions-parameter-equality-contact-range-semantics-and-backend-dependent-test-outcomes-latex.zip",
+    "sha": "ce3945db66d5e4e668df4771f86f474c75039723",
+    "bytes": 8724
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P02/Source-faithful-static-validation-of-archived-CALVADOS-2-interactions-parameter-equality-contact-range-semantics-and-backend-dependent-test-outcomes.pdf",
+    "sha": "7bf08ae054bbea68ce7ddc2f93e2cff02e9ae71a",
+    "bytes": 63201
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P02/manuscript-derived.tex",
+    "sha": "65ad80520d30e1176447a1facf893bf8dbe52a19",
+    "bytes": 21963
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P02/manuscript.pdf",
+    "sha": "7bf08ae054bbea68ce7ddc2f93e2cff02e9ae71a",
+    "bytes": 63201
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P02/manuscript.txt",
+    "sha": "4faf06578501e7c53f8f6ae27008581b6e7d9b48",
+    "bytes": 19139
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P02/references.bib",
+    "sha": "a05c2b84aeb6b9a22a1b1fe0073acbcedbede320",
+    "bytes": 701
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P02/verification-report.pdf",
+    "sha": "b7ecef4ebf9ffcd0760ec840ba8b18e7cecc90ad",
+    "bytes": 34458
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P03/Toward-pose-robust-residue-faithful-antibody-tokenization-Stored-byte-diagnostics-and-a-framework-anchored-design-latex.zip",
+    "sha": "8b16a69d70fb3a8e6efa4fc48b4dd8980a7967bc",
+    "bytes": 19962
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P03/Toward-pose-robust-residue-faithful-antibody-tokenization-Stored-byte-diagnostics-and-a-framework-anchored-design.pdf",
+    "sha": "1256942b8de06294220a5bd8ae777b01d129cd05",
+    "bytes": 204454
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P03/manuscript-derived.tex",
+    "sha": "d7fd54b60f9bce4d946107207917b7b7831a2fd8",
+    "bytes": 49107
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P03/manuscript.pdf",
+    "sha": "1256942b8de06294220a5bd8ae777b01d129cd05",
+    "bytes": 204454
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P03/manuscript.txt",
+    "sha": "a182a0402be01e012334cd8c483f838cb9daa8a5",
+    "bytes": 47245
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P03/verification-report.pdf",
+    "sha": "11c48b0593086fb6a166b6e554d72a2848592da5",
+    "bytes": 18575
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P04/Rotation-sensitivity-after-BF16-storage-in-coarse-grained-molecular-encoding-and-a-conditional-pocket-frame-correction-latex.zip",
+    "sha": "759ebca28c853e0604aa0ac1d5e829c67ed0e7d2",
+    "bytes": 9089
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P04/Rotation-sensitivity-after-BF16-storage-in-coarse-grained-molecular-encoding-and-a-conditional-pocket-frame-correction.pdf",
+    "sha": "b8ef734f0ea2d2c0d41f645f9013f65565730525",
+    "bytes": 60398
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P04/manuscript-derived.tex",
+    "sha": "7b9728dfa2b4d4ae4cbaf94d7c11bc123b77cecf",
+    "bytes": 21443
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P04/manuscript.pdf",
+    "sha": "b8ef734f0ea2d2c0d41f645f9013f65565730525",
+    "bytes": 60398
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P04/manuscript.txt",
+    "sha": "041e440b31e746fbf38cfe031b8f16effd5c8d72",
+    "bytes": 19646
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P04/references.bib",
+    "sha": "58648e5e09a838a218d2b38c2220db07deead6ef",
+    "bytes": 732
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P04/verification-report.pdf",
+    "sha": "e8f7bedee1f0e96c6d90f9d7c766739c5d9172ac",
+    "bytes": 14729
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P06/Registered-Fourier-phase-geometry-after-bfloat16-storage-separating-reconstruction-from-learned-feature-quality-latex.zip",
+    "sha": "a0264aba6b4f196004177d47feaed9fe5e3a646b",
+    "bytes": 9205
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P06/Registered-Fourier-phase-geometry-after-bfloat16-storage-separating-reconstruction-from-learned-feature-quality.pdf",
+    "sha": "134b036017c5fb2daab17f193466970937412944",
+    "bytes": 62343
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P06/manuscript-derived.tex",
+    "sha": "b7820b62e93bb4a7053ab738c851e8960810609d",
+    "bytes": 21715
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P06/manuscript.pdf",
+    "sha": "134b036017c5fb2daab17f193466970937412944",
+    "bytes": 62343
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P06/manuscript.txt",
+    "sha": "c092619c10f581fb6f6ab125fe37039fbbb8e632",
+    "bytes": 20375
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P06/references.bib",
+    "sha": "1d306e0316ab13f43eda6940f6eb18fa0b55d18b",
+    "bytes": 792
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P06/verification-report.pdf",
+    "sha": "a2affa6664158832131dc6cccb0c30224f34ee02",
+    "bytes": 16582
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P07/Explicit-coordinate-carriers-learned-distance-tails-and-runtime-frame-augmentation-in-an-atomwise-molecular-representation-latex.zip",
+    "sha": "26bb9f3ce3f03329a1c17b8dc1ab4896d9f06074",
+    "bytes": 11572
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P07/Explicit-coordinate-carriers-learned-distance-tails-and-runtime-frame-augmentation-in-an-atomwise-molecular-representation.pdf",
+    "sha": "cae298913e793af6c25545005b97b02e2036b4d0",
+    "bytes": 74534
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P07/manuscript-derived.tex",
+    "sha": "9c7c79e1321093f5806ac3779fa1e0fffc3c6024",
+    "bytes": 28334
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P07/manuscript.pdf",
+    "sha": "cae298913e793af6c25545005b97b02e2036b4d0",
+    "bytes": 74534
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P07/manuscript.txt",
+    "sha": "03d5764b5b985ebb9d9c26b717955badc603c1f5",
+    "bytes": 26527
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P07/references.bib",
+    "sha": "8199ddb16479cff3063fe3a5d6f02dadfd45208c",
+    "bytes": 1290
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P07/verification-report.pdf",
+    "sha": "78e3a5edc1407b144e682d5cd38ffca366d5157f",
+    "bytes": 17106
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P09/Contraction-precision-sensitivity-in-a-coupled-D3Q19-rheology-particulate-workflow-latex.zip",
+    "sha": "75c7b8ca080ba612dbd0dfe8c896c3258fe9ca7e",
+    "bytes": 11100
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P09/Contraction-precision-sensitivity-in-a-coupled-D3Q19-rheology-particulate-workflow.pdf",
+    "sha": "aad754a3130cf85aee568f65f8f500cd94cf15f9",
+    "bytes": 77041
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P09/Contraction-precision-sensitivity-in-a-coupled-D3Q19-rheologyparticulate-workflow.pdf",
+    "sha": "aad754a3130cf85aee568f65f8f500cd94cf15f9",
+    "bytes": 77041
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P09/manuscript-derived.tex",
+    "sha": "5b5e4fef109ec79c3126b5e862fbe64a4e7d6fc4",
+    "bytes": 28480
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P09/manuscript.pdf",
+    "sha": "aad754a3130cf85aee568f65f8f500cd94cf15f9",
+    "bytes": 77041
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P09/manuscript.txt",
+    "sha": "ce963e492207d87722de95c987c2c56d2e85cc4e",
+    "bytes": 24800
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P09/references.bib",
+    "sha": "2e171fe25d65f6d028b86b48055ea5fd9653789c",
+    "bytes": 631
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P09/verification-report.pdf",
+    "sha": "2236fd6009b73efaa601857e09a20631ec95e6b1",
+    "bytes": 17198
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P10/Physical-response-diagnostics-ensemble-agreement-and-fixed-coordinate-fidelity-in-residue-level-IDP-simulations-latex.zip",
+    "sha": "6644c6908910856b47bda6f54d29be9e376d6465",
+    "bytes": 14450
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P10/Physical-response-diagnostics-ensemble-agreement-and-fixed-coordinate-fidelity-in-residue-level-IDP-simulations.pdf",
+    "sha": "7b6821dc9d0af8ce394af45ee7e351b96f267baf",
+    "bytes": 83839
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P10/manuscript-derived.tex",
+    "sha": "94a9a1b7ef72a442069bca5ffb08b953a0c985ed",
+    "bytes": 37315
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P10/manuscript.pdf",
+    "sha": "7b6821dc9d0af8ce394af45ee7e351b96f267baf",
+    "bytes": 83839
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P10/manuscript.txt",
+    "sha": "1bec3366c4412943b0646cd0d9c1cbfa314910aa",
+    "bytes": 35757
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P10/verification-report.pdf",
+    "sha": "1dc213c86ea7b1e2e818cfbf52ff35663981a9ab",
+    "bytes": 11100
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P11/Metric-semantics-and-geometry-constraints-in-neural-mixer-inverse-design-a-retrospective-retained-artifact-case-study-latex.zip",
+    "sha": "73be4b59c280c311465880c69b865669927defda",
+    "bytes": 11120
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P11/Metric-semantics-and-geometry-constraints-in-neural-mixer-inverse-design-a-retrospective-retained-artifact-case-study.pdf",
+    "sha": "cf145aef5442a4a3b83d3a9efac071720dfcf873",
+    "bytes": 75689
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P11/manuscript-derived.tex",
+    "sha": "7347f20cac4c0e61081994c9b3c712d4679cd52b",
+    "bytes": 27676
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P11/manuscript.pdf",
+    "sha": "cf145aef5442a4a3b83d3a9efac071720dfcf873",
+    "bytes": 75689
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P11/manuscript.txt",
+    "sha": "6af94ade0e92e7c302cfbed338aabeea149c404f",
+    "bytes": 25390
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P11/verification-report.pdf",
+    "sha": "ed0a64a8c803fc1ad4c4f0f47061d5879c4f80ed",
+    "bytes": 9479
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P13/What-Passing-Solver-Checks-Establish-Periodic-Decay-Manufactured-Pressure-and-Failed-Boundary-Response-in-Fluid-Verification-latex.zip",
+    "sha": "e95b329cc839601d19829e7201c06e9e4913cd41",
+    "bytes": 12301
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P13/What-Passing-Solver-Checks-Establish-Periodic-Decay-Manufactured-Pressure-and-Failed-Boundary-Response-in-Fluid-Verification.pdf",
+    "sha": "0e8897d671a18eab33337244f9f20c14831edee7",
+    "bytes": 84179
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P13/manuscript-derived.tex",
+    "sha": "004bcaf54cd35862758cd3fbe77492ea08ebbb35",
+    "bytes": 31709
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P13/manuscript.pdf",
+    "sha": "0e8897d671a18eab33337244f9f20c14831edee7",
+    "bytes": 84179
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P13/manuscript.txt",
+    "sha": "0e87c5b9aea8797bd2cc90c3d539ae85858ee001",
+    "bytes": 27913
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P13/verification-report.pdf",
+    "sha": "f96dbfe37bd2ad99281558a2f7fe31382bc4ffea",
+    "bytes": 10072
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P14/Discrete-Constraints-Harmonic-Modes-and-Reconstruction-Fidelity-in-Periodic-Fluid-and-Magnetic-Autoencoders-latex.zip",
+    "sha": "58b6f1793b18c535da986f4df3d54b6ca4ea9395",
+    "bytes": 13881
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P14/Discrete-Constraints-Harmonic-Modes-and-Reconstruction-Fidelity-in-Periodic-Fluid-and-Magnetic-Autoencoders.pdf",
+    "sha": "60888a04e1fffa21313e8a623de1d913253cd05c",
+    "bytes": 90616
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P14/manuscript-derived.tex",
+    "sha": "035f076d11ef8fd8a2d94fe607a304eeb7ec2b1a",
+    "bytes": 35935
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P14/manuscript.pdf",
+    "sha": "60888a04e1fffa21313e8a623de1d913253cd05c",
+    "bytes": 90616
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P14/manuscript.txt",
+    "sha": "bff726dce5af37d678af94d93aac3a1f68eb2b96",
+    "bytes": 33597
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P14/references.bib",
+    "sha": "967ab8f71be0d70619503edcaa271788d41f09ec",
+    "bytes": 667
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P14/verification-report.pdf",
+    "sha": "515d9a05ce2a5216d105e74ebced3395562efa9f",
+    "bytes": 19705
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P15/Peak-and-Spectral-Agreement-Do-Not-Establish-Field-Reconstruction-latex.zip",
+    "sha": "ae94e23e29c95ffab1172ae4ce7210984e2adfd7",
+    "bytes": 12146
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P15/Peak-and-Spectral-Agreement-Do-Not-Establish-Field-Reconstruction.pdf",
+    "sha": "f15beffaa300cf6071d78ffe57ab7063ea508139",
+    "bytes": 82225
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P15/manuscript-derived.tex",
+    "sha": "17a3a0be25d1312d6cc8d58d55f9c1d23e51bf6a",
+    "bytes": 30224
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P15/manuscript.pdf",
+    "sha": "f15beffaa300cf6071d78ffe57ab7063ea508139",
+    "bytes": 82225
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P15/manuscript.txt",
+    "sha": "389d95698de176b2c03ac048944ab86a6d5b2b20",
+    "bytes": 27998
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P15/references.bib",
+    "sha": "553d42ed675d2f9c2a0b63f60db0582fef371097",
+    "bytes": 931
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P15/verification-report.pdf",
+    "sha": "e06963371714a160b16b35707ec7a90fcf1b16d0",
+    "bytes": 8600
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P16/Energy-Balance-and-Comparison-Observables-in-a-PMMA-Impact-Fracture-Simulation-Audit-latex.zip",
+    "sha": "d9571d92789bb8961b7398b0b1d00b1f9a542d4a",
+    "bytes": 10371
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P16/Energy-Balance-and-Comparison-Observables-in-a-PMMA-Impact-Fracture-Simulation-Audit.pdf",
+    "sha": "bbd565649bd60fa93d7c2bd5c3d0888055711aef",
+    "bytes": 73073
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P16/manuscript-derived.tex",
+    "sha": "b267b3615ce9839a5669ee419334d7592c455cd3",
+    "bytes": 25092
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P16/manuscript.pdf",
+    "sha": "bbd565649bd60fa93d7c2bd5c3d0888055711aef",
+    "bytes": 73073
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P16/manuscript.txt",
+    "sha": "6319773426bdf07612c212b3d7ce4998fa2e228a",
+    "bytes": 22537
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P16/verification-report.pdf",
+    "sha": "772a97a37c6cb7229d7d25425f25f1f86eb8a932",
+    "bytes": 11134
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P18/Reconstruction-symmetry-response-and-reference-stability-in-an-inherited-Fe-Cr-geometry-tokenizer-latex.zip",
+    "sha": "b332c751691b08f210521072a877b612e3ca0a3b",
+    "bytes": 13134
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P18/Reconstruction-symmetry-response-and-reference-stability-in-an-inherited-Fe-Cr-geometry-tokenizer.pdf",
+    "sha": "1fb96377a10ceeeb8c46fdc3d7e17e3c487ca09c",
+    "bytes": 78471
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P18/manuscript-derived.tex",
+    "sha": "9526f7d6aa682f97175d7dcfb1c9a68d7efc5a9c",
+    "bytes": 32984
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P18/manuscript.pdf",
+    "sha": "1fb96377a10ceeeb8c46fdc3d7e17e3c487ca09c",
+    "bytes": 78471
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P18/manuscript.txt",
+    "sha": "02a48638ab0aed8a796e3d4a331ac73da35cdbf9",
+    "bytes": 30813
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P18/verification-report.pdf",
+    "sha": "2e5e9b98768ebd07ba0dcab734726e3ebdb9cdbb",
+    "bytes": 20468
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P19/Independent-Field-and-Charge-Fidelity-Versus-Constructed-Constraints-in-a-Three-Dimensional-Electromagnetic-Spectral-Codec-latex.zip",
+    "sha": "ef85133b6beb098870727a3c21cd1f906bb629ee",
+    "bytes": 10986
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P19/Independent-Field-and-Charge-Fidelity-Versus-Constructed-Constraints-in-a-Three-Dimensional-Electromagnetic-Spectral-Codec.pdf",
+    "sha": "4657ad95baf832118ee70e9284c10ca33978ddc4",
+    "bytes": 78618
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P19/manuscript-derived.tex",
+    "sha": "0ef9b0653aafe7c27657392cc431405443e5d1e5",
+    "bytes": 27474
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P19/manuscript.pdf",
+    "sha": "4657ad95baf832118ee70e9284c10ca33978ddc4",
+    "bytes": 78618
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P19/manuscript.txt",
+    "sha": "265a0dfffcb07b99c6aca3e1af5c1013e0294938",
+    "bytes": 24669
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P19/verification-report.pdf",
+    "sha": "cfa6391c7d3179ed4158c5f9104a385d41581289",
+    "bytes": 16671
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P20/Finite-Equivalence-and-Nested-Performance-Limits-in-a-Fused-Reactor-Field-Generator-latex.zip",
+    "sha": "70e7e1a1cb41baea97093c9cc7af1cd4490cc490",
+    "bytes": 15352
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P20/Finite-Equivalence-and-Nested-Performance-Limits-in-a-Fused-Reactor-Field-Generator.pdf",
+    "sha": "6c73e5efce7123f04d96e36a97d5646c02c623c9",
+    "bytes": 91303
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P20/manuscript-derived.tex",
+    "sha": "a2f25fe8e65c6f1ba11c049f2b757da5f88c5d12",
+    "bytes": 38293
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P20/manuscript.pdf",
+    "sha": "6c73e5efce7123f04d96e36a97d5646c02c623c9",
+    "bytes": 91303
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P20/manuscript.txt",
+    "sha": "199020183e8f2f031d8115b5f4d57a1815f4dace",
+    "bytes": 35442
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P20/references.bib",
+    "sha": "05dd23be56037f4a4fcb915bc215a9b2ba60e8a4",
+    "bytes": 780
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P20/verification-report.pdf",
+    "sha": "5c3f55bacb56e3c7653f9a31621da21f386d11da",
+    "bytes": 17237
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P21/Separate-Gates-for-Reconstruction-Symmetry-and-Population-Size-in-an-Adsorbate-Slab-Codec-latex.zip",
+    "sha": "7b9ee03acd8e18a61997d34af11ba88fc51b0719",
+    "bytes": 10918
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P21/Separate-Gates-for-Reconstruction-Symmetry-and-Population-Size-in-an-Adsorbate-Slab-Codec.pdf",
+    "sha": "49ed043e3ea390b7ec240155bc4ef8aa455d4a0c",
+    "bytes": 63730
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P21/Separate-Gates-for-Reconstruction-Symmetry-and-Population-Size-in-an-AdsorbateSlab-Codec.pdf",
+    "sha": "fdadc1368ecf637cdb80a70d052d513e593d8a30",
+    "bytes": 58881
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P21/manuscript-derived.tex",
+    "sha": "90534525ac3fd130525f8e5a1490a083fdb9cf7b",
+    "bytes": 27435
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P21/manuscript.pdf",
+    "sha": "49ed043e3ea390b7ec240155bc4ef8aa455d4a0c",
+    "bytes": 63730
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P21/manuscript.txt",
+    "sha": "7e1d8b56129a7fec88f4c4acbc111500c0125a6b",
+    "bytes": 26246
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P21/verification-report.pdf",
+    "sha": "41388448c210d8b20ead03d8deb5e897d0ac2d84",
+    "bytes": 9580
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P25/Stored-Byte-Distinctness-and-Physical-Population-Accounting-in-Scientific-Latent-Datasets-latex.zip",
+    "sha": "e21b8f4970706ac65b7236808a6d22367f9c9152",
+    "bytes": 9220
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P25/Stored-Byte-Distinctness-and-Physical-Population-Accounting-in-Scientific-Latent-Datasets.pdf",
+    "sha": "80b8e16577e9bf13a0f1506d06d6ed5bbce64330",
+    "bytes": 59149
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P25/manuscript-derived.tex",
+    "sha": "78b0d3265e8c0b1f61599faaf9866ecf909745d8",
+    "bytes": 21776
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P25/manuscript.pdf",
+    "sha": "80b8e16577e9bf13a0f1506d06d6ed5bbce64330",
+    "bytes": 59149
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P25/manuscript.txt",
+    "sha": "6d127c66f03bd2866eaef699ab7031f85f58e61e",
+    "bytes": 20590
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/P25/verification-report.pdf",
+    "sha": "2b1fd19fccdd08dece2e9db0106af6ed87ad6e24",
+    "bytes": 9803
+  },
+  {
+    "formerPublicPath": "public/research/library-content/papers/lucan/LUCAN_Physical_Intelligence_Whitepaper_v3.pdf",
+    "sha": "27a1e5a478811a9abd3111758bcc9e5fa6b96b61",
+    "bytes": 2404080
+  },
+  {
+    "formerPublicPath": "public/research/library-content/peak-and-spectral-agreement-do-not-establish-field-reconstruction.html",
+    "sha": "ba94c2b54fbe192d117ec11d84a846faa6a2b811",
+    "bytes": 75203
+  },
+  {
+    "formerPublicPath": "public/research/library-content/physical-response-diagnostics-ensemble-agreement-and-fixed-coordinate-fidelity-in-residue-level-idp-simulations.html",
+    "sha": "eba2258a1f9ef5082fcdc2bfbfab57ba6151c926",
+    "bytes": 77294
+  },
+  {
+    "formerPublicPath": "public/research/library-content/reconstruction-symmetry-response-and-reference-stability-in-an-inherited-fe-cr-geometry-tokenizer.html",
+    "sha": "676fd468e87653ab491bf96b4974591a1356f9b7",
+    "bytes": 90617
+  },
+  {
+    "formerPublicPath": "public/research/library-content/registered-fourier-phase-geometry-after-bfloat16-storage-separating-reconstruction-from-learned-feature-quality.html",
+    "sha": "15f945087daccae7a0d9ab323b17311d567271a3",
+    "bytes": 90191
+  },
+  {
+    "formerPublicPath": "public/research/library-content/rotation-sensitivity-after-bf16-storage-in-coarse-grained-molecular-encoding-and-a-conditional-pocket-frame-correction.html",
+    "sha": "7c00d0ada9521e6d60ea9a82750df69e1ef6da74",
+    "bytes": 77027
+  },
+  {
+    "formerPublicPath": "public/research/library-content/separate-gates-for-reconstruction-symmetry-and-population-size-in-an-adsorbate-slab-codec.html",
+    "sha": "81a0b38ac3e842a160c640b39dd9a7094c314675",
+    "bytes": 89169
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/charts/p02.png",
+    "sha": "9f1daa6b5151a8388469ee4dc071ca87066c6ec9",
+    "bytes": 54331
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/charts/p03.png",
+    "sha": "9b9e377b4c1acc5872886a3ca28e6dc037eba3ff",
+    "bytes": 223728
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/charts/p04.png",
+    "sha": "88a21f228f01420bb613b0fd9d707b48e61b4c02",
+    "bytes": 65169
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/charts/p06.png",
+    "sha": "f6189b43c6141adde9100ceaa4ba7aa7690db623",
+    "bytes": 67199
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/charts/p07.png",
+    "sha": "07cf63b79e7868a073c6f89da97d9101ab56f274",
+    "bytes": 71046
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/charts/p09.png",
+    "sha": "001e6be8168f8e8e9f1bdb94d3127848be78dd6f",
+    "bytes": 59925
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/charts/p10.png",
+    "sha": "2b40d205dd1bc792a0a8221db1994db942ae31fa",
+    "bytes": 58103
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/charts/p11.png",
+    "sha": "251756af0f0a3e06b2225bc463aef6e5e1ffcbb2",
+    "bytes": 56747
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/charts/p13.png",
+    "sha": "d2dd86b5188732947187f92a56407c663b59fbba",
+    "bytes": 72150
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/charts/p14.png",
+    "sha": "b3888f247a784614c2e9c11811afb6a9885c0426",
+    "bytes": 62097
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/charts/p15.png",
+    "sha": "7144b81626d301c0571c07ce2e1f24195f000647",
+    "bytes": 56357
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/charts/p16.png",
+    "sha": "899a36f63984d898357b589099e49381d6681c11",
+    "bytes": 67531
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/charts/p18.png",
+    "sha": "6aa870984804f59ca8879790a5dd23a64fa0416e",
+    "bytes": 77103
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/charts/p19.png",
+    "sha": "2c1b9ee30bc3c8912ae8784f55222f230543659c",
+    "bytes": 56289
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/charts/p20.png",
+    "sha": "618e7a4889631dc3a12cb273f69fee0d6ae33bc9",
+    "bytes": 54584
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/charts/p21.png",
+    "sha": "a636c9b4b5c368352688e1a8656e69c908de4064",
+    "bytes": 71033
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/charts/p25.png",
+    "sha": "3ef16bcd8b106cd3201763c6b07aaf0e5b452a29",
+    "bytes": 59557
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/lucan-10b.png",
+    "sha": "75cbb7cea5bcdc5fa586651800cf6ce5344135dd",
+    "bytes": 206024
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/lucan-figure3.png",
+    "sha": "479443a482b898113331d042d7e6fbff5df65b1a",
+    "bytes": 1484478
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/lucan.png",
+    "sha": "0843987488dba6f33241d66cb5ebbc600cee4855",
+    "bytes": 211992
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/p02.png",
+    "sha": "d8aa14a2ee5f8f82785140b81e2169ab5c8745e0",
+    "bytes": 48490
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/p03.png",
+    "sha": "cb1963b328fd724b614f8cf8d88a33757453bb70",
+    "bytes": 40444
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/p04.png",
+    "sha": "95e0d6a15eb8e72547a988edc3472d267d4f054f",
+    "bytes": 36291
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/p06.png",
+    "sha": "9e0e675d865f453f0b91f23727df1cd297ca4117",
+    "bytes": 35630
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/p07.png",
+    "sha": "9ae1c35eded9a28a050cd19176df5249e3aebc2d",
+    "bytes": 35036
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/p09.png",
+    "sha": "c8f6b70a9e0d98e5ca956e55be6e5df0ba95f84c",
+    "bytes": 34229
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/p10.png",
+    "sha": "e954a1c9576393f0526706ab4476729f09da8e2a",
+    "bytes": 37747
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/p11.png",
+    "sha": "0e1636e18d3f56be60b24abf5d43bb484f0e4507",
+    "bytes": 36895
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/p13.png",
+    "sha": "5075c1ed3e1b61b70292cc9d023e8a1d351b8e89",
+    "bytes": 43135
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/p14.png",
+    "sha": "10c49e4a0b36d1fd332401166f5780535a515031",
+    "bytes": 37675
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/p15.png",
+    "sha": "aca2ef045c174b181ceb358ff475c78657573cab",
+    "bytes": 30687
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/p16.png",
+    "sha": "41594a3c4b9169c5c2403645240965ed27a5dedc",
+    "bytes": 34439
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/p18.png",
+    "sha": "274b8a4a36b1ada6580852d3726c400868d75ca9",
+    "bytes": 31855
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/p19.png",
+    "sha": "8c39283523e3bd8c92411a9cdc43408dde2fa310",
+    "bytes": 38794
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/p20.png",
+    "sha": "7836b7eff3faa48a908ae1fa9659fba0215c0c92",
+    "bytes": 28955
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/p21.png",
+    "sha": "bf446d2f527af5d73222210c8eb22e9113d1a2b4",
+    "bytes": 34709
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/p25.png",
+    "sha": "26c21ca96f1851ecbf2f584fe19e26e7a21a2051",
+    "bytes": 32492
+  },
+  {
+    "formerPublicPath": "public/research/library-content/social/reactor-h100-triton.png",
+    "sha": "4c9f86d0e3559602b8c6acf88b79bb67ff6b957d",
+    "bytes": 28165
+  },
+  {
+    "formerPublicPath": "public/research/library-content/source-faithful-static-validation-of-archived-calvados-2-interactions-parameter-equality-contact-range-semantics-and-backend-dependent-test-outcomes.html",
+    "sha": "864a67e5a96fade5de89e642a26481369f50921f",
+    "bytes": 77294
+  },
+  {
+    "formerPublicPath": "public/research/library-content/stored-byte-distinctness-and-physical-population-accounting-in-scientific-latent-datasets.html",
+    "sha": "e22bebcaf441f901793392b85e8641fd28066e3e",
+    "bytes": 73922
+  },
+  {
+    "formerPublicPath": "public/research/library-content/toward-pose-robust-residue-faithful-antibody-tokenization-stored-byte-diagnostics-and-a-framework-anchored-design.html",
+    "sha": "0b538e336ffcc1aefe02a02e799beb9225f1f586",
+    "bytes": 76526
+  },
+  {
+    "formerPublicPath": "public/research/library-content/what-bitwise-reproduction-misses-in-a-gpu-reactor-data-pipeline.html",
+    "sha": "da0b69d2b8710ad2bfa47b56a241832a79893eaf",
+    "bytes": 74984
+  },
+  {
+    "formerPublicPath": "public/research/library-content/what-passing-solver-checks-establish-periodic-decay-manufactured-pressure-and-failed-boundary-response-in-fluid-verification.html",
+    "sha": "20d02a71b24039cfa2cd794fb3ac732d958e9e8a",
+    "bytes": 76075
+  }
+]

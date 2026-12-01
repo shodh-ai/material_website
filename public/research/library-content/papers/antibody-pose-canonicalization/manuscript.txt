@@ -1,0 +1,1168 @@
+    Rotation dependence enters a learned antibody
+  structure tokenizer through its preprocessing and is
+    removed by sequence-anchored canonicalization
+
+                                        Shodh AI Research
+
+
+                                              Abstract
+         Learned structure tokenizers turn protein coordinates into per-residue tokens for down-
+     stream models, and they are usually assumed to inherit the rotation invariance of their
+     distance-based encoders. In a preregistered study of a frozen antibody Fv tokenizer, we show
+     that this assumption can fail through preprocessing alone. The tokenizer’s 160-dimensional
+     learned features were bit-identical under translation but changed almost completely under ro-
+     tation (median cosine 0.177 across 976 held-out structures). Exact Shapley attribution traced
+     99.98% of the change to Fourier features of coordinates expressed in a per-pose bounding
+     box. Aligning each antibody to a sequence-anchored joint VH/VL framework frame before
+     the unchanged encoder made stored tokens bit-identical under every rigid motion while pre-
+     serving decoding accuracy and sensitivity to CDR-H3 changes. A germline- and geometry-
+     based guard rejected all 976 chain-label swaps and none of 6,976 valid antibodies. On 6,000
+     sequence-cluster-disjoint antibodies in random poses, the ﬁx restored CDR-H3 structural re-
+     trieval (mean average precision 0.165 to 0.531) and VH–VL orientation prediction (Spearman
+     ρ 0.421 to 0.781), although simple invariant descriptors remained stronger for strict loop
+     retrieval.
+
+
+Introduction
+Protein structure is increasingly passed to learned models as tokens: per-residue vectors or dis-
+crete symbols that summarise local and global geometry. Discrete structure alphabets such as
+Foldseek’s 3Di1 made structure search as fast as sequence search, and vector-quantised autoen-
+coders2 now supply the structure tokens of multimodal protein language models.3–7 Inverse-
+folding models learn from predicted structures at scale,8 and benchmarks have begun to compare
+tokenizers on reconstruction, sensitivity and distinctiveness.9 Antibodies are a prominent appli-
+cation. Fast structure predictors such as ABodyBuilder2 and IgFold10–12 produce Fv models for
+millions of sequences from repertoire databases.13, 14 Language models of antibody sequence15, 16
+and structure-aware design models17–19 increasingly expect structural inputs in a learned repre-
+sentation.
+A structure token should not depend on the arbitrary orientation in which the coordinates happen
+to be stored. Geometric deep learning addresses this by building symmetry into the architecture.20
+Invariant networks operate on interatomic distances and angles.21, 22 Equivariant networks carry
+vector or tensor features that rotate with the input.23–27 Structure-prediction networks reason in
+local residue frames.28, 29 Once a tokenizer’s encoder is built from such components, its outputs
+are commonly assumed to inherit the encoder’s invariance.
+That assumption holds only if nothing else in the pipeline sees raw coordinates, and practical
+tokenizers face a tension between invariance and invertibility. A token that can be decoded back
+to coordinates must carry some notion of position. Materials representations have confronted
+the same trade-oﬀ for periodic crystals. Crystal graphs are invariant but not invertible.30, 31
+Generative models such as CDVAE represent structures through fractional coordinates and a
+
+                                                  1
+  a Architecture (one token of 192 BF16 values per Cα bead; 3.9 M parameters)
+
+                                        Deployed preprocessing                      bead type → embedding (64)                              Encoder
+        Cα structure                                                                                                                                                         token
+                                           shift to minimum corner                                                                          Linear → 256
+        N ≤ 256 beads                                                               Fourier(frac), f = 1…16 (30)                                                             carrier
+                                         cell = diag(1.5·span + 2 Å)                                                                    4 × message passing:
+       20 residue types                                                                                                                                                     dims 0–31
+                                                 frac = x · cell⁻¹                                                               mᵢ = meanⱼ MLP(hᵢ, hⱼ, RBF(dᵢⱼ))
+        positions x (Å)
+                                          sort by (type, frac, index)               cell features (15)                                hᵢ ← LN(hᵢ + MLP(hᵢ, mᵢ))              learned
+                                                                                                                                     LN → Linear(160) → tanh               dims 32–191
+                                                                                    masks, branch, deltas (23)                           1.68 M parameters
+                                                                                                                                                                           stored BF16
+
+                                                                                    pair distances → RBF (16)
+
+                                                                                         per-bead inputs (dimension)
+                                                                                                                                                                                  lane only
+                                                                                                                                   Decoder (transformer)
+                                                                                                                                 learned lane + type + masks + cell
+                                                                                           reconstructed x̂                          4 layers, 8 heads, FFN 512
+                                                                                         median error 0.012 Å                           → frac → positions (Å)
+                                                                                                                                         2.22 M parameters
+
+
+      changes with rotation                          rotation-invariant                             pose-free                                   learned (frozen weights)
+
+
+
+  b Rotation changes the per-pose box, so the fractional coordinates and their Fourier features change
+                                                               pose 2 (rotated 38°)
+
+                                                                                                         pair distances dᵢⱼ: identical in both poses
+                                                                                                         box shape and frac: different
+                    pose 1
+                                                                                                         → Fourier(frac) differs (99.98% of the change)
+                                                                                                         → learned lane differs: median cosine 0.177
+
+                                                                                                         FX1 fix: rotate into the sequence-anchored frame
+    box 146 × 44                                                                                         first, so every pose gets the same box (Fig. 3)
+
+                                                            box 106 × 114
+
+
+  Schematic. Sizes are those of the pinned trainer and checkpoint (deltas are zero for static structures); b is a 2D cartoon.
+
+
+
+Fig. 1 | The frozen antibody Fv tokenizer and how rotation enters it. a, Architecture. Each Cα
+bead becomes one 192-value BF16 token: a deterministic 32-value carrier and a 160-value learned lane
+produced by a four-layer invariant message-passing encoder; a transformer decoder reconstructs positions
+from the learned lane. Orange: inputs that change with rotation; green: rotation-invariant inputs. b,
+Rotation changes the shape of the per-pose box, so fractional coordinates and their Fourier features
+change while pair distances do not (two-dimensional cartoon).
+
+
+lattice, and build periodic E(3) invariance into the score network.32–34 SLICES was designed
+explicitly to be both invertible and invariant.35 Fractional coordinates, unit cells and Fourier
+features of positions36 are convenient decoder targets. But if the cell, or the box from which
+fractional coordinates are computed, is deﬁned by the pose of the input, these inputs reintroduce
+orientation into an otherwise invariant network.
+Two general remedies exist. Frame averaging symmetrises any network over a ﬁnite, input-
+dependent set of frames.37, 38 Canonicalization maps each input to a standard pose before a non-
+invariant network is applied, and the canonicalizer itself can be learned.39, 40 Both have costs.
+Averaging multiplies the forward passes and mixes local signals. Purely geometric canonicalization
+cannot be continuous over all of SO(3),41 so frames from principal axes or learned predictors can
+jump near degenerate inputs. Antibodies oﬀer a third route. Their variable domains share
+a conserved framework with a standard residue numbering,42, 43 so a frame can be deﬁned by
+labelled correspondences rather than by geometry alone. The relative orientation of the heavy
+(VH) and light (VL) domains is a well-studied, structured degree of freedom.44, 45 CDR-H3 loop
+conformations can be compared by clustering or by invariant dihedral descriptors.46, 47
+Here we report a preregistered study of a frozen antibody Fv tokenizer: a 3.9-million-parameter
+Cα set encoder and decoder that stores one 192-value BF16 token per residue (Fig. 1a). We asked
+three questions:
+1. Which preprocessing step carries pose into the learned features?
+2. Can a rotation-stable alternative be built around the same frozen weights, with invariant
+
+
+                                                                                              2
+   learned features, an equivariant geometric carrier and intact sensitivity to CDR changes?
+3. Does the ﬁx matter on antibody structure tasks with sequence-cluster-disjoint evaluation, and
+   how does it compare with invariant baselines?
+Every metric was computed on stored bytes after write and readback. A later amendment, frozen
+before measurement, added and tested a chain-label guard for the sequence-anchored ﬁx. We ﬁnd
+the following:
+• One input block, the Fourier features of per-pose bounding-box fractional coordinates, carries
+  the rotation dependence.
+• Sequence-anchored framework alignment removes it without retraining.
+• The guard closes the one failure mode of that alignment.
+• The training corpus was pre-aligned, which hid the defect from every in-distribution test.
+
+
+Results
+Tokenizer and study design
+
+The tokenizer (Fig. 1a; Methods) maps an antibody Fv, represented as up to 256 Cα beads with
+20 residue types, to one token of 192 values per bead.
+• Carrier. The ﬁrst 32 values form a deterministic carrier that holds fractional coordinates,
+  bead type, masks and the cell matrix.
+• Learned lane. The remaining 160 values form the learned lane. It is the tanh output of a
+  four-layer message-passing encoder whose pairwise messages depend on interatomic distances
+  only through radial basis functions.
+• Decoder. A four-layer transformer decoder reconstructs positions from the learned lane and
+  the header, with a median error of 0.012 Å.
+Before encoding, the deployed preprocessing shifts the structure to its minimum corner and sets
+an axis-aligned cell of 1.5 × span + 2 Å per axis. It then expresses positions as fractions of that
+cell and sorts the beads canonically. The encoder receives Fourier features of these fractional
+coordinates and 15 features of the cell.
+We tested the frozen checkpoint without any retraining on two independent data sets:
+• D1: 976 held-out paired Fv structures, for mechanism and ﬁxes.
+• D2: 6,000 further antibodies in 5,827 CDR-H3 sequence clusters, for utility.
+Each D1 structure was encoded under a seeded panel: two unchanged controls, eight Haar-
+random rotations with random translations, two near-π rotations and four pure translations.
+The preregistration ﬁxed every threshold before any measured run. Every metric used tokens
+written to disk in BF16, closed and reopened.
+
+The tokenizer is translation-invariant but rotation-dependent
+
+Under the 3,904 pure translations, the production learned lane was bit-identical every time. Under
+rotation it was never bit-identical (0 of 9,760). The per-structure mean cosine to the unrotated
+encoding had a median of 0.177 (95% conﬁdence interval 0.173–0.181; Fig. 2a). Rotating an
+antibody therefore replaces most of its learned representation.
+This reproduces, on newly generated bytes, an earlier unpublished audit (0.174 then, 0.177 now).
+
+Pose enters through Fourier features of per-pose fractional coordinates
+
+Pair distances are rotation-invariant, so only two of the encoder’s per-bead inputs can carry pose:
+the Fourier features of fractional coordinates, and the cell features (Fig. 1b). We re-implemented
+
+                                                3
+a
+                          P production (AABB rebox + sort)
+
+                                  A1 no sort (residue order)
+
+                                        A2 centroid centring
+
+                                       A3a box scale k=1.25
+
+                                        A3b box scale k=2.0
+
+                               A4 co-rotated cell (no rebox)
+
+                                  A5 rotation-invariant cube
+
+                                           A11 cube, no sort
+
+                                                 A6 PCA frame                                                                                   bit-identical 9760/9760
+
+
+                                     A10 PCA frame + cube                                                                                       bit-identical 9760/9760
+
+
+                       A7 sequence-anchored frame (FX1)                                                                                         bit-identical 9760/9760
+
+
+                                             A8 FX1, no sort                                                                                    bit-identical 9760/9760
+
+
+                                                 A9 FX1 + cube                                                                                  bit-identical 9760/9760
+
+
+                                                                          0.0                0.2                 0.4                  0.6             0.8                 1.0
+                                                                       cosine to the unchanged-input encoding (per-structure mean; median, 95% CI, p05–p95)
+
+
+       rotations (10, each with a translation)                     pure translations (4)                   rotation p05–p95; dark bar: 95% CI
+
+
+
+b
+                        production path (P)                                                               100%
+                        median 1−cos = 0.825
+
+
+                        co-rotated cell (A4)                                                              100%
+                        median 1−cos = 0.096
+
+
+
+                                                      Fourier(frac)                  cell rows                         cell lengths                 cell cosines
+
+                                                  Shares are per-structure medians of φ_block / v(all blocks); pair distances (RBF) held at the base input.
+
+
+
+Fig. 2 | Rotation dependence of the learned lane and its source. a, Learned-lane cosine to the
+unchanged-input encoding for 13 preprocessing cells (D1, n = 976): per-structure mean over 10 rotations
+(dots) and 4 translations (rings), with median, 95% interval and 5th–95th percentile range. b, Exact
+Shapley attribution of the rotation-induced change (1 − cosine) to the four pose-capable input blocks, for
+production and the co-rotated cell, with pair-distance inputs held ﬁxed.
+
+
+
+
+                                                                                     4
+the encoder forward pass with the frozen weights, and it reproduced the production encoder bit for
+bit. We then took each pose-capable input block from either the unrotated or the rotated input,
+across all 16 subsets, and computed exact Shapley values48, 49 of 1 − cosine. On the production
+path (median 1 − cosine = 0.825), the shares were:
+• Fourier features: 0.9998;
+• cell-matrix rows: 2 × 10−4 ;
+• cell lengths and angles: zero to numerical precision.
+Changing only the pair-distance inputs changed the output by about 7 × 10−15 (Fig. 2b; Supple-
+mentary Table 2). The message passing is invariant. The dependence enters through the deployed
+preprocessing.
+
+Re-boxing, re-centring and re-ordering do not remove the dependence
+
+Thirteen preregistered preprocessing cells changed one operation at a time (Supplementary Table
+1): frame, centring, box type, box scale and bead order. All 13 paired contrasts moved in the
+direction predicted by the mechanism (Supplementary Table 3).
+
+Operation changed                                    Median crot
+Residue order instead of canonical sort              unchanged (diﬀerence −9 × 10−10 , Holm-corrected
+                                                     p = 1)
+Centroid centring                                    0.272
+Box scale 1.25 / 2.0                                 0.100 / 0.372
+Rotation-invariant cube                              0.352
+
+Co-rotated cell. Rotating the cell together with the structure, as the earlier audit had proposed,
+raised crot to 0.905. It did so by moving all of the remaining change onto the cell-row features, and
+it broke decoding: the median learned-decoded error was 2.28 Å, against 0.012 Å in production.
+Changing the frame. Only changing the frame removed the dependence. With either a
+principal-axis (PCA) frame or the sequence-anchored frame, the learned lane was bit-identical
+under every rotation. The paired diﬀerence was +0.823 (0.819–0.827), with Holm-corrected p
+= 3.6 × 10−160 .50, 51 Once the frame was ﬁxed, re-boxing and re-ordering had no further eﬀect
+(|diﬀerence| < 10−8 ).
+
+A sequence-anchored frame makes stored tokens bit-identical
+
+The method. FX1 (Fig. 3a; Methods) numbers both chains with IMGT.42, 43 It ﬁts the frame-
+work Cα anchors of VH and VL jointly to a pinned reference, giving the two chains equal weight,52
+and applies that rigid transform before the unchanged production preprocessing and encoder. The
+inverse transform is kept in a ﬂoat64 sidecar, so decoded positions can be returned to the input
+frame.
+Gates. FX1 passed every preregistered gate (Table 1, Fig. 4):
+• Invariance. The learned lane was bit-identical under 9,760 of 9,760 rotations and 3,904 of
+  3,904 translations. The minimum cosine exceeded 0.9999 in 976 of 976 structures (Clopper–
+  Pearson interval 0.996–1).53
+• Equivariance. Encode-then-rotate equalled rotate-then-encode for the carrier with a median
+  error of 1.4 × 10−14 Å.
+• Reconstruction. The learned decoder’s median error was 0.0119 Å, a ratio of 0.999 to
+  production in the native pose.
+• Sensitivity. A 10◦ rigid hinge of CDR-H3 about its 104–118 stem axis, followed by an
+  independent random rigid motion, behaved as follows:
+
+                                                 5
+               a FX1: align the numbered VH/VL framework to a reference, then run the unchanged tokenizer
+
+                                   Input            IMGT numbering                 Joint Kabsch fit                 Canonical pose              Unchanged tokenizer                  Token
+                                any rotation         framework anchors             to pinned reference               same coordinates           production preprocessing        bit-identical under
+                               and translation      FR1–FR4 of H and L            weight 0.5/n per chain            for every input pose            + frozen encoder            every rigid motion
+                                                       (≥ 60 per chain)               RMSD cap 4 Å
+
+
+
+
+                                                                                     pose (R, μ_in, μ_ref) kept in a float64 sidecar
+                                                                              decoded x = (x̂ − μ_ref) Rᵀ + μ_in; carrier exactly equivariant
+
+
+
+               Result: learned lane bit-identical in 9,760/9,760 rotations; carrier error 1.4 × 10⁻¹⁴ Å; decoding ratio 0.999; 99.6% of the CDR-H3 response kept.
+
+
+
+               b Chain-label guard (Amendment 2): both checks must pass before the FX1 fit
+
+                                                           Sequence check
+                                                           S = log P(heavy) − max log P(κ, λ), germline profiles over                                                           Accept
+                               Labelled input              IMGT framework residues; pass if S(H-labelled) > 0                                                               FX1 fit and token
+                              two numbered chains          and S(L-labelled) < 0
+                                labelled H and L
+                                                                                                                                                 AND
+
+                                                           Geometric check                                                                                                       Reject
+                                                           m = RMSD(labels swapped) − RMSD(labels as given)                                                                 no token is made
+                                                           for the joint framework fit to the reference;
+                                                           pass if m > 0 Å
+
+
+               Measured: 976/976 swapped D1 structures rejected in every pose; 0 of 976 valid D1 and 0 of 6,000 valid D2 antibodies rejected;
+               all 31,520 FX1 token arrays unchanged. Thresholds (0 and 0 Å) were fixed before measurement.
+
+
+
+
+Fig. 3 | Sequence-anchored canonicalization and the chain-label guard. a, FX1 aligns the
+IMGT-numbered VH/VL framework to a pinned reference, then runs the unchanged tokenizer; the pose
+is kept in a ﬂoat64 sidecar for decoding. b, The chain-label guard requires a germline sequence check and
+a geometric template-ﬁt check to pass before the FX1 ﬁt.
+
+
+
+
+                                    1                                                                                                                       production pose floor
+
+                                                                                                                                                                           production, native pose
+                                                                                                                                                                           production, random pose
+                                                                                                                                                                           FX1 sequence-anchored
+                                                                                                                                                                           FX2 frame averaging
+
+
+
+
+ 1 − cos (H3 beads), median
+                                 1e-1
+                                                                                                                                                                           FX3 invariant baseline
+
+                                                                                                                                                                     dotted: median pose floor
+                                                                                                                                                                     (max 1 − cos over 14 rigid motions)
+
+                                                                                                                                                                     FX1, FX2, FX3 pose floor: 0
+                                 1e-2                                                                                                                                (bit-identical under all 14)
+
+                                                                                                                                                                     production native (dashed) and
+                                                                                                                                                                     FX1 nearly coincide (r10 ratio 0.996)
+
+
+
+
+                                 1e-3
+
+
+                                        5°                             10°                                       20°                                     40°
+                                                              hinge rotation of CDR-H3 about the 104–118 stem axis
+
+
+
+Fig. 4 | CDR-H3 sensitivity. Median CDR-H3 response (1 − cosine of the CDR-H3 features before
+and after the hinge) against hinge angle for production in the native pose (dashed), production in a
+random pose, FX1, FX2 and FX3 (D1, n = 976). The FX1, FX2 and FX3 pose ﬂoors are zero.
+
+
+
+
+                                                                                                             6
+Table 1 | Preregistered ﬁx gates (D1, n = 976).
+
+Gate                   Threshold        FX1                FX2                FX3
+Invariance:            ≥ 99% of         976/976            976/976            976/976
+cmin > 0.9999          structures
+Equivariance:          ≥ 99% of pairs   100% (median 1.4   n/a                n/a
+carrier error ≤                         × 10−14 Å)
+10−6 Å
+Reconstruction:        ≤ 1.10           0.999              n/a                n/a
+decoded median
+ratio
+Sensitivity: r(10◦ )   ≥ 95%            100%               100%               100%
+> pose ﬂoor
+Sensitivity:           ≥ 0.8            1.000              1.000              1.000
+Spearman(angle,
+r)
+Sensitivity: r(10◦ )   ≥ 0.5            0.996              0.661              0.065 (not gated)
+/ native
+production
+Rotation-stable ﬁx     all gates        yes                yes                yes
+
+
+   – it exceeded the structure’s own pose ﬂoor in every structure (the ﬂoor is zero because FX1
+     is bit-stable);
+   – its eﬀect increased monotonically with hinge angle (median Spearman correlation 1.0);
+   – it kept 99.6% of the production response measured in the native pose;
+   – a median of 99.99% of the per-bead change fell on CDR-H3 beads.
+Production on the same tests. Production’s carrier is only approximately equivariant (median
+error 0.096 Å). In a random pose, the same hinge exceeded the rigid-pose ﬂoor in only 7.3% of
+structures, with a median signal-to-ﬂoor ratio of 0.76. The CDR signal is buried in pose noise.
+Robustness. The FX1 frame tolerated 20% anchor dropout and 0.5 Å anchor noise: the learned
+cosine to the full-anchor result was 0.99996, and the frame moved by about 0.2◦ . Removing 40%
+of anchors triggered the minimum-anchor rule in every structure, so truncated frameworks receive
+no FX1 token (Supplementary Table 4).
+
+
+Frame averaging and an invariant baseline
+
+FX2. Averaging the learned lane over the four proper sign frames of the principal-axis basis37
+also passed the invariance and sensitivity gates. Its costs:
+• it kept only 66% of the native CDR-H3 response;
+• only a median of 16% of the per-bead change landed on CDR-H3;
+• its features cannot be decoded;
+• it needs four forward passes.
+FX3. Sixteen Cα internal-coordinate and contact features per residue are invariant by construc-
+tion. FX3 passed invariance and sensitivity, but its CDR-H3 response was 6.5% of production’s.
+PCA canonicalization. Principal-axis frames alone gave bit-identical tokens in D1, where the
+eigenvalue gaps were at least 1.07. They were not a preregistered ﬁx and were not tested near
+degeneracy, where they are discontinuous.41
+
+
+
+
+                                                  7
+               a Sequence: germline log-odds of the chain labelled H                                       b Geometry: template-fit margin
+
+        0.15                                             threshold 0                                0.10                                        threshold 0
+
+
+
+
+        0.10
+
+
+                                                                                                    0.05
+
+
+        0.05
+
+
+
+
+        0.00                                                                                        0.00
+                 −200             −100               0                 +100           +200                 −2              −1               0                 +1       +2
+                              S = log P(heavy) − max log P(κ, λ) (nats)                                         m = RMSD(labels swapped) − RMSD(labels as given) (Å)
+               closest to 0: valid +76.2, swapped −115.5 nats                                              closest to 0: valid +0.311 Å, swapped −0.311 Å
+
+                  labels as given (valid)                       same molecule, H/L labels swapped
+
+  Fraction of structures per bin. D1 at the unchanged-input pose, D2 at the native pose; guard decisions were identical in every pose.
+  Each check alone separates every case; the guard accepts only when both pass. Thresholds (0 and 0 Å) were fixed before measurement.
+
+
+
+Fig. 5 | Chain-label guard separation. a, Germline log-odds of the chain labelled heavy, and b, the
+geometric template-ﬁt margin, for 6,976 antibodies with labels as given (blue) and the same molecules
+with heavy and light labels exchanged (orange). Both thresholds are zero and were ﬁxed before
+measurement.
+
+
+A chain-label guard closes the failure mode of sequence anchoring
+
+The failure. The preregistration required FX1 to reject an exchange of the heavy and light
+chain labels. It did not: the unguarded ﬁt accepted the swapped labelling in 976 of 976 structures
+(Supplementary Table 4). VH and VL are related by an approximate two-fold axis,44 so a swapped
+labelling still ﬁts the reference framework within the 4 Å cap.
+The guard. We designed a guard and froze its rule, both thresholds and all pass criteria in
+an amendment before computing any guard score on study data (Fig. 3b; Methods). The guard
+accepts an input only if both checks pass:
+1. Sequence check. The chain labelled heavy must be more heavy-like than κ- or λ-like, and
+   the chain labelled light the reverse. The score is a germline log-odds over IMGT framework
+   positions.
+2. Geometric check. The joint framework ﬁt to the reference must be better with the labels
+   as given than with heavy and light exchanged.
+Both thresholds are zero and were not ﬁtted to data.
+Results (Table 2, Fig. 5):
+• Swaps. The guard rejected all 976 swapped D1 structures in all 16 poses (interval 0.996–1).
+• Valid structures. It rejected none of the 976 valid D1 structures, none of their 3,904 hinge-
+  perturbed inputs, and none of the 6,000 valid D2 antibodies. The upper 95% bounds on the
+  false-rejection rate are 0.0038 for D1 and 0.0006 for D2.
+• Each check alone. Each check separated every valid structure from its swap. The valid
+  sequence scores lay at least 76 nats from the threshold, and the geometric margin was at least
+  0.31 Å (median 1.21 Å).
+• Pose invariance. The decision and scores were identical in every pose.
+FX1 is unchanged. Re-encoding all 31,520 stored FX1 token arrays through the guarded
+entry point gave byte-identical arrays. Re-running the frozen analyses on the guard-accepted
+records reproduced every result value exactly, including the equivariance error, reconstruction
+ratio, sensitivity ratio and utility metrics.
+
+
+
+                                                                                        8
+Table 2 | Chain-label guard (Amendment 2).
+
+Set                              Labels                               n                                  Outcome                               95% interval
+D1, 16 poses each                swapped                              976                                976 rejected in                       0.996–1
+                                                                                                         every pose
+D1, 16 poses each                as given                             976                                0 rejected                            0–0.0038
+D1                               as given                             3,904                              0 rejected                            0–0.0009
+hinge-perturbed
+inputs
+D2, 3 poses each                 as given                             6,000                              0 rejected                            0–0.0006
+D2, 3 poses each                 swapped                              6,000                              6,000 rejected                        0.9994–1
+FX1 token arrays                 –                                    31,520                             all byte-identical                    –
+re-encoded
+through the guard
+
+
+                                            U1 retrieval mAP (RMSD ≤ 1.0 Å)                                                    U2 probe ρ (θ_HL)
+
+                      production, native                           0.539                                                                                   0.758
+
+
+              production, random pose              0.165                                                                                        0.421
+
+
+                     FX1, random pose                              0.531                                                                                    0.781
+
+
+                     FX2, random pose                      0.371                                                                                          0.715
+
+
+                           FX3 invariant                               0.644                                                                     0.466
+
+
+                     Igloo-style Cα loop                              0.634
+
+
+                         oracle (RMSD)                                         1.000
+
+                                           0.0               0.5                   1.0                                       0.0                0.5                 1.0
+
+  Bars: point estimate; whiskers: 95% CI from bootstrapping H3 sequence clusters. Random pose = independent rotation + translation per item.
+
+
+
+Fig. 6 | Utility on 6,000 sequence-cluster-disjoint antibodies. CDR-H3 retrieval mean average
+precision at ≤ 1.0 Å (left) and VH–VL orientation probe Spearman ρ (right), with cluster-bootstrap 95%
+intervals. All items are in random poses except the stored-pose reference.
+
+
+Utility on sequence-cluster-disjoint antibodies
+
+D2 consists of 6,000 antibodies disjoint from D1 and from the tokenizer’s training seeds. It forms
+5,827 CDR-H3 clusters at ≥ 80% identity, split into ﬁve folds frozen before any encoding. Each
+item was encoded in independent random poses (Table 3, Fig. 6).
+Retrieval (U1). For CDR-H3 structural retrieval (relevance: equal length and Kabsch RMSD
+≤ 1.0 Å; candidates from other clusters only):
+• production in a random pose reached a mean average precision of 0.165 (0.158–0.172);
+• FX1 reached 0.531 (0.522–0.541), close to production in the stored corpus pose (0.539);
+• the FX1 gain was +0.366 (0.359–0.373).
+Self-retrieval across two poses. Production retrieved the same antibody ﬁrst in 50 of 6,000
+cases; FX1 did so in 6,000 of 6,000.
+VH–VL orientation probe (U2). In a ridge probe for the VH–VL orientation angle:45
+• FX1 reached a Spearman ρ of 0.781 (0.769–0.793);
+• production reached 0.421 (0.398–0.444) in a random pose and 0.758 in the stored pose;
+• the FX1 gain was +0.361 (0.339–0.382).
+Both preregistered utility hypotheses passed (Holm-corrected p ≤ 10−3 , the bootstrap resolution).
+
+
+                                                                                       9
+Table 3 | Utility on sequence-cluster-disjoint D2 (n = 6,000; cluster-bootstrap 95%
+intervals).
+
+Representation       U1 mAP, ≤ 1.0       U1 mAP, ≤ 0.75      U1b recall@1         U2 ρ
+                     Å                   / 1.5 Å
+Production, stored   0.539               0.474 / 0.682       –                    0.758
+pose                 (0.529–0.548)                                                (0.744–0.771)
+Production,          0.165               0.127 / 0.306       50/6,000             0.421
+random pose          (0.158–0.172)                                                (0.398–0.444)
+FX1, random          0.531               0.465 / 0.676       6,000/6,000          0.781
+pose                 (0.522–0.541)                                                (0.769–0.793)
+FX2, random pose     0.371               0.310 / 0.542       6,000/6,000          0.715
+                     (0.362–0.380)                                                (0.701–0.730)
+FX3 invariant        0.644               0.654 / 0.628       6,000/6,000          0.466
+features             (0.635–0.653)                                                (0.443–0.487)
+Cα loop-angle        0.634               0.645 / 0.616       –                    –
+distance             (0.625–0.644)
+
+
+Comparison with invariant baselines.
+• Strict retrieval. At the preregistered 1.0 Å threshold, two training-free invariant baselines
+  retrieved CDR-H3 loops better than FX1:
+  – FX3 reached a mean average precision of 0.644;
+  – a Cα loop-angle distance modelled on the IGLOO loop tokenizer47 reached 0.634;
+  – FX1 minus the loop-angle baseline was −0.103 (−0.112 to −0.094), and the ordering was
+     the same at 0.75 Å.
+• Looser retrieval. At 1.5 Å, FX1 led (0.676 against 0.628 and 0.616).
+• Orientation probe. FX1 far exceeded FX3 (0.781 against 0.466), but that comparison is
+  not dimension-matched.
+The ﬁx therefore restores the tokenizer to its own stored-pose quality. It does not make the
+learned lane the best representation of local loop shape.
+
+
+Why in-distribution evaluation missed the defect
+
+Stored corpus structures lay a median of 1.4◦ (maximum 6.4◦ ) from the sequence-anchored canon-
+ical frame, in both D1 and D2 (Fig. 7). A uniformly random rotation falls within 6.4◦ of the
+identity with probability 7.4 × 10−5 , and its median angle is 132◦ . The tokenizer was eﬀectively
+trained and evaluated in a single orientation, so every in-distribution evaluation reported no pose
+problem.
+
+
+Discussion
+Invariance is a property of the pipeline. An encoder that receives only invariant pair
+distances produced learned features that changed almost completely under rotation. The cause
+was one convenience input: Fourier-encoded fractional coordinates in a pose-deﬁned box, added to
+make the tokens decodable. The same pattern can arise wherever positional encodings, unit cells
+or bounding boxes are added to otherwise invariant networks. That includes protein tokenizers
+that borrow fractional coordinates and cells from crystal-structure models.32, 35 The test is cheap:
+encode a structure, rotate it, encode it again, and compare the stored bytes.
+Labelled correspondences give a better frame. Canonicalization by geometry alone is
+discontinuous somewhere on SO(3).41 Antibodies come with a residue numbering that deﬁnes
+
+                                                 10
+              a Stored corpus pose (fraction of structures per 0.5° bin)                                   b Random deployment pose (Haar)
+       0.30
+                                                    D1 n=976: median 1.4°, max 4.7°                            shaded: corpus range 0–6.4°
+                                                                                                               P(random pose in range) = 7.4e-05
+                                                    D2 n=6000: median 1.4°, max 6.4°
+                                                                                                               median random angle 132°
+
+       0.20
+
+
+
+
+       0.10
+
+
+
+
+       0.00
+              0°       1°         2°         3°         4°         5°         6°         7°               0°              45°           90°           135°         180°
+                            angle between stored pose and canonical frame                                            rotation angle of a uniform random rotation
+
+  Canonical frame = joint H/L framework Kabsch to the pinned reference (FX1). Panel b density is (1 − cos θ)/π, not measured.
+
+
+
+Fig. 7 | The corpus is pre-aligned. a, Angle between the stored pose and the sequence-anchored
+canonical frame (D1 and D2). b, Density of the rotation angle of a uniformly random pose, with the
+corpus range shaded.
+
+
+correspondences, and a joint VH/VL framework ﬁt gives a frame that is exact for correctly
+numbered inputs. It keeps tokens decodable and needs no retraining. It also makes the tokenizer
+behave like the invertible-and-invariant representations sought for crystals:35 invariance comes
+from the frame, and invertibility from the carried pose. Its weaknesses are the ones we measured:
+• it needs complete frameworks;
+• it trusts the chain labels.
+The guard removes the second weakness for label exchanges. In our panels, either check alone
+was suﬃcient. Requiring both adds redundancy against failures that neither panel contained.
+Frame averaging is not free. FX2 was invariant without any anchor, but it diluted the CDR-
+H3 signal across the molecule, could not be decoded and needed four encoder passes. Where a
+sequence anchor exists, it is the better choice.
+Learned features against simple invariants. For strict CDR-H3 retrieval, 16 invariant fea-
+tures or a loop-angle distance outperformed the 160-dimensional learned lane. The learned lane
+was better at looser thresholds and much better for VH–VL orientation. Rotation-stable tok-
+enizers should therefore be benchmarked against invariant baselines, not only against their own
+pose-dependent versions.9
+Limitations.
+• Data. All structures are Cα-level predictions.10 No experimental structures, dynamics, bind-
+  ing or aﬃnity data were used, and we make no claim about binding.
+• Synthetic tests. The sensitivity test is a synthetic rigid hinge, and the VH–VL target is
+  computed from the same coordinates.
+• Platform. Bit-identity was shown on one software and hardware stack. The preregistered
+  gates use cosine thresholds that do not depend on it.
+• The guard. It was designed after the unguarded failure was observed, although it was
+  frozen before measurement. It was tested only on heavy/light exchanges in human and mouse
+  antibodies.
+• Scope. We studied one tokenizer and make no claim about others.
+
+
+
+
+                                                                                    11
+Methods
+Tokenizer architecture
+
+The tokenizer is a frozen checkpoint (SHA-256 19abbb43. . . ) of a per-residue set autoencoder
+for antibody Fv regions (Fig. 1a). It has 3,900,717 parameters: 1,678,816 in the encoder and
+2,221,901 in the decoder. An input is a set of N ≤ 256 Cα beads with positions xi ∈ R3 and
+residue types zi ∈ {0, . . . , 19}.
+Deployed preprocessing. Positions are shifted to their minimum corner, and a diagonal cell is
+set per axis:
+
+                                     (                        )
+                            C = diag max(1.5 sk + 2 Å, 4 Å) k=1,2,3 ,
+
+where sk is the span of the structure along axis k. Fractional coordinates are fi = xi C −1 , and
+beads are sorted by (type, rounded fractional coordinates, index).
+Per-bead inputs. These are concatenated and projected to a hidden width of 256:
+• a 64-dimensional type embedding;
+• Fourier features [sin(2πωfi ), cos(2πωfi )] for ω ∈ {1, 2, 4, 8, 16} (30 dimensions);36
+• three masks and an 8-dimensional branch embedding;
+• 12 trajectory-delta dimensions, which are zero for static structures;
+• 15 cell features: the nine entries of C/20, the three cell lengths divided by 20, and the three
+  cosines of the cell angles.
+Encoder. Pair distances dij = kxi − xj k enter only through 16 Gaussian radial basis functions,
+                                                                                            −2
+RBFk (d) = exp(−γ(d − µk )2 ), with centres µk evenly spaced on [0, 12] Å and γ = (16/12)2 Å .
+Each of four message-passing layers computes
+
+                       1 ∑ (                     )                (              )
+                mi =       ϕm hi , hj , RBF(dij ) ,    hi ← LN hi + ϕu (hi , mi ) ,
+                       N j
+
+where ϕm and ϕu are two-layer perceptrons with SiLU activations and LN is layer normalisation.
+The messages are dense over all bead pairs, as in invariant message-passing networks without
+coordinate updates.21, 25 The learned lane is ℓi = tanh(W LN(hi )), with ℓi ∈ [−1, 1]160 .
+Carrier. The deterministic carrier occupies token dimensions 0–31: fractional coordinates (0–2),
+type/100 (15), masks (17–18), C/20 (19–27), N/256 (28) and branch (29).
+Decoder. The decoder never sees the carrier coordinates. It projects the learned lane together
+with the type embedding, masks, branch and cell features to width 256. It then applies a four-
+layer pre-norm transformer encoder54 with 8 heads, a feed-forward width of 512 and no dropout.
+A sigmoid head predicts fractional coordinates, which the cell maps back to ångströms. A species
+head reads the learned lane alone.
+Training. The training loss was the squared position error in Å2 plus 0.1 times the species
+cross-entropy. The checkpoint was warm-started from a coarse-grained protein tokenizer and
+ﬁne-tuned on antibody Fv Cα structures for 10,000 steps:
+• optimizer: AdamW, learning rate 2 × 10−4 , weight decay 10−4 ;
+• schedule: 500 warm-up steps, then cosine decay to 3 × 10−6 ;
+• batch size 8, gradient-norm clipping at 1.0.
+Its validation median reconstruction error was 0.016 Å. All 528 training seed records and their
+exact chain pairs are excluded from every evaluation set. This study did no training or ﬁne-tuning.
+Engine. All encodings used the trainer’s own modules, loaded from hash-veriﬁed bytes, with a
+strict state-dict load. Settings were ﬂoat32 arithmetic, deterministic algorithms, TF32 disabled
+
+
+                                                12
+and batch size 1, on NVIDIA H100 GPUs. GPU and CPU learned-lane cosines agreed to 3.4 ×
+10−7 .
+
+
+Datasets
+
+D1. D1 contains 1,000 held-out paired Fv Cα structures (216–256 beads) with pinned IMGT
+numbering,43 excluding all tokenizer training seeds.
+• Structures 0–7 formed a pilot and were excluded.
+• Of the 992 measured structures, 16 failed a preregistered completeness rule: 7 had a variable
+  length of 115 with truncated CDR-H3/FR4, and 9 had an incomplete FR4.
+• That leaves 976 analysed structures (488 base, 488 increment strata).
+D2. D2 contains 6,000 further ABodyBuilder2-predicted structures,10 drawn in a hash-ranked
+order from a pool of 229,528 paired-sequence predictions.13 The selection excluded:
+• D1 identiﬁers and pairs;
+• training seeds;
+• the pose reference;
+• duplicates;
+• 84 records failing the completeness rule.
+CDR-H3 sequences were clustered by single linkage at ≥ 80% identity among loops of equal length,
+giving 5,827 clusters (largest 15). The clusters were assigned to ﬁve folds by greedy balancing.
+Clusters and folds were frozen before any D2 encoding.
+
+
+Rigid-motion panel and stored-byte protocol
+
+Each D1 structure has a panel seeded by its identiﬁer:
+• two unchanged controls, run as separate encoder calls;
+• eight Haar-random rotations, each with a translation drawn from U (−25, 25)3 Å;
+• two rotations by π − 10−7 about random axes;
+• four pure translations.
+Pair distances were preserved to ≤ 10−9 Å. Every token array was rounded to BF16 (round-
+to-nearest-even), viewed as unsigned 16-bit integers and written to a compressed archive with
+fsync. The archive was then closed, reopened and checked byte for byte, and every metric uses
+the reopened bytes. Within a preprocessing cell, the two control encodings had to be bit-identical
+for the cell to be valid.
+Metrics. The primary metric is the learned-lane cosine to the control encoding. It is averaged
+over the 10 rotations (crot ) and over the 4 translations (ctr ), and also reported as the per-structure
+minimum (cmin ).
+
+
+Preprocessing cells and contrasts
+
+Thirteen cells switch ﬁve operations, one at a time and in combination:
+• frame: input, PCA, or sequence-anchored;
+• centring: minimum corner or centroid;
+• box: per-pose axis-aligned box, co-rotated cell, or rotation-invariant cube;
+• box scale: 1.25, 1.5 or 2.0;
+• bead order: canonical sort or residue order.
+Thirteen paired contrasts were preregistered. Each reports the median paired diﬀerence with
+a structure-level bootstrap interval (10,000 resamples)55 and a two-sided Wilcoxon signed-rank
+test50 with Holm correction.51
+
+                                                  13
+Shapley attribution
+
+For two rotations per structure, the four pose-capable input blocks were each taken from either
+the base or the rotated input, across all 16 subsets: Fourier features, cell rows, cell lengths and cell
+cosines. The pair-distance inputs were held at the base input. The value of a subset is 1 − cosine
+between the base output and the output with that subset rotated. Exact Shapley values48 were
+computed from all 16 values. The re-implemented forward pass reproduced model.encoder bit
+for bit before any attribution.
+
+
+Sequence-anchored canonicalization (FX1)
+
+Fit. Anchors are the IMGT framework positions 1–26, 39–55, 66–104 and 118–128 without
+insertion codes, in both chains, intersected with the anchors present in a pinned reference Fv.
+With anchor positions ak , reference positions bk and weights wk = 0.5/nchain (k), FX1 computes
+the weighted Kabsch rotation52
+                                              ∑
+                          R = arg min             wk k(ak − ā)R − (bk − b̄)k2 ,
+                                    R∈SO(3)
+                                              k
+
+where ā and b̄ are the weighted centroids. It applies x 7→ (x − ā)R + b̄, then runs the unchanged
+production preprocessing and encoder.
+Requirements. At least 60 anchors per chain and 130 in total are required. The ﬁt must also
+pass singular-value conditioning limits and have a weighted RMSD of at most 4 Å.
+Decoding. The pose (R, ā, b̄) is kept in ﬂoat64, and decoded positions are mapped back by
+x = (x̂ − b̄)R> + ā.
+
+
+Frame averaging (FX2) and invariant baseline (FX3)
+
+FX2. FX2 averages the learned lane, in ﬂoat64, over the four proper sign frames of the principal-
+axis basis of the centred input.37 The average is then cast to BF16.
+FX3. FX3 has 16 features per residue:
+• sine and cosine of the Cα virtual bond angle and of the two adjacent virtual dihedrals;
+• Cα distances to residues i ± 2, 3, 4;
+• contact counts within 8, 10 and 12 Å;
+• distance to the centroid.
+
+
+Preregistered gates
+• Invariance. cmin > 0.9999 in at least 99% of structures, and a pooled cosine above 0.9999.
+• Equivariance (FX1). Carrier encode-then-rotate equals rotate-then-encode to ≤ 10−6 Å in
+  at least 99% of pairs.
+• Reconstruction. Learned-decoder median error ≤ 1.10 times the native-pose production
+  median.
+• Sensitivity. CDR-H3 was rotated rigidly by 5◦ , 10◦ , 20◦ and 40◦ about the axis through
+  the IMGT 104 and 118 stems, then given an independent random rigid motion. The response
+  r is 1 − cosine between the concatenated CDR-H3 features before and after the hinge. The
+  pose ﬂoor is the largest such value over the structure’s 14 rigid motions without a hinge. The
+  response must:
+  – exceed the structure’s own pose ﬂoor in at least 95% of structures;
+  – rise with angle (median Spearman correlation ≥ 0.8);
+  – keep at least 50% of the native-pose production response at 10◦ .
+
+                                                    14
+• Degeneracy. Anchor dropout, anchor noise, heavy-chain-only, too-few-anchor and chain-
+  label-swap tests were reported but not gated.
+
+
+Chain-label guard
+
+The guard was added by Amendment 2, which ﬁxed the rule, both thresholds, the evaluation sets
+and all pass criteria before any guard score was computed on D1 or D2.
+Germline proﬁles. Position-speciﬁc residue proﬁles Pc (a | p) for heavy, κ and λ chains were
+built from every unique human and mouse V and J germline in the installed ANARCI release:43
+• V genes supply framework regions 1–3 and J genes supply framework region 4;
+• unique genes: heavy 552 V / 16 J, κ 172 / 14, λ 79 / 9;
+• a Laplace pseudocount of 1 is used.
+Sequence score. For a numbered chain with residues ap at framework positions p without
+insertion codes,
+                   ∑                            (∑                      ∑                 )
+              S=        log PH (ap | p) − max        log Pκ (ap | p),       log Pλ (ap | p) .
+                    p                            p                      p
+
+Geometric margin. m = RMSDswapped − RMSDgiven , using the FX1 ﬁt without the RMSD
+cap. RMSDswapped exchanges heavy and light on every anchor label.
+Decision. Accept only if S(heavy-labelled) > 0, S(light-labelled) < 0 and m > 0. On rejection,
+FX1 raises an error and produces no token.
+Swapped inputs. A swapped input is the same molecule with its labels exchanged: coordinates,
+residues and numbering travel together.
+Evaluation.
+• D1: 976 structures × 16 poses, valid and swapped, plus the 3,904 hinge-perturbed inputs.
+• D2: 6,000 antibodies × 3 poses (native and two random), valid and swapped.
+• Counting rule: a valid structure counts as falsely rejected if any of its poses is rejected; a
+  swapped structure counts as rejected only if every pose is rejected.
+No-change checks. Every stored FX1 array was re-encoded through the guarded entry point
+on the same hardware and compared byte for byte. The frozen analyses were re-run on guard-
+accepted records and compared leaf by leaf.
+
+
+Utility tasks
+
+U1, CDR-H3 structural retrieval.
+• The loop spans IMGT 104–118.
+• Relevance: equal length and Kabsch RMSD ≤ 1.0 Å (sensitivity analyses at 0.75 and 1.5 Å).
+• Candidates come only from other clusters (3,758 queries from 3,655 clusters).
+• Scores are cosines of the concatenated per-position features, or for the loop-angle baseline a
+  distance over Cα virtual bond angles and dihedrals.
+• The metric is mean average precision.
+U1b. U1b measures self-retrieval across two random poses.
+U2, VH–VL orientation probe.
+• Target: the VH–VL orientation angle θHL , from per-chain framework ﬁts to the reference.45
+• Model: ridge regression on at most 160 standardized frozen features, with the regularization
+  strength chosen by inner grouped cross-validation.
+• Evaluation: the frozen outer cluster folds.
+
+
+                                                 15
+Statistics
+• Intervals are 95% intervals.
+• D1 uses structure-level bootstrap intervals (10,000 resamples, seed 20261124).
+• D2 uses cluster-level bootstrap intervals over CDR-H3 clusters (10,000 resamples for U1, 2,000
+  for U2).
+• Proportions use Clopper–Pearson intervals.53
+• A bootstrap p-value of zero is reported as below the bootstrap resolution.
+• The two utility hypotheses were tested with Holm correction.
+
+
+Preregistration and reproducibility
+
+Freezes.
+• The preregistration (SHA-256 d6f08a24. . . ) was frozen on 24 November 2026 at 14:11:49 UTC,
+  before any measured run.
+• Amendment 1 (27a4de8c. . . ) was frozen at 14:15:27 UTC the same day.
+• Amendment 2 (the chain-label guard; b5d519aa. . . ) was frozen on 25 November 2026 at
+  11:54:04 UTC, before any guard measurement.
+No threshold was changed after results.
+Inputs and record. The trainer source, checkpoint, D1 panel, selection, numbering, reference
+structure, D2 panel and clusters are pinned by SHA-256 and veriﬁed at the start of every job. A
+time-stamped ledger records every job, its code hash and its result.
+Compute. The study used 1.51 GPU-hours on NVIDIA H100: 1.44 for the main study and 0.07
+for the guard re-encode.
+Deviations. Three deviations from the preregistered procedure occurred, none of which changed
+a threshold or a result:
+• a pre-measurement patch to record pooled-cosine sums;
+• one guard self-test sanity cut-oﬀ, lowered before the freeze;
+• one post-freeze ﬁx to a summary-script key.
+
+
+Data and code availability
+The preregistration, both amendments, the time-stamped ledger, the per-structure results and
+the summary tables are held in the Shodh AI Research study record, with SHA-256 manifests.
+So is all study code: data selection, encoding, analysis, the chain-label guard, the ﬁgures and the
+build scripts for this manuscript. Stored token bytes are kept on the study’s compute cluster.
+The tokenizer weights and the training corpus are internal to Shodh AI Research.
+
+
+References
+ 1. van Kempen, M., Kim, S. S., Tumescheit, C. et al. Fast and accurate protein structure search
+    with Foldseek. Nat. Biotechnol. 42, 243–246 (2024).
+
+ 2. van den Oord, A., Vinyals, O. & Kavukcuoglu, K. Neural discrete representation learning. In
+    Advances in Neural Information Processing Systems 30, 6306–6315 (2017).
+
+ 3. Hayes, T., Rao, R., Akin, H. et al. Simulating 500 million years of evolution with a language
+    model. Science 387, 850–858 (2025).
+
+
+
+                                                16
+ 4. Gao, Z., Tan, C., Wang, J. et al. FoldToken: learning protein language via vector quantization
+    and beyond. Proc. AAAI Conf. Artif. Intell. 39, 219–227 (2025).
+
+ 5. Lin, X., Chen, Z., Li, Y. et al. Tokenizing foldable protein structures with machine-learned ar-
+    tiﬁcial amino-acid vocabulary. Preprint at bioRxiv https://doi.org/10.1101/2023.11.27.568722
+    (2023).
+
+ 6. Gaujac, B., Donà, J., Copoiu, L. et al. Learning the language of protein structure. Trans.
+    Mach. Learn. Res. (2025).
+
+ 7. Wang, X., Zheng, Z., Ye, F. et al. DPLM-2: a multimodal diﬀusion protein language model.
+    In Proc. 13th International Conference on Learning Representations (ICLR, 2025).
+
+ 8. Hsu, C., Verkuil, R., Liu, J. et al. Learning inverse folding from millions of predicted struc-
+    tures. In Proc. 39th International Conference on Machine Learning Vol. 162, 8946–8970
+    (PMLR, 2022).
+
+ 9. Yuan, X., Wang, Z., Collins, M. D. & Rangwala, H. Protein structure tokenization: bench-
+    marking and new recipe. In Proc. 42nd International Conference on Machine Learning Vol.
+    267, 73645–73670 (PMLR, 2025).
+
+10. Abanades, B., Wong, W. K., Boyles, F. et al. ImmuneBuilder: deep-learning models for
+    predicting the structures of immune proteins. Commun. Biol. 6, 575 (2023).
+
+11. Ruﬀolo, J. A., Chu, L.-S., Mahajan, S. P. & Gray, J. J. Fast, accurate antibody structure
+    prediction from deep learning on massive set of natural antibodies. Nat. Commun. 14, 2389
+    (2023).
+
+12. Ruﬀolo, J. A., Sulam, J. & Gray, J. J. Antibody structure prediction using interpretable deep
+    learning. Patterns 3, 100406 (2022).
+
+13. Olsen, T. H., Boyles, F. & Deane, C. M. Observed Antibody Space: a diverse database of
+    cleaned, annotated, and translated unpaired and paired antibody sequences. Protein Sci. 31,
+    141–146 (2022).
+
+14. Dunbar, J., Krawczyk, K., Leem, J. et al. SAbDab: the structural antibody database. Nucleic
+    Acids Res. 42, D1140–D1146 (2014).
+
+15. Olsen, T. H., Moal, I. H. & Deane, C. M. AbLang: an antibody language model for completing
+    antibody sequences. Bioinform. Adv. 2, vbac046 (2022).
+
+16. Leem, J., Mitchell, L. S., Farmery, J. H. R., Barton, J. & Galson, J. D. Deciphering the
+    language of antibodies using self-supervised learning. Patterns 3, 100513 (2022).
+
+17. Jin, W., Wohlwend, J., Barzilay, R. & Jaakkola, T. Iterative reﬁnement graph neural net-
+    work for antibody sequence-structure co-design. In Proc. 10th International Conference on
+    Learning Representations (ICLR, 2022).
+
+18. Kong, X., Huang, W. & Liu, Y. Conditional antibody design as 3D equivariant graph trans-
+    lation. In Proc. 11th International Conference on Learning Representations (ICLR, 2023).
+
+19. Luo, S., Su, Y., Peng, X. et al. Antigen-speciﬁc antibody design and optimization with
+    diﬀusion-based generative models for protein structures. In Advances in Neural Information
+    Processing Systems 35, 9754–9767 (2022).
+
+20. Bronstein, M. M., Bruna, J., Cohen, T. & Veličković, P. Geometric deep learning: grids,
+    groups, graphs, geodesics, and gauges. Preprint at https://arxiv.org/abs/2104.13478 (2021).
+
+
+                                                17
+21. Schütt, K. T., Kindermans, P.-J., Sauceda, H. E. et al. SchNet: a continuous-ﬁlter convolu-
+    tional neural network for modeling quantum interactions. In Advances in Neural Information
+    Processing Systems 30, 991–1001 (2017).
+
+22. Gasteiger, J., Groß, J. & Günnemann, S. Directional message passing for molecular graphs.
+    In Proc. 8th International Conference on Learning Representations (ICLR, 2020).
+
+23. Thomas, N., Smidt, T., Kearnes, S. et al. Tensor ﬁeld networks:      rotation-
+    and translation-equivariant neural networks for 3D point clouds. Preprint at
+    https://arxiv.org/abs/1802.08219 (2018).
+
+24. Fuchs, F. B., Worrall, D. E., Fischer, V. & Welling, M. SE(3)-Transformers: 3D roto-
+    translation equivariant attention networks. In Advances in Neural Information Processing
+    Systems 33, 1970–1981 (2020).
+
+25. Satorras, V. G., Hoogeboom, E. & Welling, M. E(n) equivariant graph neural networks.
+    In Proc. 38th International Conference on Machine Learning Vol. 139, 9323–9332 (PMLR,
+    2021).
+
+26. Jing, B., Eismann, S., Suriana, P., Townshend, R. J. L. & Dror, R. Learning from pro-
+    tein structure with geometric vector perceptrons. In Proc. 9th International Conference on
+    Learning Representations (ICLR, 2021).
+
+27. Batzner, S., Musaelian, A., Sun, L. et al. E(3)-equivariant graph neural networks for data-
+    eﬃcient and accurate interatomic potentials. Nat. Commun. 13, 2453 (2022).
+
+28. Ingraham, J., Garg, V., Barzilay, R. & Jaakkola, T. Generative models for graph-based pro-
+    tein design. In Advances in Neural Information Processing Systems 32, 15820–15831 (2019).
+
+29. Jumper, J., Evans, R., Pritzel, A. et al. Highly accurate protein structure prediction with
+    AlphaFold. Nature 596, 583–589 (2021).
+
+30. Xie, T. & Grossman, J. C. Crystal graph convolutional neural networks for an accurate and
+    interpretable prediction of material properties. Phys. Rev. Lett. 120, 145301 (2018).
+
+31. Chen, C., Ye, W., Zuo, Y., Zheng, C. & Ong, S. P. Graph networks as a universal machine
+    learning framework for molecules and crystals. Chem. Mater. 31, 3564–3572 (2019).
+
+32. Xie, T., Fu, X., Ganea, O.-E., Barzilay, R. & Jaakkola, T. Crystal diﬀusion variational autoen-
+    coder for periodic material generation. In Proc. 10th International Conference on Learning
+    Representations (ICLR, 2022).
+
+33. Jiao, R., Huang, W., Lin, P. et al. Crystal structure prediction by joint equivariant diﬀusion.
+    In Advances in Neural Information Processing Systems 36, 17464–17497 (2023).
+
+34. Zeni, C., Pinsler, R., Zügner, D. et al. A generative model for inorganic materials design.
+    Nature 639, 624–632 (2025).
+
+35. Xiao, H., Li, R., Shi, X. et al. An invertible, invariant crystal representation for inverse design
+    of solid-state materials using generative deep learning. Nat. Commun. 14, 7027 (2023).
+
+36. Tancik, M., Srinivasan, P. P., Mildenhall, B. et al. Fourier features let networks learn high fre-
+    quency functions in low dimensional domains. In Advances in Neural Information Processing
+    Systems 33, 7537–7547 (2020).
+
+37. Puny, O., Atzmon, M., Smith, E. J. et al. Frame averaging for invariant and equivariant
+    network design. In Proc. 10th International Conference on Learning Representations (ICLR,
+    2022).
+
+                                                  18
+38. Duval, A., Schmidt, V., Hernández-García, A. et al. FAENet: frame averaging equivariant
+    GNN for materials modeling. In Proc. 40th International Conference on Machine Learning
+    Vol. 202, 9013–9033 (PMLR, 2023).
+
+39. Kaba, S.-O., Mondal, A. K., Zhang, Y., Bengio, Y. & Ravanbakhsh, S. Equivariance with
+    learned canonicalization functions. In Proc. 40th International Conference on Machine Learn-
+    ing Vol. 202, 15546–15566 (PMLR, 2023).
+
+40. Ma, G., Wang, Y., Lim, D. et al. A canonicalization perspective on invariant and equivariant
+    learning. In Advances in Neural Information Processing Systems 37, 60936–60979 (2024).
+
+41. Dym, N., Lawrence, H. & Siegel, J. W. Equivariant frames and the impossibility of continu-
+    ous canonicalization. In Proc. 41st International Conference on Machine Learning Vol. 235,
+    12228–12267 (PMLR, 2024).
+
+42. Lefranc, M.-P., Pommié, C., Ruiz, M. et al. IMGT unique numbering for immunoglobulin and
+    T cell receptor variable domains and Ig superfamily V-like domains. Dev. Comp. Immunol.
+    27, 55–77 (2003).
+
+43. Dunbar, J. & Deane, C. M. ANARCI: antigen receptor numbering and receptor classiﬁcation.
+    Bioinformatics 32, 298–300 (2016).
+
+44. Chothia, C., Novotný, J., Bruccoleri, R. & Karplus, M. Domain association in immunoglobulin
+    molecules. The packing of variable domains. J. Mol. Biol. 186, 651–663 (1985).
+
+45. Dunbar, J., Fuchs, A., Shi, J. & Deane, C. M. ABangle: characterising the VH–VL orientation
+    in antibodies. Protein Eng. Des. Sel. 26, 611–620 (2013).
+
+46. North, B., Lehmann, A. & Dunbrack, R. L. A new clustering of antibody CDR loop confor-
+    mations. J. Mol. Biol. 406, 228–256 (2011).
+
+47. Fang, A., Alberstein, R. G., Kelow, S. & Dreyer, F. A. Tokenizing loops of antibodies. mAbs
+    18, 2645271 (2026).
+
+48. Shapley, L. S. A value for n-person games. In Contributions to the Theory of Games II (eds
+    Kuhn, H. W. & Tucker, A. W.) 307–317 (Princeton Univ. Press, 1953).
+
+49. Lundberg, S. M. & Lee, S.-I. A uniﬁed approach to interpreting model predictions. In Ad-
+    vances in Neural Information Processing Systems 30, 4765–4774 (2017).
+
+50. Wilcoxon, F. Individual comparisons by ranking methods. Biometrics Bull. 1, 80–83 (1945).
+
+51. Holm, S. A simple sequentially rejective multiple test procedure. Scand. J. Stat. 6, 65–70
+    (1979).
+
+52. Kabsch, W. A solution for the best rotation to relate two sets of vectors. Acta Crystallogr. A
+    32, 922–923 (1976).
+
+53. Clopper, C. J. & Pearson, E. S. The use of conﬁdence or ﬁducial limits illustrated in the case
+    of the binomial. Biometrika 26, 404–413 (1934).
+
+54. Vaswani, A., Shazeer, N., Parmar, N. et al. Attention is all you need. In Advances in Neural
+    Information Processing Systems 30, 5998–6008 (2017).
+
+55. Efron, B. Bootstrap methods: another look at the jackknife. Ann. Stat. 7, 1–26 (1979).
+
+
+
+
+                                               19
+Acknowledgements
+We thank the developers of the open-source software used in this work, including PyTorch,
+NumPy, SciPy, ANARCI and ImmuneBuilder. Computations were run on NVIDIA H100 GPUs
+on the Shodh AI Research compute cluster.
+
+
+Author and aﬃliation
+Shodh AI Research. Institutional attribution is used for this work; individual contribution roles
+are not assigned without a veriﬁed contributor record.
+
+
+Competing interests
+This study was carried out by Shodh AI Research, which also developed the tokenizer evaluated
+here.
+
+
+Supplementary information
+Supplementary Tables 1–4 are provided in a separate Supplementary Information ﬁle.
+
+
+
+
+                                               20
+

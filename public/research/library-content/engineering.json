@@ -1,0 +1,145 @@
+[
+  {
+    "slug": "industrial-world-models-need-more-than-one-clock",
+    "title": "Industrial World Models Need More Than One Clock",
+    "description": "A channel simulation had 0.24% velocity error and 10.33% polymer shear-stress error. We examine how errors carry across physics, representations, spatial resolutions, and timescales.",
+    "topic": "Industrial world models",
+    "date": "2026-11-28",
+    "layers": [
+      "L1",
+      "L4"
+    ],
+    "cover": {
+      "src": "/blog/industrial-world-models-need-more-than-one-clock/stress-feedback-and-grid-refinement.png",
+      "alt": "Velocity and shear-stress errors fall under grid refinement, and removing polymer stress feedback increases the mean flow.",
+      "width": 1650,
+      "height": 561
+    },
+    "url": "/engineering/industrial-world-models-need-more-than-one-clock"
+  },
+  {
+    "slug": "industrial-world-models",
+    "title": "From Molecular Discovery to Computational Manufacturing",
+    "description": "Pre-trained physical intelligence for the process industries — starting in biopharma.",
+    "topic": "Industrial world models",
+    "date": "2026-11-26",
+    "layers": [
+      "L4",
+      "L5"
+    ],
+    "cover": {
+      "src": "/blog/industrial-world-models/industrial-model-generations.png",
+      "alt": "Three generations of foundation models: generate, simulate, and design.",
+      "width": 1506,
+      "height": 615
+    },
+    "url": "/engineering/industrial-world-models"
+  },
+  {
+    "slug": "compress-the-state-derive-the-rest",
+    "title": "Compress the State, Derive the Rest",
+    "description": "Storing eight independent coordinate streams used 25% fewer bytes at matched accuracy. With SZ3, 0.75 MiB matched ZFP’s 2 MiB accuracy and passed all 128 physics audits.",
+    "topic": "Materials representation",
+    "date": "2026-11-26",
+    "layers": [
+      "L2",
+      "L3"
+    ],
+    "cover": {
+      "src": "/blog/compress-the-state-derive-the-rest/temperature-slices.png",
+      "alt": "Reference and reconstructed crystallization temperature slices for standard and shifted process conditions.",
+      "width": 1860,
+      "height": 1088
+    },
+    "url": "/engineering/compress-the-state-derive-the-rest"
+  },
+  {
+    "slug": "antibody-tokenizer-rotation-invariance",
+    "title": "Making an Antibody Structure Tokenizer Rotation-Invariant Without Retraining",
+    "description": "A preprocessing fix made stored tokens bit-identical across 9,760 tested rotations and raised CDR-H3 loop retrieval from 0.165 to 0.531 mAP.",
+    "topic": "Scientific validation",
+    "date": "2026-11-26",
+    "layers": [
+      "L2",
+      "L3"
+    ],
+    "cover": {
+      "src": "/blog/antibody-tokenizer-rotation-invariance/rotation-stability.png",
+      "alt": "Median learned-token cosine under rotation increased from 0.177 with deployed preprocessing to 1.000 with either canonical frame.",
+      "width": 1467,
+      "height": 735
+    },
+    "url": "/engineering/antibody-tokenizer-rotation-invariance"
+  },
+  {
+    "slug": "tf32-rheology-flow",
+    "title": "TF32 Saved 7% Runtime and Tripled Our Flow Velocity",
+    "description": "We traced a persistent momentum bias to TF32 rounding in a lattice Boltzmann solver, checked it against FP64, and recovered GPU throughput with a fused Pallas kernel.",
+    "topic": "Scientific computing",
+    "date": "2026-11-25",
+    "layers": [
+      "L1",
+      "L3"
+    ],
+    "cover": {
+      "src": "/blog/how-tf32-changed-the-flow/tf32-rheology-velocity.png",
+      "alt": "Mean axial velocity over 1,600 steps for TF32, FP32 and FP64. The TF32 trajectory stays above the FP64 reference.",
+      "width": 1620,
+      "height": 918
+    },
+    "url": "/engineering/tf32-rheology-flow"
+  },
+  {
+    "slug": "h100-bit-exact-triton",
+    "title": "Bit-Exact Triton Kernels Make Our Reactor Solver 12× Faster on H100",
+    "description": "The Triton solver ran 12× faster on one H100, and its transport stencil ran 36.1× faster in isolation. Three eight-GPU replays preserved every output digest in bit-exact mode, with variable end-to-end throughput.",
+    "topic": "Scientific computing",
+    "date": "2026-11-25",
+    "layers": [
+      "L1",
+      "L3"
+    ],
+    "cover": {
+      "src": "/blog/bit-exact-triton-reactor-kernels/solver-breakdown.png",
+      "alt": "Original and optimized reactor step breakdowns. Transport fell from 48.11 ms to 1.40 ms per step.",
+      "width": 1938,
+      "height": 997
+    },
+    "url": "/engineering/h100-bit-exact-triton"
+  },
+  {
+    "slug": "when-scientific-ai-passes-the-wrong-test",
+    "title": "When Scientific AI Passes the Wrong Test",
+    "description": "Five cases where a passing score concealed a physical or numerical failure, and the controls that exposed each one.",
+    "topic": "Scientific validation",
+    "date": "2026-11-25",
+    "layers": [
+      "L3"
+    ],
+    "cover": {
+      "src": "/blog/when-scientific-ai-passes-the-wrong-test/component-presence.png",
+      "alt": "Collision-test results at two checkpoints, with a separate check for component presence.",
+      "width": 1497,
+      "height": 574
+    },
+    "url": "/engineering/when-scientific-ai-passes-the-wrong-test"
+  },
+  {
+    "slug": "one-crystal-one-token",
+    "title": "One Crystal, One Token? Testing Equivalent Unit Cells",
+    "description": "Standardizing unit-cell descriptions made stored environment channels bit-identical in 96–100% of tested equivalent cases and preserved sub-milliångström position accuracy.",
+    "topic": "Materials representation",
+    "date": "2026-11-25",
+    "layers": [
+      "L2",
+      "L3"
+    ],
+    "cover": {
+      "src": "/blog/one-crystal-one-token/equivalent-unit-cells.png",
+      "alt": "Two valid unit cells for one periodic crystal pattern.",
+      "width": 1400,
+      "height": 650
+    },
+    "url": "/engineering/one-crystal-one-token"
+  }
+]

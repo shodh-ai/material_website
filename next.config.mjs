@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 const researchPaths = JSON.parse(readFileSync(new URL('./lib/research-routes.json', import.meta.url), 'utf8'));
+const publication = JSON.parse(readFileSync(new URL('./scripts/research/publication.json', import.meta.url), 'utf8'));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -16,6 +17,7 @@ const nextConfig = {
       'antibody-tokenizer-rotation-invariance': 'antibody-tokenizer-rotation-invariance',
     };
     return [
+      ...Object.entries(publication.redirects).map(([source, destination]) => ({ source, destination, statusCode: 301 })),
       { source: '/blog', destination: '/engineering', statusCode: 301 },
       ...Object.entries(articleAliases).map(([oldSlug, slug]) => ({
         source: `/blog/${oldSlug}`, destination: `/engineering/${slug}`, statusCode: 301,
@@ -39,7 +41,7 @@ const nextConfig = {
       source: `/research/${prefix}/:path*`,
       destination: `${origin}/${prefix}/:path*`,
     }));
-    const publicFiles = ['app.js', 'brand-background.js', 'styles.css', 'catalog.json', 'routes.json'].map((name) => ({
+    const publicFiles = ['app.js', 'brand-background.js', 'styles.css', 'catalog.json', 'routes.json', 'engineering.json'].map((name) => ({
       source: `/research/${name}`,
       destination: `${origin}/${name}`,
     }));
@@ -52,6 +54,7 @@ const nextConfig = {
   },
   async headers() {
     return [
+      ...['/research/LUCAN_Physical_Intelligence_Whitepaper_v3.pdf', '/research/Foundation_World_Model_for_Physical_Intelligence.pdf'].map((source) => ({ source, headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] })),
       {
         source: '/research/papers/:paper/:file.tex',
         headers: [

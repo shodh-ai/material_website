@@ -25,6 +25,7 @@ type BlogPost = {
   description: string;
   subtitle?: string;
   topic: string;
+  layers: readonly string[];
   date: string;
   cover: {
     src: string;
@@ -40,6 +41,7 @@ type BlogPost = {
 export const blogPosts: readonly BlogPost[] = [
   {
     slug: worldModelsClockSlug,
+    layers: ["L1", "L4"],
     title: "Industrial World Models Need More Than One Clock",
     description:
       "A channel simulation had 0.24% velocity error and 10.33% polymer shear-stress error. We examine how errors carry across physics, representations, spatial resolutions, and timescales.",
@@ -59,6 +61,7 @@ export const blogPosts: readonly BlogPost[] = [
   },
   {
     slug: industrialWorldModelsSlug,
+    layers: ["L4", "L5"],
     title: "From Molecular Discovery to Computational Manufacturing",
     description:
       "Pre-trained physical intelligence for the process industries — starting in biopharma.",
@@ -76,6 +79,7 @@ export const blogPosts: readonly BlogPost[] = [
   },
   {
     slug: crystallizationSlug,
+    layers: ["L2", "L3"],
     title: "Compress the State, Derive the Rest",
     description:
       "Storing eight independent coordinate streams used 25% fewer bytes at matched accuracy. With SZ3, 0.75 MiB matched ZFP’s 2 MiB accuracy and passed all 128 physics audits.",
@@ -92,6 +96,7 @@ export const blogPosts: readonly BlogPost[] = [
   },
   {
     slug: antibodySlug,
+    layers: ["L2", "L3"],
     title: "Making an Antibody Structure Tokenizer Rotation-Invariant Without Retraining",
     description:
       "A preprocessing fix made stored tokens bit-identical across 9,760 tested rotations and raised CDR-H3 loop retrieval from 0.165 to 0.531 mAP.",
@@ -109,6 +114,7 @@ export const blogPosts: readonly BlogPost[] = [
   },
   {
     slug: tf32Slug,
+    layers: ["L1", "L3"],
     title: "TF32 Saved 7% Runtime and Tripled Our Flow Velocity",
     description:
       "We traced a persistent momentum bias to TF32 rounding in a lattice Boltzmann solver, checked it against FP64, and recovered GPU throughput with a fused Pallas kernel.",
@@ -126,6 +132,7 @@ export const blogPosts: readonly BlogPost[] = [
   },
   {
     slug: tritonSlug,
+    layers: ["L1", "L3"],
     title: "Bit-Exact Triton Kernels Make Our Reactor Solver 12× Faster on H100",
     description:
       "The Triton solver ran 12× faster on one H100, and its transport stencil ran 36.1× faster in isolation. Three eight-GPU replays preserved every output digest in bit-exact mode, with variable end-to-end throughput.",
@@ -145,6 +152,7 @@ export const blogPosts: readonly BlogPost[] = [
   },
   {
     slug: wrongTestSlug,
+    layers: ["L3"],
     title: "When Scientific AI Passes the Wrong Test",
     description:
       "Five cases where a passing score concealed a physical or numerical failure, and the controls that exposed each one.",
@@ -164,6 +172,7 @@ export const blogPosts: readonly BlogPost[] = [
   },
   {
     slug: crystalSlug,
+    layers: ["L2", "L3"],
     title: "One Crystal, One Token? Testing Equivalent Unit Cells",
     description:
       "Standardizing unit-cell descriptions made stored environment channels bit-identical in 96–100% of tested equivalent cases and preserved sub-milliångström position accuracy.",

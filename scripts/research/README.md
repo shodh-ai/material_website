@@ -1,39 +1,35 @@
-# Main-domain research library
+# Curated research on the main domain
 
-`material_website` is the maintained source for research publishing. The previous standalone research checkout is retained as an archive; it is not needed to build or serve this website.
+`material_website` owns the research library, engineering articles, and company website. The public research catalog contains six approved flagship manuscripts; the publication manifest is `scripts/research/publication.json`. Withdrawn manuscript assets are retained in `archive/research/2026-12-01/`, outside `public/`.
 
-## Content and routes
+## Publish
 
-- `public/research/library-content/catalog.json`: public manuscript metadata and download paths.
-- `public/research/library-content/papers/`: manuscript PDFs, extracted text, reports, and bibliography files.
-- `scripts/research/`: page generator, styles, client-side filtering, and presentation overrides.
-- `lib/research-routes.json`: clean research routes, also used by the main sitemap.
-- `next.config.mjs`: local rewrites from `/research` and paper URLs to generated HTML and assets.
-- `app/engineering/` and `app/blog/posts/`: static Next.js engineering pages and article content.
+```sh
+npm install
+npm run research:build
+python3 scripts/research/check_publication.py
+npm run build
+```
 
-The main website serves research HTML and downloads directly. No request to the old research host is required.
+Publishing uses Python 3's standard library plus the repository's existing Node/TypeScript dependency. `build_engineering.cjs` extracts public article metadata from `app/blog/posts/index.ts` without executing article components. The generated HTML, CSS, JavaScript, metadata, and engineering index are committed for the normal website deployment.
 
-## Publish an update
+- `public/research/library-content/catalog.json`: approved manuscripts, PDF hashes, figures, and layer assignments.
+- `lib/research-layers.json`: numbered layers and public subtitles.
+- `app/blog/posts/index.ts`: shared engineering metadata and layer assignments.
+- `lib/research-routes.json`: clean public research URLs and the main sitemap's research entries.
+- `scripts/research/publication.json`: approved manuscript IDs and retired article redirects.
+- `next.config.mjs`: local static rewrites and permanent redirects for replaced/retired article URLs.
 
-1. Add the approved PDF and supporting files under `public/research/library-content/`, and update `catalog.json`. Preserve existing download paths and reviewed document bytes.
-2. Update `presentation.json` here if the paper needs a display override, and add its clean URL to `lib/research-routes.json`.
-3. Run `npm run research:build` from the repository root. This uses Python 3 with no third-party Python dependencies.
-4. Review and commit the generated HTML and asset changes with their sources, then use the normal website build/deployment (`npm run build`).
+The six entries are LUCAN-10B-Physics, the 20-page antibody canonicalization manuscript, the falsification framework, cyclic mechanics, Maxwell-field patchification, and the current H100 reactor pipeline preprint. Actual manuscript titles and PDF bytes are preserved. LUCAN is labeled Technical Report, 17 pages. Its featured image is the measured Figure 3b rollout plot; the older illustrative whitepaper card is not used.
 
-The generator sets canonical and social metadata under `https://shodh.ai/research`. Engineering articles keep their existing asset URLs.
+The five layer buttons filter both papers and engineering articles on the collection page. Content remains complete HTML without JavaScript. L5 currently has an engineering perspective and no flagship paper; the UI states that explicitly when selected.
 
-The LUCAN-10B manuscript is the unmodified 17-page PDF under `papers/lucan-10b/`. Its preview comes from Figure 1. The earlier physical-intelligence whitepaper retains its existing main-site URL.
+## Withdrawing or restoring work
 
-## Social previews (og:image)
+A withdrawal removes the paper from the public catalog, routes, and sitemap, and moves its public manuscript/supporting assets and obsolete page into the non-public repository archive. Do not leave an old PDF, extracted text, or LaTeX download under `public/`. The older 13-page antibody draft is withdrawn; its clean article URL redirects to the current 20-page manuscript. Existing article URLs use the redirects recorded in the publication manifest.
 
-Every paper page shares a chart from its own manuscript, set per paper in `presentation.json` (`ogImage`, `ogAlt`). Images live in `public/research/library-content/social/charts/`. The tools are macOS-only Swift scripts; run them from the repository root:
-
-- Papers with a figure: `swift scripts/research/social_figure.swift <paper.pdf> "Figure 1" above "<footer label>" <out.png>` crops the figure from the PDF.
-- Papers with only tables: add an entry to `social-charts.json` (values copied verbatim from one table, which the footer cites) and run `swift scripts/research/social_chart.swift scripts/research/social-charts.json public/research/library-content/social/charts`.
-- Reading guides: `swift scripts/research/social_guide.swift "<title>" <out.png> <chart.png>...` combines the guide's paper charts.
-
-Check every chart against its source table before publishing.
+Republishing requires an explicit editorial decision, inclusion in the publication manifest, restoration of approved assets, and regeneration. Preserve existing PDF bytes and hashes unless a new manuscript was explicitly supplied.
 
 ## Old hostname
 
-The optional [redirect deployment](../../deploy/legacy-research-redirect/README.md) is in this same repository. The owner of the existing `shodh-research` hosting project must connect that directory to activate the redirects. The main-domain research pages are independent of that deployment.
+The existing `research.shodh.ai` project must be connected to [the redirect-only directory](../../deploy/legacy-research-redirect/README.md) by its hosting owner. The main-domain library is independent of that hosting project. Repository changes alone do not activate the old-host redirect.

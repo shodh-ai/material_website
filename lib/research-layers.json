@@ -1,0 +1,27 @@
+[
+  {
+    "id": "L1",
+    "name": "SKANDA",
+    "subtitle": "Verified GPU/TPU Simulators"
+  },
+  {
+    "id": "L2",
+    "name": "LURTEE",
+    "subtitle": "Physics-Faithful Tokenizers"
+  },
+  {
+    "id": "L3",
+    "name": "FAIL-CLOSED",
+    "subtitle": "Anti-Shortcut Quality Gates"
+  },
+  {
+    "id": "L4",
+    "name": "LUCAN",
+    "subtitle": "11.4B Sparse Physics Backbone"
+  },
+  {
+    "id": "L5",
+    "name": "INVERSE DESIGN",
+    "subtitle": "Target-to-Process Optimization"
+  }
+]

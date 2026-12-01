@@ -1,0 +1,50 @@
+{
+  "flagshipIds": [
+    "LUCAN10B",
+    "ANTIBODY20",
+    "P27",
+    "P01",
+    "P12",
+    "P26"
+  ],
+  "archiveDirectory": "archive/research/2026-12-01",
+  "retiredPaperIds": [
+    "P02",
+    "P03",
+    "P04",
+    "P06",
+    "P07",
+    "P09",
+    "P10",
+    "P11",
+    "P13",
+    "P14",
+    "P15",
+    "P16",
+    "P18",
+    "P19",
+    "P20",
+    "P21",
+    "P25"
+  ],
+  "redirects": {
+    "/research/source-faithful-static-validation-of-archived-calvados-2-interactions-parameter-equality-contact-range-semantics-and-backend-dependent-test-outcomes": "/research",
+    "/research/toward-pose-robust-residue-faithful-antibody-tokenization-stored-byte-diagnostics-and-a-framework-anchored-design": "/research/antibody-pose-canonicalization",
+    "/research/rotation-sensitivity-after-bf16-storage-in-coarse-grained-molecular-encoding-and-a-conditional-pocket-frame-correction": "/research",
+    "/research/registered-fourier-phase-geometry-after-bfloat16-storage-separating-reconstruction-from-learned-feature-quality": "/research",
+    "/research/explicit-coordinate-carriers-learned-distance-tails-and-runtime-frame-augmentation-in-an-atomwise-molecular-representation": "/research",
+    "/research/contraction-precision-sensitivity-in-a-coupled-d3q19-rheology-particulate-workflow": "/research",
+    "/research/physical-response-diagnostics-ensemble-agreement-and-fixed-coordinate-fidelity-in-residue-level-idp-simulations": "/research",
+    "/research/metric-semantics-and-geometry-constraints-in-neural-mixer-inverse-design-a-retrospective-retained-artifact-case-study": "/research",
+    "/research/what-passing-solver-checks-establish-periodic-decay-manufactured-pressure-and-failed-boundary-response-in-fluid-verification": "/research",
+    "/research/discrete-constraints-harmonic-modes-and-reconstruction-fidelity-in-periodic-fluid-and-magnetic-autoencoders": "/research",
+    "/research/peak-and-spectral-agreement-do-not-establish-field-reconstruction": "/research",
+    "/research/energy-balance-and-comparison-observables-in-a-pmma-impact-fracture-simulation-audit": "/research",
+    "/research/reconstruction-symmetry-response-and-reference-stability-in-an-inherited-fe-cr-geometry-tokenizer": "/research",
+    "/research/independent-field-and-charge-fidelity-versus-constructed-constraints-in-a-three-dimensional-electromagnetic-spectral-codec": "/research",
+    "/research/separate-gates-for-reconstruction-symmetry-and-population-size-in-an-adsorbate-slab-codec": "/research",
+    "/research/stored-byte-distinctness-and-physical-population-accounting-in-scientific-latent-datasets": "/research",
+    "/research/what-bitwise-reproduction-misses-in-a-gpu-reactor-data-pipeline": "/research/reactor-h100-triton",
+    "/research/beyond-reconstruction-error-falsification-tests-for-scientific-representations": "/research/beyond-reconstruction-error"
+  }
+}
