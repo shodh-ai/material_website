@@ -4,7 +4,6 @@
     "ANTIBODY20",
     "P27",
     "P01",
-    "P12",
     "P26"
   ],
   "archiveDirectory": "archive/research/2026-12-01",
@@ -17,6 +16,7 @@
     "P09",
     "P10",
     "P11",
+    "P12",
     "P13",
     "P14",
     "P15",
@@ -28,6 +28,7 @@
     "P25"
   ],
   "redirects": {
+    "/research/grid-native-latent-patchification-for-two-dimensional-maxwell-field-reconstruction-a-checkpoint-selection-aware-retrospective-case-study": "/research",
     "/research/source-faithful-static-validation-of-archived-calvados-2-interactions-parameter-equality-contact-range-semantics-and-backend-dependent-test-outcomes": "/research",
     "/research/toward-pose-robust-residue-faithful-antibody-tokenization-stored-byte-diagnostics-and-a-framework-anchored-design": "/research/antibody-pose-canonicalization",
     "/research/rotation-sensitivity-after-bf16-storage-in-coarse-grained-molecular-encoding-and-a-conditional-pocket-frame-correction": "/research",

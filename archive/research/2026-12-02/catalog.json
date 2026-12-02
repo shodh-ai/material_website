@@ -1,0 +1,34 @@
+{
+  "papers": [
+    {
+      "id": "P12",
+      "title": "Grid-native latent patchification for two-dimensional Maxwell-field reconstruction: a checkpoint-selection-aware retrospective case study",
+      "domain": "Electromagnetics",
+      "question": "Does preserving grid structure alleviate measured pooling losses, and do reconstruction gains persist on fresh generated streams?",
+      "abstract": "Reconstructing spatial electromagnetic fields from compact learned representations requires separating representation size, reconstruction error and deterministic constraint enforcement. We retrospectively examine captured numerical reports for convolutional autoencoders that re- construct four-frame, ten-channel trajectories on a periodic 96 × 96 grid. A 48-channel latent on 48 × 48 sites contains 110592 scalars, giving a dynamic-input/latent scalar-count ratio of 3.33. Exact rearrangement into 2 × 2 latent patches produces 576 tokens of width 192 without further reducing the scalar count. The fixed-vault convolutional model reports raw median/95th- percentile joint relative- L2 errors of 0.01989/0.06932 on 200 validation trajectories; a separately trained patchified model with a live transformer reports 0.02941/0.08154 on 256. After a deter- ministic correction that also uses an external permittivity map, these become 0.01897/0.05641 and 0.02734/0.06700. Three stream-trained configurations also satisfy the recorded corrected median and 95th-percentile criterion below 0.1, but all five configurations have maximum errors above 0.1, and correction increases the maximum in two stream cases. Archived pooled-token baselines have substantially larger reported errors, although unmatched cohorts, optimization and checkpoint policies preclude causal attribution to pooling alone. The results establish fi- nite reconstruction feasibility for these grid-native configurations, not losslessness of the learned bridge or learned electromagnetic conservation. All headline scores are checkpoint-selected val- idation results rather than independent-test estimates.",
+      "limitations": [
+        "No universal pooling impossibility theorem.",
+        "Gates include deterministic divB projection.",
+        "Independent seeds, evaluation denominators for early comparisons and stream provenance are incomplete.",
+        "Distributed accelerator scale does not establish generalization."
+      ],
+      "pdf": "papers/P12/Grid-native-latent-patchification-for-two-dimensional-Maxwell-field-reconstruction-a-checkpoint-selection-aware-retrospective-case-study.pdf",
+      "sha256": "251c871a596ecc98286c82ad63235596a9ab91eb9f2d95ff6a4903cf2f1ad1a0",
+      "pages": 9,
+      "text": "papers/P12/manuscript.txt",
+      "report": "papers/P12/verification-report.pdf",
+      "downloadName": "Grid-native-latent-patchification-for-two-dimensional-Maxwell-field-reconstruction-a-checkpoint-selection-aware-retrospective-case-study.pdf",
+      "bibtex": "papers/P12/references.bib",
+      "tex": "papers/P12/manuscript-derived.tex",
+      "latexKind": "derived",
+      "latexBundle": "papers/P12/Grid-native-latent-patchification-for-two-dimensional-Maxwell-field-reconstruction-a-checkpoint-selection-aware-retrospective-case-study-latex.zip",
+      "slug": "grid-native-latent-patchification-for-two-dimensional-maxwell-field-reconstruction-a-checkpoint-selection-aware-retrospective-case-study",
+      "ogImage": "/social/charts/p12.png",
+      "ogAlt": "Bar chart plotted from Table 2 of the paper: Joint trajectory relative-L2 errors after correction",
+      "layers": [
+        "L2"
+      ],
+      "displayTitle": "Grid-Native Latent Patchification for Maxwell-Field Reconstruction"
+    }
+  ]
+}

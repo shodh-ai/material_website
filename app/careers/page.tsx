@@ -79,11 +79,11 @@ export default function CareersPage() {
       <main>
         <section className="careers-hero">
           <motion.p initial="hidden" animate="visible" variants={reveal} className="careers-hero-intro">
-            {"We are a small, high-agency research lab building Physical AI from bare silicon up to foundation models. We use AI agents heavily as force multipliers—which means we don’t hire people who wait for Jira tickets or grind LeetCode. We hire entrepreneur-level builders who can command agents, catch subtle lies in code and physics, and own hard problems from zero to verified proof."}
+            We’re a small research team building the intelligence to design and run factories. Our work spans GPU and TPU kernels, scientific simulation, and foundation models. We’re looking for people who take responsibility for hard problems, use AI tools effectively, and can show how they verified their results.
           </motion.p>
 
           <motion.div initial="hidden" animate="visible" variants={stagger} className="careers-hero-title-wrap">
-            <motion.p variants={reveal} className="careers-eyebrow">WE&apos;RE HIRING · INDIAAI MISSION</motion.p>
+            <motion.p variants={reveal} className="careers-eyebrow">WE&apos;RE HIRING</motion.p>
             <motion.h1 variants={reveal} className="careers-hero-title">
               BUILD THE FUTURE<br />OF PHYSICAL<br />INVENTION
             </motion.h1>
@@ -107,7 +107,7 @@ export default function CareersPage() {
           <div className="careers-principles">
             {[
               { n: "01", icon: Zap, title: "Frontier research", copy: "Train foundation models on millions of physics simulations and publish work that advances AI for science." },
-              { n: "02", icon: Globe2, title: "Physical impact", copy: "Your work shapes how materials and industrial processes are designed, validated, and manufactured." },
+              { n: "02", icon: Globe2, title: "Physical impact", copy: "Build tools that help teams design materials and test how to make them at scale." },
               { n: "03", icon: Sparkles, title: "Global mission", copy: "Build in India for the world with IndiaAI compute and an international network of research and industry partners." },
             ].map((item) => (
               <motion.article key={item.n} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={reveal} className="careers-principle">
@@ -125,7 +125,7 @@ export default function CareersPage() {
               <p className="careers-eyebrow">WORK WITH US</p>
               <h2>OPEN POSITIONS</h2>
             </div>
-            <p>{String(openRoles.length).padStart(2, "0")} OPEN ROLES · JAIPUR</p>
+            <p>JAIPUR, INDIA</p>
           </div>
 
           <div className="careers-role-list">
@@ -148,7 +148,6 @@ export default function CareersPage() {
                     <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="careers-role-detail" id={`role-detail-${role.id}`}>
                       <div className="careers-role-overview">
                         <p>{role.description}</p>
-
                       </div>
                       <div>
                         <span className="careers-detail-label">WHAT YOU&apos;LL BRING</span>
@@ -157,7 +156,7 @@ export default function CareersPage() {
                         </ul>
                       </div>
                       <a href="#apply" onClick={() => setSelectedRole(role.id)} className="careers-primary-button">
-                        APPLY WITH PROOF OF WORK <ArrowRight size={17} />
+                        APPLY <ArrowRight size={17} aria-hidden="true" />
                       </a>
                     </motion.div>
                   )}

@@ -21,11 +21,6 @@
     "ogImage": "/social/charts/p01.png",
     "ogAlt": "Bar chart plotted from Table 3 of the paper: Adjacent decrements, raw vs contracted decoder"
   },
-  "P12": {
-    "slug": "grid-native-latent-patchification-for-two-dimensional-maxwell-field-reconstruction-a-checkpoint-selection-aware-retrospective-case-study",
-    "ogImage": "/social/charts/p12.png",
-    "ogAlt": "Bar chart plotted from Table 2 of the paper: Joint trajectory relative-L2 errors after correction"
-  },
   "P26": {
     "slug": "reactor-h100-triton",
     "ogImage": "/social/charts/p26.png",

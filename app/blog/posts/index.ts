@@ -62,7 +62,7 @@ export const blogPosts: readonly BlogPost[] = [
   {
     slug: industrialWorldModelsSlug,
     layers: ["L4", "L5"],
-    title: "From Molecular Discovery to Computational Manufacturing",
+    title: "AI can now design the molecules, we build the world models to manufacture them",
     description:
       "Pre-trained physical intelligence for the process industries — starting in biopharma.",
     topic: "Industrial world models",

@@ -1,6 +1,6 @@
 # Curated research on the main domain
 
-`material_website` owns the research library, engineering articles, and company website. The public research catalog contains six approved flagship manuscripts; the publication manifest is `scripts/research/publication.json`. Withdrawn manuscript assets are retained in `archive/research/2026-12-01/`, outside `public/`.
+`material_website` owns the research library, engineering articles, and company website. The public research catalog contains five approved flagship manuscripts listed in `scripts/research/publication.json`. Withdrawn manuscript assets are retained in dated directories under `archive/research/`, outside `public/`.
 
 ## Publish
 
@@ -20,9 +20,9 @@ Publishing uses Python 3's standard library plus the repository's existing Node/
 - `scripts/research/publication.json`: approved manuscript IDs and retired article redirects.
 - `next.config.mjs`: local static rewrites and permanent redirects for replaced/retired article URLs.
 
-The six entries are LUCAN-10B-Physics, the 20-page antibody canonicalization manuscript, the falsification framework, cyclic mechanics, Maxwell-field patchification, and the current H100 reactor pipeline preprint. Actual manuscript titles and PDF bytes are preserved. LUCAN is labeled Technical Report, 17 pages. Its featured image is the measured Figure 3b rollout plot; the older illustrative whitepaper card is not used.
+The five entries are LUCAN-10B-Physics, the 20-page antibody canonicalization manuscript, the falsification framework, cyclic mechanics, and the current H100 reactor pipeline preprint. Each appears once in the searchable paper list. Actual manuscript titles and PDF bytes are preserved. The 17-page LUCAN technical report includes the measured Figure 3b rollout plot on its paper page. The withdrawn Maxwell-field paper (P12) is archived under `archive/research/2026-12-02/`.
 
-The five layer buttons filter both papers and engineering articles on the collection page. Content remains complete HTML without JavaScript. L5 currently has an engineering perspective and no flagship paper; the UI states that explicitly when selected.
+The layer buttons filter the research papers. Content remains available as HTML without JavaScript. Engineering articles are listed separately at `/engineering`.
 
 ## Withdrawing or restoring work
 

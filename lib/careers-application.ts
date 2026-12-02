@@ -22,10 +22,10 @@ export const careerRoles = [
   },
   {
     id: "wildcard",
-    title: "Wildcard — Exceptional Builders / Former Founders",
-    skills: "Don’t fit a box? Show us the hardest thing you’ve built from scratch.",
-    description: "Bring a problem you have owned from zero to something real. We care about initiative, depth, and proof that you can build under uncertainty.",
-    requirements: ["Show one substantial artifact you personally shipped", "Explain the failures you found and the decisions you owned", "Show how you verify the systems you build"],
+    title: "Open Application",
+    skills: "For engineers, researchers, and former founders with experience across disciplines",
+    description: "Tell us about a technical project you took from idea to working result and what you’d like to build at Shodh.",
+    requirements: ["Share a substantial project and describe your contribution", "Explain a difficult decision or problem you worked through", "Describe how you tested the result"],
   },
 ] as const;
 

@@ -1,6 +1,5 @@
 "use strict";
 const papers = JSON.parse(document.getElementById("paper-data").textContent);
-const engineering = JSON.parse(document.getElementById("engineering-data").textContent);
 const layers = JSON.parse(document.getElementById("layer-data").textContent);
 function legacyRoute() {
   const match = location.hash.match(/^#paper\/([A-Za-z0-9_-]+)(?:\/read)?$/);
@@ -17,7 +16,6 @@ if (search) {
   let selectedLayer = "all";
   const reset = document.getElementById("reset-filters");
   const all = document.getElementById("all-layers");
-  const featured = document.getElementById("featured-papers");
   const controls = [...document.querySelectorAll("[data-layer]")];
   document.querySelectorAll("[data-enhanced]").forEach((el) => { el.hidden = false; });
 
@@ -33,29 +31,21 @@ if (search) {
   }
   function update(writeUrl = true) {
     const query = search.value.trim().toLowerCase();
-    let paperCount = 0, engineeringCount = 0;
+    let paperCount = 0;
     for (const paper of papers) {
       const visible = matches(paper, query);
       const node = document.querySelector(`[data-paper="${paper.id}"]`);
       if (node) node.hidden = !visible;
       if (visible) paperCount++;
     }
-    for (const article of engineering) {
-      const visible = matches(article, query);
-      const node = document.querySelector(`[data-engineering="${article.slug}"]`);
-      if (node) node.hidden = !visible;
-      if (visible) engineeringCount++;
-    }
     const filtered = selectedLayer !== "all" || query !== "";
     const name = layers.find((layer) => layer.id === selectedLayer);
     const prefix = name ? `${name.id} · ${name.name}: ` : "";
     document.getElementById("result-count").textContent = filtered
-      ? `${prefix}${paperCount} of ${papers.length} papers · ${engineeringCount} of ${engineering.length} engineering articles`
-      : `${papers.length} flagship papers · ${engineering.length} engineering articles`;
+      ? `${prefix}${paperCount} of ${papers.length} papers`
+      : `${papers.length} flagship papers`;
     reset.hidden = !filtered;
-    featured.hidden = filtered;
     document.getElementById("papers-empty").hidden = paperCount > 0;
-    document.getElementById("engineering-empty").hidden = engineeringCount > 0;
     all.setAttribute("aria-pressed", String(selectedLayer === "all"));
     for (const button of controls) {
       const active = button.dataset.layer === selectedLayer;

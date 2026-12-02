@@ -36,13 +36,13 @@ export function validateCareerApplication(body: Record<string, unknown>): Valida
     if (!string(field)) return { ok: false, error: "Complete every required field before submitting.", field };
   }
   const role = careerRoles.find((item) => item.id === string("role"));
-  if (!role) return { ok: false, error: "Choose one of the four open roles.", field: "role" };
+  if (!role) return { ok: false, error: "Choose a role or select Open Application.", field: "role" };
   if (string("name").length > 120) return { ok: false, error: "Keep your name under 120 characters.", field: "name" };
   if (string("email").length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(string("email"))) {
     return { ok: false, error: "Enter a valid email address so we can contact you.", field: "email" };
   }
   if (string("artifactUrl").length > 2000 || !isPublicArtifactUrl(string("artifactUrl"))) {
-    return { ok: false, error: "Link to one real artifact using a public http:// or https:// URL.", field: "artifactUrl" };
+    return { ok: false, error: "Enter a public link to your work starting with https:// or http://.", field: "artifactUrl" };
   }
   for (const field of ["agency", "bsDetector"] as const) {
     if (countWords(string(field)) > PROOF_WORD_LIMIT || string(field).length > 4000) {

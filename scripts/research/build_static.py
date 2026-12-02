@@ -1,4 +1,4 @@
-"""Render the curated research library and its shared engineering layer index."""
+"""Render the curated research library."""
 import html
 import json
 from pathlib import Path
@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent.parent
 DIST = REPO / 'public/research/library-content'
 BASE = 'https://shodh.ai/research'
-VERSION = '20261201-flagships'
+VERSION = '20261202-papers'
 e = lambda value: html.escape(str(value), quote=True)
 THEME_BOOT = "<script>try{document.documentElement.dataset.theme=localStorage.getItem('shodh-theme')==='light'?'light':'dark'}catch(_){}</script>"
 THEME_TOGGLE = ('<button class="theme-toggle" id="theme-toggle" type="button" aria-label="Use light mode">'
@@ -31,12 +31,10 @@ def build():
     papers = json.loads((DIST / 'catalog.json').read_text())['papers']
     manifest = json.loads((ROOT / 'publication.json').read_text())
     layers = json.loads((REPO / 'lib/research-layers.json').read_text())
-    engineering = json.loads((DIST / 'engineering.json').read_text())
     layer_map = {layer['id']: layer for layer in layers}
     assert [p['id'] for p in papers] == manifest['flagshipIds'], 'Only approved flagships may be published'
-    assert len({p['slug'] for p in papers}) == len(papers) == 6
+    assert len({p['slug'] for p in papers}) == len(papers)
     assert all(p.get('layers') and set(p['layers']) <= set(layer_map) for p in papers)
-    by_id = {p['id']: p for p in papers}
 
     def layer_label(ids):
         return ' · '.join(layer_map[key]['id'] + ' ' + layer_map[key]['name'] for key in ids)
@@ -50,10 +48,6 @@ def build():
     def card(p):
         highlight = f'<p class="paper-highlight">{e(p["highlight"])}</p>' if p.get('highlight') else ''
         return f'''<article class="paper-row reveal" data-paper="{e(p['id'])}" data-domain="{domain_key(p['domain'])}" data-layers="{e(' '.join(p['layers']))}"><div class="card-art">{art_svg(p['domain'])}</div><div class="paper-summary"><span class="eyebrow">{e(layer_label(p['layers']))}</span><h3><a href="/research/{p['slug']}">{e(p.get('displayTitle', p['title']))}</a></h3>{byline(p)}<p>{e(p['question'])}</p>{highlight}<details class="list-abstract"><summary>Abstract</summary><p>{e(p['abstract'])}</p></details><span class="paper-meta">{status(p)}</span></div><a class="read-link" href="/research/{p['slug']}">Read paper <span aria-hidden="true">→</span></a></article>'''
-
-    def engineering_card(post):
-        cover = post['cover']
-        return f'''<article class="engineering-card reveal" data-engineering="{e(post['slug'])}" data-layers="{e(' '.join(post['layers']))}"><a href="{e(post['url'])}"><div class="engineering-cover"><img src="{e(cover['src'])}" width="{cover['width']}" height="{cover['height']}" loading="lazy" alt="{e(cover['alt'])}"></div><span class="eyebrow">{e(layer_label(post['layers']))}</span><h3>{e(post['title'])}</h3><p>{e(post['description'])}</p><span class="read-link">Read engineering article <span aria-hidden="true">→</span></span></a></article>'''
 
     def shell(title, description, path, body, paper=None):
         canonical = BASE + path
@@ -79,15 +73,24 @@ def build():
 <link rel="icon" href="/research/brand/shodh-brandmark.svg" type="image/svg+xml"><link rel="preload" href="/research/brand/Syne-Variable.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="/research/styles.css?v={VERSION}">
 <script type="application/ld+json">{json_data(structured)}</script></head><body><div id="brand-background" aria-hidden="true"></div><a class="skip" href="#main">Skip to research</a><header class="header"><a class="brand" href="/" aria-label="Shodh AI home"><img class="wordmark" src="/research/brand/shodh-wordmark.svg" width="136" height="32" alt="Shodh AI"><span class="brand-sub">Research</span></a><nav aria-label="Main navigation"><a href="/">Home</a><a href="/engineering">Engineering</a><a href="/careers">Careers</a></nav>{THEME_TOGGLE}</header>
 <main id="main" tabindex="-1">{body}</main><footer><a class="brand" href="/" aria-label="Shodh AI home"><img class="wordmark" src="/research/brand/shodh-wordmark.svg" width="108" height="26" alt="Shodh AI"><span class="brand-sub">Research</span></a></footer>
-<script id="paper-data" type="application/json">{json_data(papers)}</script><script id="engineering-data" type="application/json">{json_data(engineering)}</script><script id="layer-data" type="application/json">{json_data(layers)}</script><script src="/research/app.js?v={VERSION}" defer></script><script src="/research/brand-background.js?v={VERSION}" defer></script></body></html>'''
+<script id="paper-data" type="application/json">{json_data(papers)}</script><script id="layer-data" type="application/json">{json_data(layers)}</script><script src="/research/app.js?v={VERSION}" defer></script><script src="/research/brand-background.js?v={VERSION}" defer></script></body></html>'''
 
-    stack_items = ''.join(f'<li><button class="stack-layer" type="button" data-layer="{layer["id"]}" aria-pressed="false" aria-controls="paper-list engineering-list"><strong class="stack-name"><span>{layer["id"]} ·</span> {e(layer["name"])}</strong><span class="stack-caption">{e(layer["subtitle"])}</span></button></li>' for layer in layers)
-    stack = f'<section class="architecture reveal" aria-labelledby="stack-title"><div class="stack-top"><h2 id="stack-title">Our physical intelligence stack</h2><button class="text-link" id="all-layers" type="button" aria-controls="paper-list engineering-list" aria-pressed="true" data-enhanced hidden>All layers</button></div><p class="stack-help">Explore the papers and engineering behind each layer.</p><ol class="stack-diagram">{stack_items}</ol></section>'
-    lucan, antibody = by_id['LUCAN10B'], by_id['ANTIBODY20']
-    featured = f'''<section class="related featured" id="featured-papers"><h2>Featured papers &amp; technical reports</h2><div class="bento"><a class="bento-card bento-main reveal" href="/research/{lucan['slug']}"><div class="bento-media"><img src="/research/social/lucan-10b-rollouts.png" width="1260" height="600" alt="Measured The Well rollout and OOD transfer plots from LUCAN-10B-Physics, Figure 3b"></div><span class="eyebrow">L4 · LUCAN · Technical Report · 17 pages</span><h3>LUCAN-10B-Physics</h3><p class="featured-summary">A sparse foundation model for cross-scale physical prediction, with measured PDEBench and The Well results.</p><span class="read-link">Read the technical report <span aria-hidden="true">→</span></span></a><a class="bento-card bento-antibody reveal" href="/research/{antibody['slug']}"><div class="bento-media"><img src="/blog/antibody-tokenizer-rotation-invariance/sequence-anchored-frame.png" width="1465" height="522" loading="lazy" alt="Sequence-anchored frame: align, then encode"></div><span class="eyebrow">L2 · LURTEE · Research Paper · 20 pages</span><h3>Sequence-Anchored Antibody Canonicalization</h3><span class="read-link">Read the paper <span aria-hidden="true">→</span></span></a></div></section>'''
-    collection = f'''<section class="collection" id="research-and-engineering" aria-labelledby="collection-title"><div class="section-top"><h2 id="collection-title" tabindex="-1">Papers &amp; engineering</h2><label class="search" hidden data-enhanced><input id="search" type="search" placeholder="Search papers and engineering" aria-label="Search papers and engineering"></label></div><div class="results-summary"><p class="result-count" id="result-count" role="status" aria-live="polite">{len(papers)} flagship papers · {len(engineering)} engineering articles</p><button class="reset-filters" id="reset-filters" type="button" hidden>Show all layers</button></div><h3 class="collection-label">Flagship papers</h3><div class="paper-list" id="paper-list">{''.join(card(p) for p in papers)}</div><p class="empty-results" id="papers-empty" hidden>No flagship papers match this layer.</p><h3 class="collection-label engineering-label">Engineering articles</h3><div class="engineering-list" id="engineering-list">{''.join(engineering_card(post) for post in engineering)}</div><p class="empty-results" id="engineering-empty" hidden>No engineering articles match this layer.</p></section>'''
-    body = '<div class="container"><section class="hero"><span class="eyebrow">Shodh Research</span><h1>Research<br>at <span>Shodh.</span></h1><p>Flagship papers and technical reports on physical prediction, scientific representations, and fail-closed validation.</p><div class="actions"><a class="button" href="#collection-title">Explore the work</a><a class="button secondary" href="/engineering">Engineering at Shodh</a></div></section>' + stack + featured + collection + '</div>'
-    home = shell('Physical AI research & engineering', 'Six flagship papers and technical reports across physical prediction, scientific representations, and fail-closed validation, with the engineering behind each layer.', '', body)
+    stack_items = ''.join(f'<li><button class="stack-layer" type="button" data-layer="{layer["id"]}" aria-pressed="false" aria-controls="paper-list"><strong class="stack-name"><span>{layer["id"]} ·</span> {e(layer["name"])}</strong><span class="stack-caption">{e(layer["subtitle"])}</span></button></li>' for layer in layers)
+    stack = f'<section class="architecture reveal" aria-labelledby="stack-title"><div class="stack-top"><h2 id="stack-title">Our physical intelligence stack</h2><button class="text-link" id="all-layers" type="button" aria-controls="paper-list" aria-pressed="true" data-enhanced hidden>All layers</button></div><p class="stack-help">Filter the research papers by layer.</p><ol class="stack-diagram">{stack_items}</ol></section>'
+    collection = f'''<section class="collection" id="research-papers" aria-labelledby="collection-title">
+    <div class="section-top">
+        <h2 id="collection-title" tabindex="-1">Research papers</h2>
+        <label class="search" hidden data-enhanced><input id="search" type="search" placeholder="Search papers" aria-label="Search papers"></label>
+    </div>
+    <div class="results-summary">
+        <p class="result-count" id="result-count" role="status" aria-live="polite">{len(papers)} flagship papers</p>
+        <button class="reset-filters" id="reset-filters" type="button" hidden>Clear filters</button>
+    </div>
+    <div class="paper-list" id="paper-list">{''.join(card(p) for p in papers)}</div>
+    <p class="empty-results" id="papers-empty" hidden>No papers match your filters.</p>
+</section>'''
+    body = '<div class="container"><section class="hero"><span class="eyebrow">Shodh Research</span><h1>Research<br>at <span>Shodh.</span></h1><p>Flagship papers and technical reports on physical prediction, scientific representations, and fail-closed validation.</p><div class="actions"><a class="button" href="#collection-title">Explore the papers</a></div></section>' + stack + collection + '</div>'
+    home = shell('Physical AI research', 'Flagship papers and technical reports on physical prediction, scientific representations, and fail-closed validation.', '', body)
     (DIST / 'index.html').write_text(home)
     (DIST / 'home.html').write_text(home)
 
@@ -104,7 +107,7 @@ def build():
         related_html = '<section class="related"><h2>Related flagship papers</h2><div class="related-grid">' + ''.join(f'<a href="/research/{q["slug"]}"><h3>{e(q.get("displayTitle",q["title"]))}</h3></a>' for q in related[:3]) + '</div></section>' if related else ''
         page_body = f'''<div class="container"><div class="breadcrumb"><a href="/research">All research</a></div><header class="paper-heading" data-domain="{domain_key(p['domain'])}"><div class="heading-art">{art_svg(p['domain'])}</div><span class="eyebrow">{e(layer_label(p['layers']))}</span><h1>{e(p['title'])}</h1>{byline(p)}<p class="paper-meta">{status(p)}</p><div class="actions"><a href="{e(asset(p['pdf']))}" class="button">Read PDF</a><a href="{e(asset(p['pdf']))}" class="button secondary" download="{e(p.get('downloadName',p['title']+'.pdf'))}">Download PDF</a>{bundle}{refs}{engineering_link}</div></header><div class="paper-content"><section class="abstract" aria-labelledby="abstract-title"><h2 id="abstract-title">Abstract</h2><p>{e(p['abstract'])}</p></section>{notes}{figures}{latex_note}<p class="publication-note">This is a {e(p.get('publicationType','Working paper').lower())}. Please refer to the manuscript for methods, results, and limitations.</p></div>{related_html}</div>'''
         (DIST / (p['slug'] + '.html')).write_text(shell(p['title'], p['abstract'][:250], '/' + p['slug'], page_body, p))
-    about = '<div class="container"><section class="about-page"><span class="eyebrow">About Shodh Research</span><h1>Exploring AI<br>for science.</h1><div class="about-copy"><p>Our research connects verified simulation, physics-faithful representations, fail-closed validation, and sparse physical foundation models.</p><p>The public library contains six selected manuscripts. Each describes its methods, evidence, and limitations. Layer filters connect these papers to the engineering articles behind the work.</p><a class="button" href="/research">Explore the flagship papers</a></div></section></div>'
+    about = '<div class="container"><section class="about-page"><span class="eyebrow">About Shodh Research</span><h1>Exploring AI<br>for science.</h1><div class="about-copy"><p>Our research connects verified simulation, physics-faithful representations, fail-closed validation, and sparse physical foundation models.</p><p>The public library contains selected manuscripts that describe their methods, evidence, and limitations. Use the layer filters to explore the papers behind each part of our work.</p><a class="button" href="/research">Explore the flagship papers</a></div></section></div>'
     (DIST / 'about.html').write_text(shell('About our research', 'The physical intelligence stack and flagship research at Shodh AI.', '/about', about))
     missing = shell('Page not found', 'Explore the curated Shodh Research collection.', '/404', '<div class="container"><section class="empty"><h1>Page not found</h1><a href="/research">Explore the flagship papers</a></section></div>')
     (DIST / '404.html').write_text(missing.replace('<meta name="description"', '<meta name="robots" content="noindex"><meta name="description"', 1))
@@ -116,7 +119,7 @@ def build():
     for path in DIST.glob('*.html'):
         if path.name not in expected:
             path.unlink()
-    print(f'Generated {len(papers)} flagship paper pages and {len(engineering)} linked engineering articles.')
+    print(f'Generated {len(papers)} flagship paper pages.')
 
 
 if __name__ == '__main__':
