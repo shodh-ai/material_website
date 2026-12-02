@@ -16,11 +16,6 @@
     "ogImage": "/social/charts/p27.png",
     "ogAlt": "Fig. 3: validation traces for the three H100 training seeds on compressible flow and periodic crystals"
   },
-  "P01": {
-    "slug": "reconstruction-accuracy-and-irreversible-ordering-in-quantized-cyclic-mechanics-fields",
-    "ogImage": "/social/charts/p01.png",
-    "ogAlt": "Bar chart plotted from Table 3 of the paper: Adjacent decrements, raw vs contracted decoder"
-  },
   "P26": {
     "slug": "reactor-h100-triton",
     "ogImage": "/social/charts/p26.png",

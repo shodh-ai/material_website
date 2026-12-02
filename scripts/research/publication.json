@@ -3,11 +3,11 @@
     "LUCAN10B",
     "ANTIBODY20",
     "P27",
-    "P01",
     "P26"
   ],
   "archiveDirectory": "archive/research/2026-12-01",
   "retiredPaperIds": [
+    "P01",
     "P02",
     "P03",
     "P04",
@@ -28,6 +28,7 @@
     "P25"
   ],
   "redirects": {
+    "/research/reconstruction-accuracy-and-irreversible-ordering-in-quantized-cyclic-mechanics-fields": "/research",
     "/research/grid-native-latent-patchification-for-two-dimensional-maxwell-field-reconstruction-a-checkpoint-selection-aware-retrospective-case-study": "/research",
     "/research/source-faithful-static-validation-of-archived-calvados-2-interactions-parameter-equality-contact-range-semantics-and-backend-dependent-test-outcomes": "/research",
     "/research/toward-pose-robust-residue-faithful-antibody-tokenization-stored-byte-diagnostics-and-a-framework-anchored-design": "/research/antibody-pose-canonicalization",

@@ -101,38 +101,6 @@
       "highlight": "Flagship validation framework"
     },
     {
-      "id": "P01",
-      "title": "Reconstruction Accuracy and Irreversible Ordering in Quantized Cyclic-Mechanics Fields",
-      "domain": "Mechanics",
-      "question": "Can a strict quantized bottleneck reconstruct heterogeneous cyclic mechanics without confusing average accuracy with irreversible-state admissibility?",
-      "abstract": "Small field-reconstruction error does not necessarily preserve irreversible state evolution. We examine this distinction in a saved reconstruction experiment using a reduced, dimensionless central-force lattice family and an inherited strict-bottleneck GridConvAE. Native 323 solutions were exported as eleven 17-channel 643 frames by interpolation; material names denote normal- ized property labels rather than independently calibrated materials. The principal comparison decodes the same BF16 token representation on the same 512 separately seeded holdout trajec- tories, before and after a decoded-only damage/plastic constraint. Raw pooled stress and kine- matics normalized root-mean-square errors (nRMSE) were 0.0554055721 and 0.0589356678, but the raw decoder produced 31,605,800 damage and 639,173,958 accumulated-plastic-strain decre- ments, each against 1,342,177,280 adjacent voxel comparisons. Clipping followed by cumulative maxima eliminated these decrements by construction, while damage/plastic nRMSE changed from 0.0015730692/0.0567105503 to 0.0014920677/0.0532703537. Damage error is materially dependent on its frozen denominator floor. Transition-frame reconstruction outperformed copy- ing baselines, and a separate saved transport audit reported exact bit round trips. These results support reconstruction through the declared quantized interface, not learned irreversibility, con- stitutive validation, forecasting, or fatigue-life prediction.",
-      "limitations": [
-        "Dimensionless central-force mechanics; native 32³ solutions are interpolated to 64³.",
-        "One training seed and one simulator family; no experimental fatigue-life or independent solver calibration.",
-        "Inherited GridConvAE architecture; no forecasting result.",
-        "Frozen denominator floors and full-domain pooling can conceal active-region errors.",
-        "The internal 800-trajectory diagnostic used a truth-mass projection and is not the final token-only contract."
-      ],
-      "pdf": "papers/P01/Reconstruction-Accuracy-and-Irreversible-Ordering-in-Quantized-Cyclic-Mechanics-Fields.pdf",
-      "sha256": "c5e7e42fd22ba6e06e431dcc3baad960308ce124241a1905c642e3af3dd05118",
-      "pages": 9,
-      "text": "papers/P01/manuscript.txt",
-      "report": "papers/P01/verification-report.pdf",
-      "downloadName": "Reconstruction-Accuracy-and-Irreversible-Ordering-in-Quantized-Cyclic-Mechanics-Fields.pdf",
-      "bibtex": "papers/P01/references.bib",
-      "tex": "papers/P01/manuscript-derived.tex",
-      "latexKind": "derived",
-      "latexBundle": "papers/P01/Reconstruction-Accuracy-and-Irreversible-Ordering-in-Quantized-Cyclic-Mechanics-Fields-latex.zip",
-      "slug": "reconstruction-accuracy-and-irreversible-ordering-in-quantized-cyclic-mechanics-fields",
-      "ogImage": "/social/charts/p01.png",
-      "ogAlt": "Bar chart plotted from Table 3 of the paper: Adjacent decrements, raw vs contracted decoder",
-      "layers": [
-        "L2",
-        "L3"
-      ],
-      "highlight": "Trained fatigue codec · 512-case holdout"
-    },
-    {
       "id": "P26",
       "title": "What Bitwise Reproduction Misses in a GPU Reactor Data Pipeline",
       "domain": "Fluid dynamics",

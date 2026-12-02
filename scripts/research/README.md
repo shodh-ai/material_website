@@ -1,6 +1,6 @@
 # Curated research on the main domain
 
-`material_website` owns the research library, engineering articles, and company website. The public research catalog contains five approved flagship manuscripts listed in `scripts/research/publication.json`. Withdrawn manuscript assets are retained in dated directories under `archive/research/`, outside `public/`.
+`material_website` owns the research library, engineering articles, and company website. The public research catalog contains four approved flagship manuscripts listed in `scripts/research/publication.json`. Withdrawn manuscript assets are retained in dated directories under `archive/research/`, outside `public/`.
 
 ## Publish
 
@@ -20,7 +20,7 @@ Publishing uses Python 3's standard library plus the repository's existing Node/
 - `scripts/research/publication.json`: approved manuscript IDs and retired article redirects.
 - `next.config.mjs`: local static rewrites and permanent redirects for replaced/retired article URLs.
 
-The five entries are LUCAN-10B-Physics, the 20-page antibody canonicalization manuscript, the falsification framework, cyclic mechanics, and the current H100 reactor pipeline preprint. Each appears once in the searchable paper list. Actual manuscript titles and PDF bytes are preserved. The 17-page LUCAN technical report includes the measured Figure 3b rollout plot on its paper page. The withdrawn Maxwell-field paper (P12) is archived under `archive/research/2026-12-02/`.
+The four entries are LUCAN-10B-Physics, the 20-page antibody canonicalization manuscript, the falsification framework, and the current H100 reactor pipeline preprint. Each appears once in the searchable paper list. Actual manuscript titles and PDF bytes are preserved. The 17-page LUCAN technical report includes the measured Figure 3b rollout plot on its paper page. The withdrawn Maxwell-field paper (P12) is archived under `archive/research/2026-12-02/`. The cyclic mechanics paper (P01) is archived under `archive/research/2026-12-02-cyclic-mechanics/`.
 
 The layer buttons filter the research papers. Content remains available as HTML without JavaScript. Engineering articles are listed separately at `/engineering`.
 

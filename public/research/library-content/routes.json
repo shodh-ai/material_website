@@ -2,6 +2,5 @@
   "LUCAN10B": "/research/lucan-10b-physics",
   "ANTIBODY20": "/research/antibody-pose-canonicalization",
   "P27": "/research/beyond-reconstruction-error",
-  "P01": "/research/reconstruction-accuracy-and-irreversible-ordering-in-quantized-cyclic-mechanics-fields",
   "P26": "/research/reactor-h100-triton"
 }

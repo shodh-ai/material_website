@@ -14,7 +14,7 @@ manifest = json.loads((REPO / 'scripts/research/publication.json').read_text())
 layers = json.loads((REPO / 'lib/research-layers.json').read_text())
 engineering = json.loads((DIST / 'engineering.json').read_text())
 assert [p['id'] for p in catalog] == manifest['flagshipIds']
-assert len(catalog) == 5 and len(layers) == 5
+assert len(catalog) == 4 and len(layers) == 5
 assert {p['id'] for p in catalog}.isdisjoint(manifest['retiredPaperIds'])
 assert all(not (DIST/'papers'/paper_id).exists() for paper_id in manifest['retiredPaperIds'])
 assert [layer['id'] for layer in layers] == ['L1','L2','L3','L4','L5']
