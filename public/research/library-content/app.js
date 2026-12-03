@@ -27,7 +27,7 @@ if (search) {
   function matches(item, query) {
     const names = (item.layers || []).map((id) => layers.find((layer) => layer.id === id)?.name || id);
     return (selectedLayer === "all" || item.layers.includes(selectedLayer)) &&
-      [item.title, item.displayTitle, item.description, item.question, item.abstract, item.domain, ...(item.authors || []), ...names].filter(Boolean).join(" ").toLowerCase().includes(query);
+      [item.title, item.displayTitle, item.summary, item.question, item.abstract, item.domain, ...(item.authors || []), ...names].filter(Boolean).join(" ").toLowerCase().includes(query);
   }
   function update(writeUrl = true) {
     const query = search.value.trim().toLowerCase();
