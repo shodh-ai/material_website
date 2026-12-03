@@ -19,6 +19,6 @@
   "P26": {
     "slug": "reactor-h100-triton",
     "ogImage": "/social/charts/p26.png",
-    "ogAlt": "Figure 1: matching sample digests in one chunk-4 replay sample: saved trajectory 256/256, interface flux 256/256, metadata 215/256"
+    "ogAlt": "Figure 1: in each chunk-4 replay round, 256 of 256 trajectory and interface-flux digests match, and 215 of 256 metadata digests match."
   }
 }

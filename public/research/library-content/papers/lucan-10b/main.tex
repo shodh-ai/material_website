@@ -1,0 +1,496 @@
+% Complete editable reconstruction from the supplied 17-page manuscript.
+% Body prose, equations, and all tables are LaTeX. Only scientific figures use vector assets.
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=1.25in,top=.83in,bottom=.76in,headheight=12pt,headsep=17pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,array,tabularx,graphicx,float,caption,subcaption,fancyhdr,xcolor,titlesec}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks,pdfauthor={Shodh AI Research},pdftitle={LUCAN-10B-Physics: A Sparse Foundation Model for Cross-Scale Physical Prediction}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.7em}{}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\textfloatsep}{10pt}
+\setlength{\intextsep}{9pt}
+\setlength{\tabcolsep}{4pt}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\fontsize{8}{9}\selectfont SHODH AI RESEARCH}
+\fancyhead[R]{\fontsize{8}{9}\selectfont LUCAN-10B-Physics}
+\fancyfoot[L]{\fontsize{7}{8}\selectfont Shodh AI Technical Report}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\newcommand{\smallnote}[1]{{\small #1\par}}
+\newcommand{\subtopic}[1]{\par\smallskip\textbf{#1}\par}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\begin{document}
+\thispagestyle{fancy}
+\vspace*{5pt}
+{\fontsize{25}{29}\selectfont\bfseries\raggedright LUCAN-10B-Physics: A Sparse Foundation Model for Cross-Scale Physical Prediction\par}
+\vspace{7pt}
+{\large Shodh AI Technical Report\par}
+{\large Shodh AI Research\par}
+\vspace{12pt}
+\hrule
+\vspace{10pt}
+\begin{tabularx}{\linewidth}{@{}XXX@{}}
+{\Large\bfseries 11.39B} & {\Large\bfseries 6.54 ms} & {\Large\bfseries 14 vs. 7 \& 4}\\
+total parameters; 9.8\% on one token path & full-graph Stefan, host-to-host (10.42$\times$ vs. H100 CUDA solver) & {\raggedright lowest-error rollout rows vs. task-fitted U-Net (7) and FNO (4), from one shared checkpoint\par}
+\end{tabularx}
+\vspace{13pt}
+\begin{abstract}
+LUCAN-10B-Physics is an 11.39B-parameter hybrid foundation model that combines Mamba2 with 12 causal attention--mixture-of-experts layers, each selecting one of 35 specialists alongside a shared expert. Only 9.8\% of stored parameters lie on a single token path. Modality-specific stems connect periodic crystal geometry, molecular fingerprints for biopharmaceutical properties, and continuum fields to one shared backbone. Multi-donor sparse upcycling and FP32 router calibration lower latent validation error by 10.5\%; the archived checkpoint exercises 412/420 routed slots. LUCAN records the lowest error on 14 of 25 primary multi-step comparisons (versus 7 for U-Net and 4 for FNO) on PDEBench, with up to 1,000 test trajectories per task, and The Well. Simulation pretraining reduces four-shot out-of-distribution error by 17.7\% for Cylinder wake and 19.0\% for fluid--structure interaction. The optional TCPI projection attains a maximum relative Sod mass residual of $6.57\times10^{-9}$ and 0.0\% Stefan positivity violations in paired replay. Frozen-checkpoint scalar readouts improve over both matched descriptor baselines on the full-split TDC AqSolDB corpus of 9,980 molecules and five-fold Matbench Phonons.
+
+The historical eager surrogate took 23.64 ms on the first archived Stefan case, 2.90$\times$ faster than its qualifying H100 solver. The complete NGC BF16 CUDA graph now takes \textbf{6.54 ms host-to-host}, \textbf{10.42$\times$ faster} than its paired qualifying 512-cell H100 solver (68.12 ms); the separately paired native graph takes 6.64 ms. Both graphs have byte-exact outputs on three synthetic probes and 16 Stefan cases. Against the historical 246.99 ms CPU reference, 37.78$\times$ is a cross-run latency ratio, not a new paired CPU measurement. Fresh batch-128 native inference measures 180,412, 377,783 and 588,960 tokens/s on one, two and four H100s. The archived batch-32 eight-GPU rate is 731,998 tokens/s; fresh eight- and sixteen-GPU results remain unmeasured. These results distinguish prediction accuracy, constraint satisfaction, and deployment throughput at their measured operating points.
+\end{abstract}
+
+\clearpage
+\section{Introduction}
+\textbf{A shared model across physical scales.}
+Physical simulation supports engineering decisions across transport, fluid mechanics, phase change, materials, and biopharmaceutical development. Numerical solvers encode governing equations and boundary conditions explicitly, while learned surrogates trade a training investment for repeated prediction. Fourier Neural Operators (FNO) \cite{li2021fno} and U-Net models \cite{ronneberger2015unet} provide strong task-specific baselines, but sharing representations across different equations, geometries, and molecular inputs requires a broader interface.
+
+Multiple Physics Pretraining (MPP) \cite{mccabe2023mpp} studies autoregressive pretraining across heterogeneous physical systems. Poseidon \cite{damle2024poseidon} uses a multiscale operator transformer for PDE transfer. WALRUS, introduced in November 2025 as arXiv:2511.15684, is a cross-domain foundation model for continuum dynamics \cite{mccabe2025walrus}. These systems motivate shared physical representations. Our empirical rollout scorecard compares LUCAN with the fitted FNO and U-Net baselines; it does not establish a measured ranking against Poseidon, MPP, or WALRUS.
+
+LUCAN-10B-Physics combines a causal Mamba2 recurrence \cite{dao2024mamba2} with 12 causal attention--MoE blocks. Hybrid state-space, attention, and sparse-expert designs also appear in Jamba \cite{lieber2024jamba}. We adapt that systems principle to a common width of 3,072 with task-specific physical encoders and readouts. Each block contains 35 routed specialists and one shared expert. The model stores 11.39 billion parameters, with 1,116,550,468 parameters on the width-256 single-token path. The resulting 9.8\% structural fraction describes selective execution, rather than batch memory or total attention cost.
+
+\textbf{Sparse initialization and routing.} Sparse Upcycling reuses pretrained dense checkpoints to initialize experts \cite{komatsuzaki2023upcycling}; Drop-Upcycling introduces partial reinitialization to promote specialization \cite{nakamura2025drop}. Our multi-donor initialization, specialist adaptation, and train-fitted FP32 router calibration are evaluated both as an archived recipe and as a controlled three-seed factorial. The recipe reduces pooled latent validation error from 1.20333 to 1.07667, while the archived test audit reaches 412 of 420 routed layer--expert slots.
+
+\textbf{Continuum and experimental evidence.} We report matched horizons on PDEBench \cite{takamoto2022pdebench} and The Well \cite{ohana2024well}, and real-only versus simulation-then-real adaptation on RealPDEBench, published at ICLR 2026 \cite{hu2026realpdebench}. The 25 primary rollout rows use relative $L_2$ for PDEBench and VRMSE for The Well. LUCAN has the lowest unrounded error on 14 rows. Four-shot simulation pretraining lowers LUCAN's Cylinder and FSI OOD errors by 17.7\% and 19.0\%, respectively. Frozen-backbone readout controls measure the effect of decoder choice.
+
+\textbf{Physical constraints and cross-modality reuse.} TCPI imposes a prescribed global inventory or admissible output bounds when the required physical information is available. Paired replay measures its effect on identical decoded fields. The same frozen checkpoint supplies representations for Matbench crystal properties and TDC biopharmaceutical and molecular properties. Matched raw-descriptor MLP and FP64 Ridge controls identify where the residual representation helps and where simpler fits remain stronger.
+
+\textbf{Deployment scope.} Section~\ref{sec:deployment} separates backbone throughput from complete surrogate timing. Historically, the warmed eager surrogate took 23.64 ms on the first archived Stefan case, versus 68.47 ms for its qualifying H100 solver (2.90$\times$). A single captured NGC BF16 graph now measures 6.54 ms host-to-host, versus 68.12 ms for its paired qualifying 512-cell H100 numerical solver (10.42$\times$); the independently paired native graph measures 6.64 ms. Both graphs produce byte-exact outputs on the three synthetic probes and 16 Stefan cases tested. The 37.78$\times$ ratio to the historical 246.99 ms CPU reference is cross-run, not a new paired CPU benchmark. The earlier 1,000-case workload's reported 71.1$\times$ CPU wall-time ratio concerns different achieved errors. Section~9 states the remaining timing and unified-pretraining limitations; Appendix~A records the dataset rosters and reproduction requirements.
+
+\clearpage
+\section{Architecture}
+\textbf{Cross-scale tokens and physical outputs.}
+\subsection{One token interface across physical scales}
+Let $u_m$ be a physical input, $s_m$ its modality stem, and $P_{m,t}$ an optional patch or site indexing operator. Learned lifts map native tokens to a common width:
+\[
+x_{m,t}=L_m\bigl(s_m(P_{m,t}u_m)\bigr),\qquad
+L_m:\mathbb R^m\longrightarrow\mathbb R^{3072},\quad m\in\{48,192,256\}.
+\]
+Width 192 is used for crystal sites; width 256 is used for biopharmaceutical molecular descriptors and continuum patches. Width 48 remains an additional supported interface. A task mask identifies valid sites or patches and excludes padding from scalar pooling and physical integrals.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/figure1.pdf}
+\caption{Scale ladder. Crystal, biopharmaceutical molecular-property, and continuum encoders and readouts share the same 3,072-dimensional backbone.}
+\label{fig:architecture}
+\end{figure}
+\subsection{Crystal distance--lattice stem}
+For species $Z_i$ and Cartesian positions $r_i$, the geometric encoder summarizes local composition and radial distances. For a periodic cell with lattice matrix $A$, define a minimum-image displacement by
+\[
+n_{ij}^{\star}\in\argmin_{n\in\mathbb Z^3}\|r_j-r_i+An\|_2,
+\qquad d_{ij}=\|r_j-r_i+An_{ij}^{\star}\|_2.
+\]
+For crystal sites, writing $e(Z)$ for species features, $\rho(d)$ for radial-basis features, and $\ell(A)$ for periodic-cell descriptors, the site pathway can be expressed as
+\[
+a_i=\left[e(Z_i),\ \sum_{j\ne i}e(Z_j)\otimes\rho(d_{ij}),\ \ell(A)\right],
+\qquad s_i^{\rm site}=E_{192}(a_i)\in\mathbb R^{192}.
+\]
+The stem summarizes species, radial distances, and periodic-cell geometry for crystal-property prediction. Minimum-image distances incorporate the crystal lattice without requiring an additional force-field model.
+\subsection{Molecular graph and continuum stems}
+A molecular graph $G$ parsed from SMILES supplies a radius-2, 256-bit Morgan fingerprint, a circular graph-derived descriptor \cite{rogers2010ecfp}. With an optional train-fitted descriptor normalization $\mathcal N$, the molecular token is
+\[
+f(G)=\operatorname{Morgan}_{2,256}(G)\in\{0,1\}^{256},
+\qquad s_{\rm mol}=E_{256}(\mathcal N(f(G)))\in\mathbb R^{256}.
+\]
+This descriptor forms a single token for the molecular scalar pathway. It is a graph-derived fingerprint rather than a claim that a new graph neural network was trained in these experiments.
+The continuum stem standardizes channels with training-split statistics, extracts local field patches, and includes physical coordinates and patch metadata. In schematic form,
+\[
+s_t^{\rm grid}=E_{256}\bigl([\mathcal N(P_tu),x_t,\mu_t]\bigr).
+\]
+
+The task determines patch stride, channel layout, and valid-cell mask. The readout maps contextual tokens back to the native prediction grid. In the reported decoders, raw fields and coordinates also reach the readout alongside contextual backbone features.
+\subsection{Mamba2 recurrence and FP32 sparse routing}
+The causal Mamba2 layer \cite{dao2024mamba2} combines a causal convolution with an input-dependent state-space recurrence:
+\[
+h_t=\bar A_t h_{t-1}+\bar B_t x_t,\qquad z_t=C_t h_t+Dx_t.
+\]
+Twelve blocks follow, each with 24 causal attention heads and a sparse feed-forward module. Given a block input $v$, router logits and probabilities are
+\begin{align*}
+g(v)&=W_gv+b_g\quad\text{in FP32},&p(v)&=\operatorname{softmax}(g(v)),\\
+r&=\argmax_{j\in\{1,\ldots,35\}}g_j(v),&f(v)&=p_r(v)E_r(v)+E_{\rm shared}(v).
+\end{align*}
+The shared expert contributes on every token path. A batch can exercise several routed specialists even though each token selects one per block. The recurrence has linear sequence-length cost at fixed state width; the retained causal attention still has a quadratic token-pair count. Measured wall time includes attention, dispatch, memory traffic, and kernel launches.
+\subsection{Multiscale spectral-dilated and scalar readouts}
+The v1 spatial decoder combines Fourier modes, locally dilated convolutions, and low-rank cross-attention to frozen backbone patches. Coordinates and an input residual retain native-grid information. The staged v2 decoder adds a multiscale correction to a frozen v1 prediction:
+\[
+\widehat y_{\rm v2}=\widehat y_{\rm v1,frozen}
++\Delta_{\rm multiscale}\bigl(x_{\rm raw},\{h^{(3)},h^{(6)},h^{(9)},h^{(12)}\}\bigr).
+\]
+Signed 192-component projections mix the four backbone taps at each scale. Cross-attention and FiLM condition a width-96, three-scale convolutional pyramid, with a full-resolution Fourier branch retaining 16 or 24 modes. Readout selection uses the matched development-validation metric, not the test score.
+For a validity mask $b_t$ and last-layer token state $h_t$, the scalar pathway uses masked pooling and a residual readout:
+\[
+\bar h=\frac{\sum_t b_th_t}{\sum_t b_t},\qquad
+\widehat y=f_{\rm raw}(\widetilde d)+\Delta_\theta([\bar h,\widetilde d]).
+\]
+Here $\widetilde d$ denotes normalized raw descriptors. A feature-only head uses $\bar h$ alone. Matched descriptor-only MLP and Ridge controls retain the same raw information, target, and split; the residual head adds contextual features and readout capacity.
+\subsection{TCPI: admissibility and exact inventory projection}
+For a positive channel, softplus $\phi(a_i)=\log(1+e^{a_i})$ is a smooth option; the numerical control uses $\phi(a_i)=\max(0,a_i)$. Let $q_i=\phi(a_i)$, $M\ge0$ be the input-derived inventory, $v_i>0$ the cell volume, and $\mathcal V$ the valid-cell set. If $\sum_{j\in\mathcal V}v_jq_j>0$,
+\[
+\widehat y_i=\frac{Mq_i}{\sum_{j\in\mathcal V}v_jq_j},\qquad
+\sum_{i\in\mathcal V}v_i\widehat y_i=M.
+\]
+When $M=0$, the positive-channel output is the zero field. A positive target with zero normalizer requires an explicit runtime guard. The discrete ledger is checked after output casting. For a signed periodic field, the affine correction
+\[
+\widehat y_i=a_i+\frac{M-\sum_{j\in\mathcal V}v_ja_j}{\sum_{j\in\mathcal V}v_j}
+\]
+preserves the signed global integral. For Sod, the density inventory is initialized from the input and advanced using known boundary fluxes. For Stefan, temperature is lower-clamped and solid fraction uses $\widehat\varphi_i=\min(1,\max(0,a_i))$. This phase map is piecewise differentiable, with unit derivative inside $(0,1)$ and zero outside. Exact global inventory in arithmetic, numerical ledger residual, local PDE conservation, and field accuracy are distinct properties. The paired experiments in Section~5 measure the specified constraints and analytical-reference errors separately.
+
+\section{Model scaling}
+\textbf{Upcycling and specialist routing.}
+\textbf{Multi-donor construction.} Sparse Upcycling \cite{komatsuzaki2023upcycling} initializes experts from pretrained checkpoints, while Drop-Upcycling \cite{nakamura2025drop} motivates controlled reinitialization to encourage specialization. LUCAN's five routed groups alternate between two donor checkpoints. A hidden-channel permutation $P_g$ transforms an expert's two feed-forward matrices as
+\[
+(W_1,W_2)\longmapsto(P_gW_1,W_2P_g^\top),
+\]
+preserving its function before Gaussian perturbation. Specialist adaptation and train-fitted FP32 router calibration then refine the initialized model. The archived recipe lowers pooled latent validation error from 1.20333 to 1.07667, a 10.5\% reduction.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/figure2.pdf}
+\caption{Routing, traffic and expert-weight measurements on the archived five-domain evaluation. The checkpoint uses 412/420 routed layer--expert slots. The maximum absolute unaligned expert-weight cosine is 0.008469 across 7,140 pairs. CV denotes traffic coefficient of variation.}
+\label{fig:routing}
+\end{figure}
+\begin{table}[H]
+\centering
+\caption{Archived multi-donor upcycling, specialist adaptation and FP32 router calibration compared with an uncalibrated clone. Error is pooled latent relative $L_2$. This recipe comparison is distinct from the matched factorial below.}
+\label{tab:router}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Measurement & Uncalibrated clone & Calibrated LUCAN-10B \\
+\midrule
+Validation error & 1.20333 & 1.07667 \\
+Active validation slots & 81/420 & 310/420 \\
+Mean validation layer CV & 3.21 & 1.77 \\
+Active slots on archived test panel & \textemdash{} & 412/420 \\
+Maximum absolute unaligned weight cosine & 1.000000 & 0.008469 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Three-seed donor-by-calibration factorial}
+The controlled factorial holds specialist adaptation, token exposure, and Gaussian perturbation scale $\sigma=0.005$ fixed. The single-donor arm repeats the same donor checkpoint; the multi-donor arm uses both. The calibration contrast toggles a router bias fitted on TRAIN. Validation contains 12 cases; the sealed five-domain test split contains 10 cases. Table~\ref{tab:factorial} reports arm means and the available paired 95\% confidence intervals for the effects.
+
+\begin{table}[H]
+\centering
+\caption{Three-seed donor-by-calibration factorial with matched specialist adaptation. Slot counts are averaged across seeds on the sealed five-domain test panel.}
+\label{tab:factorial}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Donors & FP32 calibration & VAL error & TEST error & TEST slots / 420\\
+\midrule
+Single & Off & 1.20839 & 1.17993 & 193.3 \\
+Single & On  & 1.20708 & 1.17747 & 394.7 \\
+Multi  & Off & 1.20430 & 1.17552 & 192.3 \\
+Multi  & On  & 1.20488 & 1.17518 & 395.0 \\
+\bottomrule
+\end{tabular}
+
+\par\smallskip
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Paired test contrast & Estimate & 95\% interval\\
+\midrule
+Donor main effect & \(-0.003350\) & \([-0.005405,-0.002826]\)\\
+Calibration main effect & \(-0.001401\) & \([-0.002264,-0.000724]\)\\
+Donor \(\times\) calibration interaction & \(+0.002111\) & \([+0.001210,+0.005485]\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+The positive interaction indicates a smaller calibration gain with multi-donor initialization. The validation calibration interval includes zero. Within the multi-donor test arm, calibration increases observed slot coverage from 45.8\% to 94.0\%. The archived checkpoint's 412-slot audit and the factorial's 395.0 mean slots are different evaluations and should not be substituted for each other.
+\subsection{Error aggregation and expert diversity}
+The pooled latent score weights domains by target-squared magnitude. One domain supplies 89.6\% of the denominator on the ten-case test panel. Equal-domain mean contrasts remain negative: $-0.003462$ for donors and $-0.001777$ for calibration, with negative point contrasts in each domain. The 10.5\% archived recipe improvement should therefore be read alongside the controlled factorial, rather than attributed to calibration alone.
+Unaligned weight cosine is sensitive to the construction permutations and does not establish functional diversity by itself. After reversing those permutations, the mean seed-level median cosine changes from 0.002452 to 0.002345 between single- and multi-donor experts. Functional-output cosine changes from 0.6224 to 0.5896 and directional-Jacobian cosine from 0.2138 to 0.2014. Within each arm, experts share pre-router probe inputs; cross-arm activations come from each model's own held-out pass.
+
+\section{Continuum prediction}
+\textbf{Multi-step rollout evaluation.}
+\subsection{Matched horizons and trajectory partitions}
+PDEBench \cite{takamoto2022pdebench} uses 1,000 test trajectories for 1D Advection, 1D Burgers, 1D Reaction--Diffusion, and 2D Darcy Flow; 2D Reaction--Diffusion uses 100. Darcy is a static coefficient-to-pressure map. Dynamic tasks begin from the same observed frame and recursively feed predictions into later steps. The Well \cite{ohana2024well} retains its published whole-trajectory partitions for Gray--Scott, Active Matter, Shear Flow, and Rayleigh--B\'enard. Appendix~A gives the complete rosters.
+For a prediction at horizon $t$, relative $L_2$ compares the field error norm with the target norm. The Well uses per-channel variance-normalized RMSE,
+\[
+\operatorname{VRMSE}_{n,c,t}=\sqrt{\frac{\operatorname{MSE}(\widehat y_{n,c,t},y_{n,c,t})}{\operatorname{Var}_i(y_{n,i,c,t})+10^{-7}}},
+\]
+aggregated across channels and trajectories. Active Matter relative-$L_2$ rows are supplementary. The 25 primary rows comprise the 13 PDEBench rows and 12 The Well VRMSE rows; they do not include those three supplementary rows.
+\textbf{Validation-selected readouts.} For The Well, the spatial objective combines variance-normalized RMSE with relative $L_2$ and a one- to three-step pushforward curriculum. A staged v2 candidate replaces v1 only if it improves the matched validation metric: first-step mean VRMSE for The Well and mean relative $L_2$ for PDEBench and RealPDEBench. This gate selected 21 of 23 candidates across rollout and transfer experiments. The Burgers and Darcy rows retain v1, with no v2 candidates in that sweep; the other LUCAN rollout rows use v2.
+
+\subsection{Field comparisons and rollout behavior}
+LUCAN records the lowest error on 14 of 25 primary multi-step comparisons (versus 7 for U-Net and 4 for FNO). Relative to FNO, static Darcy error is approximately 8.5$\times$ lower; Advection at step 10 is 8.5$\times$ lower; and Rayleigh--B\'enard step-10 VRMSE is 3.75$\times$ lower. These are row-specific ratios, rather than an aggregate benchmark speed or accuracy factor.
+Gray--Scott and Rayleigh--B\'enard favor LUCAN at longer reported horizons, while U-Net remains strongest on the primary Active Matter rows. Shear Flow favors LUCAN at steps 1 and 5 and FNO at step 10. Reporting all horizons and baselines preserves these operating differences rather than reducing the study to the win count.
+\begin{table}[H]
+\centering
+\caption{Continuum prediction on PDEBench and The Well. Darcy is static. The primary scorecard includes 25 rows; the three Active Matter relative \(L_2\) rows are supplementary.}
+\label{tab:rollout}
+\small
+\setlength{\tabcolsep}{3.8pt}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{@{}lrrlrrr@{}}
+\toprule
+Dataset & \(N\) & \(t\) & Measure & LUCAN-10B & FNO & U-Net\\
+\midrule
+\multicolumn{7}{@{}l}{\textit{PDEBench}}\\
+1D Advection & 1000 & 1 & Rel. $L_2$ & 0.00067 & 0.00329 & \textbf{0.00061} \\
+ &  & 5 & Rel. $L_2$ & \textbf{0.00185} & 0.01168 & 0.00451 \\
+ &  & 10 & Rel. $L_2$ & \textbf{0.00333} & 0.02848 & 0.02190 \\
+1D Burgers & 1000 & 1 & Rel. $L_2$ & \textbf{0.00401} & 0.00508 & 0.00460 \\
+ &  & 5 & Rel. $L_2$ & \textbf{0.05303} & 0.05682 & 10.88610 \\
+ &  & 10 & Rel. $L_2$ & \textbf{0.09942} & 0.12530 & \(8.31\times 10^{8}\) \\
+1D Reaction--Diffusion & 1000 & 1 & Rel. $L_2$ & 0.00014 & \textbf{0.00014} & 0.07650 \\
+ &  & 5 & Rel. $L_2$ & 0.00094 & \textbf{0.00068} & 1.20228 \\
+ &  & 10 & Rel. $L_2$ & 0.00138 & \textbf{0.00115} & 19.33048 \\
+2D Darcy Flow & 1000 & 1 & Rel. $L_2$ & \textbf{0.02951} & 0.25136 & 0.51650 \\
+2D Reaction--Diffusion & 100 & 1 & Rel. $L_2$ & 0.96580 & 0.97531 & \textbf{0.96537} \\
+ &  & 5 & Rel. $L_2$ & 0.97628 & 1.03273 & \textbf{0.97377} \\
+ &  & 10 & Rel. $L_2$ & \textbf{0.97525} & 1.05820 & 0.98600 \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{The Well}}\\
+Gray--Scott & 120 & 1 & VRMSE & 0.18929 & 0.22863 & \textbf{0.18314} \\
+ &  & 5 & VRMSE & \textbf{0.58317} & 1.03718 & 0.91264 \\
+ &  & 10 & VRMSE & \textbf{1.33598} & 1.96542 & 1.94491 \\
+Active Matter & 26 & 1 & VRMSE & 3.23628 & 5.33087 & \textbf{2.54440} \\
+ &  & 5 & VRMSE & 14.58457 & 55.67803 & \textbf{11.90089} \\
+ &  & 10 & VRMSE & 13.08445 & 29.87972 & \textbf{7.51500} \\
+ & 26 & 1 & Rel. $L_2$ & \textbf{0.12295} & 0.16503 & 0.20068 \\
+ &  & 5 & Rel. $L_2$ & 0.91517 & 2.53734 & \textbf{0.83014} \\
+ &  & 10 & Rel. $L_2$ & 1.22464 & 2.16258 & \textbf{1.00621} \\
+Shear Flow & 112 & 1 & VRMSE & \textbf{0.01636} & 0.03080 & 0.23875 \\
+ &  & 5 & VRMSE & \textbf{0.17242} & 0.22500 & 0.86179 \\
+ &  & 10 & VRMSE & 0.52795 & \textbf{0.45843} & 6.87916 \\
+Rayleigh--B\'enard & 175 & 1 & VRMSE & \textbf{0.43313} & 1.87671 & 3.02995 \\
+ &  & 5 & VRMSE & \textbf{2.46888} & 12.73057 & 51.85465 \\
+ &  & 10 & VRMSE & \textbf{5.88615} & 22.09398 & 178.92939 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+{\small \emph{Note.} Bold marks the lowest unrounded point estimate among LUCAN and the configured FNO and U-Net baselines.}
+\end{table}
+
+\clearpage
+\begin{figure}[p]\centering
+\begin{subfigure}{\linewidth}\centering
+\includegraphics[width=\linewidth,height=.46\textheight,keepaspectratio]{figures/figure3a.pdf}
+\caption{Matched reference and predicted fields for Darcy, reaction--diffusion, Cylinder wake, Sod density, and Stefan phase fraction. Each row uses the same field or case across models.}
+\end{subfigure}\par\vspace{6pt}
+\begin{subfigure}{\linewidth}\centering
+\includegraphics[width=\linewidth,height=.28\textheight,keepaspectratio]{figures/figure3b.pdf}
+\caption{Multi-step The Well rollouts and OOD transfer after simulation pretraining for Cylinder and FSI. Rollout panels show mean VRMSE; transfer panels show mean trajectory relative $L_2$ against real training trajectories.}
+\end{subfigure}
+\caption{Matched continuum fields, rollout behavior, and experimental transfer. The original measured curves are retained.}
+\label{fig:fields-rollouts}
+\end{figure}
+\clearpage
+
+\section{Empirical controls}
+\textbf{Readouts and physical conservation.}
+\subsection{Frozen-backbone readout ablation}
+The original readout comparison holds the frozen LUCAN backbone and physical inputs fixed while fitting a one-layer linear probe, a two-layer MLP, or a two-layer spectral-dilated decoder. Table~\ref{tab:readout} preserves both field errors and the applicable absolute mass-ledger residuals. These original readout values precede the staged validation-selected v2 scorecard in Table~\ref{tab:rollout}; the two tables measure different readout protocols.
+\begin{table}[H]
+\centering
+\caption{Linear, MLP and spectral-dilated readouts on the same frozen backbone. The mass residual is the absolute difference from the declared discrete mass inventory on the physical grid. Dashes indicate that this evaluation has no applicable inventory.}
+\label{tab:readout}
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrr|rrr|rrr@{}}
+\toprule
+ & & & \multicolumn{3}{c|}{Relative \(L_2\)}
+ & \multicolumn{3}{c@{}}{Absolute mass residual}\\
+Dataset & \(N\) & \(t\) & Linear & MLP & Spectral & Linear & MLP & Spectral\\
+\midrule
+1D Advection & 1000 & 1 & 0.06352 & 0.05718 & \textbf{0.00078} & 0.0152 & 0.0004 & {\boldmath \(4.41\times 10^{-5}\)} \\
+ &  & 5 & 0.30958 & 0.27710 & \textbf{0.00247} & 0.0772 & 0.0018 & \textbf{0.0002} \\
+ &  & 10 & 0.58900 & 0.52053 & \textbf{0.00457} & 0.1579 & 0.0036 & \textbf{0.0005} \\
+1D Burgers & 1000 & 1 & 0.09792 & 0.08253 & \textbf{0.00401} & 0.0262 & 0.0028 & \textbf{0.0003} \\
+ &  & 5 & 0.40724 & 0.33124 & \textbf{0.05303} & 0.1137 & 0.0128 & \textbf{0.0032} \\
+ &  & 10 & 0.64361 & 0.51210 & \textbf{0.09942} & 0.1901 & 0.0240 & \textbf{0.0084} \\
+1D Reaction--Diffusion & 1000 & 1 & 0.13120 & 0.07441 & \textbf{0.00043} & \textemdash{} & \textemdash{} & \textemdash{} \\
+ &  & 5 & 0.05496 & 0.06309 & \textbf{0.00177} & \textemdash{} & \textemdash{} & \textemdash{} \\
+ &  & 10 & 0.09831 & 0.05644 & \textbf{0.00380} & \textemdash{} & \textemdash{} & \textemdash{} \\
+2D Darcy Flow & 1000 & 1 & 0.50575 & 0.49913 & \textbf{0.02951} & \textemdash{} & \textemdash{} & \textemdash{} \\
+2D Reaction--Diffusion & 100 & 1 & 1.04557 & 0.98065 & \textbf{0.96609} & \textemdash{} & \textemdash{} & \textemdash{} \\
+ &  & 5 & 1.08538 & 1.04411 & \textbf{0.99118} & \textemdash{} & \textemdash{} & \textemdash{} \\
+ &  & 10 & 1.32491 & 1.14829 & \textbf{1.03735} & \textemdash{} & \textemdash{} & \textemdash{} \\
+Euler Sod & 64 & 1 & 0.36738 & 0.26095 & \textbf{0.05930} & \textemdash{} & \textemdash{} & \textemdash{} \\
+Stefan phase change & 64 & 1 & 0.01163 & 0.01003 & \textbf{0.00019} & \textemdash{} & \textemdash{} & \textemdash{} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+At the first prediction, the spectral decoder reduces relative $L_2$ by approximately 81$\times$ on Advection, 24$\times$ on Burgers, 303$\times$ on 1D Reaction--Diffusion, and 17$\times$ on Darcy relative to the linear probe. The corresponding Sod and Stefan ratios are approximately 6.2$\times$ and 60$\times$. The smaller change on 2D Reaction--Diffusion is retained in the full table. These controls establish the importance of the readout at fixed backbone features; they do not by themselves isolate the value of backbone pretraining.
+\subsection{Discontinuities, positivity and exact inventories}
+Table~\ref{tab:analytical} compares neural operators against analytical references on 64 held-out cases per task. Table~\ref{tab:tcpi} uses a separate 16-case cohort per task and switches TCPI off and on for the same decoded fields. This pairing isolates the projection from changes in training data, backbone, or decoder.
+\begin{table}[H]
+\centering\small
+\caption{Held-out analytical neural-operator comparisons, $N=64$ per task. Lower field error and positivity-violation rate are better.}
+\label{tab:analytical}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Task & Metric & LUCAN-10B & FNO & U-Net\\
+\midrule
+Euler Sod & Mean Rel. $L_2$ & \textbf{0.059302} & 0.065957 & 0.071271 \\
+ & Positivity violations (\%) & \textbf{0.00} & \textbf{0.00} & \textbf{0.00} \\
+Stefan phase change & Mean Rel. $L_2$ & 0.000192 & {\boldmath \(7.92\times 10^{-5}\)} & 0.000274 \\
+ & Positivity violations (\%) & \textbf{2.57} & 20.90 & 19.74 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Matched TCPI replay, $N=16$ per task. Raw and constrained predictions share the same decoded cases. A dash indicates that the displayed mass-residual ledger does not apply.}
+\label{tab:tcpi}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Task & Metric & LUCAN raw & LUCAN + TCPI\\
+\midrule
+Euler Sod & Pooled Rel. $L_2$ & 0.11526 & 0.08923 \\
+ & Positivity violations (\%) & 0.00 & 0.00 \\
+ & Max. rel. mass residual & 0.15622 & \(6.57\times 10^{-9}\) \\
+Stefan phase change & Pooled Rel. $L_2$ & 0.00957 & 0.00451 \\
+ & Positivity violations (\%) & 37.16 & 0.00 \\
+ & Max. rel. mass residual & \textemdash{} & \textemdash{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+On the 64-case Sod comparison, the spectral readout reaches 0.059302 mean relative $L_2$, versus 0.065957 for FNO and 0.071271 for U-Net. In the paired replay, TCPI lowers pooled Sod error from 0.11526 to 0.08923 and the maximum relative mass residual from 0.15622 to $6.57\times10^{-9}$, with zero positivity violations. For Stefan, paired positivity violations fall from 37.16\% to 0.00\% and pooled error from 0.00957 to 0.00451. The separate 64-case Stefan table retains FNO's lower field error and the raw spectral decoder's 2.57\% violation rate.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/figure4.pdf}
+\caption{Sod density and Stefan phase fraction on representative paired-replay cases. Analytical references, raw LUCAN outputs, and constrained outputs share the same coordinates.}
+\label{fig:analytical}
+\end{figure}
+The separate 1,000-case Stefan workload appears in Table~\ref{tab:deployment} in Section~8. Its CPU and H100 operating points have different achieved errors and are distinct from both analytical cohorts above.
+
+\section{Experimental transfer}
+\textbf{Simulation helps when real data is scarce.}
+RealPDEBench provides paired simulated and experimental velocity fields for Cylinder wake and fluid--structure interaction (FSI) \cite{hu2026realpdebench}. We compare fitting on real data alone with simulation pretraining followed by experimental adaptation. Both protocols use the frozen 11.39B backbone and the same experimental trajectory budget.
+\subsection{Trajectory budgets, windows and OOD scoring}
+A shot is a distinct experimental training trajectory, with $k\in\{4,8,16,32\}$. The full test rosters cover 4,827 windows from 92 Cylinder trajectories and 2,731 windows from 45 FSI trajectories. OOD scores average the held-out trajectories: 10 for Cylinder and 12 for FSI. Window counts describe the full test panels, rather than the number of OOD trajectories or independent training shots.
+Development excludes test overlap, deduplicates FSI validation coordinates, and preserves published test-row multiplicity. A fixed stem supplies cached v1 features; staged v2 fits a residual on frozen v1. Validation gating retains v1 for real-only Cylinder at four and eight shots. Both protocols use the same mean-trajectory relative-$L_2$ metric and shot budget; Appendix~A gives the window-sampling rules.
+
+\begin{table}[H]
+\centering
+\caption{RealPDEBench out-of-distribution mean trajectory relative \(L_2\). A shot is one distinct experimental training trajectory. Bold denotes the lowest unrounded error within each training protocol.}
+\label{tab:real}
+\small
+\setlength{\tabcolsep}{3.6pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lr|rrr|rrr@{}}
+\toprule
+ & & \multicolumn{3}{c|}{Real-only} & \multicolumn{3}{c@{}}{Simulation then real}\\
+Scenario & \(k\) & LUCAN-10B & FNO & U-Net & LUCAN-10B & FNO & U-Net\\
+\midrule
+Cylinder & 4 & 0.13621 & 0.14667 & \textbf{0.11105} & 0.11207 & 0.12469 & \textbf{0.10852} \\
+ & 8 & 0.10929 & 0.11746 & \textbf{0.10087} & 0.10132 & 0.10409 & \textbf{0.10062} \\
+ & 16 & \textbf{0.08623} & 0.09352 & 0.08786 & \textbf{0.08581} & 0.09495 & 0.09047 \\
+ & 32 & \textbf{0.08236} & 0.09030 & 0.08652 & \textbf{0.08294} & 0.09091 & 0.08818 \\
+\addlinespace
+FSI & 4 & 0.08564 & 0.10382 & \textbf{0.07100} & 0.06935 & 0.08748 & \textbf{0.06648} \\
+ & 8 & 0.07374 & 0.09202 & \textbf{0.06647} & 0.06606 & 0.08338 & \textbf{0.06431} \\
+ & 16 & 0.06819 & 0.08371 & \textbf{0.06382} & 0.06463 & 0.08123 & \textbf{0.06323} \\
+ & 32 & 0.06438 & 0.07925 & \textbf{0.06236} & 0.06263 & 0.07763 & \textbf{0.06159} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\subsection{Effect of simulation pretraining}
+At four shots, LUCAN's Cylinder error falls from 0.13621 to 0.11207 (17.7\%), and FSI error from 0.08564 to 0.06935 (19.0\%). These compare the same model's real-only and simulation-then-real fits.
+LUCAN leads Cylinder at 16 and 32 shots under both protocols, four of the 16 scenario--protocol--shot comparisons. U-Net leads every displayed FSI row. Simulation-pretraining gains are distinct from baseline win rates.
+
+\section{Cross-modality transfer}
+\textbf{Crystals and biopharmaceutical properties.}
+The same frozen checkpoint used for continuum prediction supplies representations for Matbench crystal properties \cite{dunn2020matbench} and Therapeutics Data Commons biopharmaceutical and molecular properties \cite{huang2021tdc}. The periodic crystal-site stem has width 192, and the molecular graph-derived descriptor stem has width 256. Task-specific encoders and lightweight scalar heads adapt to each input and target; the comparison holds descriptor inputs and splits fixed across the LUCAN residual head, raw MLP, and FP64 Ridge controls.
+\subsection{Scalar protocol and aggregation}
+For a training set $\mathcal D_{\rm tr}$, descriptor normalization is fitted on training inputs and applied unchanged to validation and test. Let $\widetilde d_n=\mathcal N_{\rm tr}(d_n)$, let $\bar h_n$ be the masked pooled frozen-backbone state, and let $y_n$ be the target in its native units. The three prediction families are
+\begin{align*}
+\widehat y_n^{\rm MLP}&=f_\psi(\widetilde d_n),\\
+\widehat y_n^{\rm Ridge}&=w_\lambda^\top\widetilde d_n+b,\\
+\widehat y_n^{\rm LUCAN}&=f_{\rm raw}(\widetilde d_n)+\Delta_\theta([\bar h_n,\widetilde d_n]).
+\end{align*}
+The per-split score is $\operatorname{MAE}=N_{\rm test}^{-1}\sum_n|\widehat y_n-y_n|$. Model selection uses validation MAE. The development panel uses one Matbench fold and one TDC scaffold split. The full-split panel uses all five Matbench folds and three TDC scaffold seeds. Matbench and TDC values average fold or seed MAEs. TDC test rosters can overlap across seeds, so they are not three disjoint test populations. The reported AqSolDB corpus contains 9,980 molecules before scaffold partitioning; that corpus size is not the held-out sample count for every seed.
+
+\begin{table}[H]
+\centering
+\caption{Scalar test MAE for LUCAN-10B and matched descriptor-only baselines. Development-panel and full-split results have different coverage. Bold marks the lowest point estimate among the three methods within each panel; native target units are retained.}
+\label{tab:scalars}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Development-panel MAE} & \multicolumn{3}{c}{Full-split MAE}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Dataset & Unit & LUCAN & MLP & Ridge & LUCAN & MLP & Ridge\\
+\midrule
+Matbench JDFT2D    & meV/atom & \textbf{46.55} & 50.99 & 92.05 & 47.57 & \textbf{47.07} & 64.28\\
+Matbench Phonons   & cm\(^{-1}\) & \textbf{70.50} & 74.58 & 86.39 & \textbf{77.24} & 78.35 & 95.22\\
+TDC AqSolDB        & log mol/L & \textbf{1.494} & 1.509 & 1.550 & \textbf{1.429} & 1.442 & 1.631\\
+TDC Lipophilicity  & log \(D\) & \textbf{0.748} & 0.751 & 0.821 & 0.778 & \textbf{0.763} & 0.814\\
+\bottomrule
+\end{tabular}
+\end{table}
+Across the retained crystal and biopharmaceutical tasks, LUCAN-10B improves over both descriptor-only baselines on AqSolDB (1.429 versus 1.442 for MLP and 1.631 for Ridge) and Matbench Phonons (77.24 versus 78.35 and 95.22). The other full-split results are closely comparable with the best descriptor baseline: JDFT2D is 47.57 versus 47.07 for MLP, and Lipophilicity is 0.778 versus 0.763. These are point-estimate comparisons; the table does not establish statistical significance for the small MAE differences.
+\subsection{Heterogeneous scaffolds and multi-species crystals}
+AqSolDB spans heterogeneous molecular scaffolds, and Phonons spans different crystal compositions and structures. The frozen nonlinear representation and residual readout can encode interactions that are less accessible to one global linear descriptor map. This interpretation is consistent with the lower AqSolDB and Phonons MAEs and the close comparisons on JDFT2D and Lipophilicity.
+This interpretation is a hypothesis about representation and bias--variance tradeoffs, rather than a causal identification from these tables. The residual pathway also adds head capacity. The smaller development study was exploratory: its residual design had been informed by earlier test results before validation-based checkpoint selection. The broader full-split evaluation increases coverage, but independent blinded confirmation remains separate from the reported point estimates.
+
+\input{section8.tex}
+
+\section{Limitations}
+\textbf{Scope and remaining scientific boundaries.}
+\textbf{Non-equivalent solver timings.} The earlier 1,000-case Stefan CPU and H100 measurements use different hardware and achieve different errors. Their wall-time ratio is a workload observation, rather than an accuracy-matched acceleration claim. The new 37.78$\times$ ratio to the historical CPU reference is cross-run; only the paired H100 numerical comparison supports the stated new 10.42$\times$ solver ratio. Single-device sequence sweeps and data-parallel weak scaling also have different execution boundaries. TCPI's global inventory or admissibility guarantee does not establish local PDE consistency, pointwise accuracy, or long-horizon stability.
+
+\textbf{Future unified cross-modality pretraining.} The shared checkpoint is reused through separate modality stems and task heads; the present experiments do not demonstrate one joint crystal--molecular--continuum pretraining objective or a universally aligned tokenizer. Future work should jointly train and evaluate those interfaces on disjoint molecular, crystal, and continuum systems, with independent test custody. Earlier panel results informed some readout refinements, so independent blinded evaluation remains necessary to confirm transfer beyond the reported benchmark and scalar coverage.
+
+\clearpage
+\appendix
+\section{Dataset rosters and reproducibility}
+\setcounter{table}{0}
+\renewcommand{\thetable}{A\arabic{table}}
+\subsection{Published trajectory rosters}
+Table~\ref{tab:rosters} records the trajectory populations used by the continuum experiments. Counts are trajectories, rather than patches, training pairs, or sampled windows. The DaRUS entries are public source-file identifiers for the PDEBench data, not internal execution identifiers.
+\begin{table}[H]
+\centering
+\caption{Continuum trajectory rosters. Each split column counts entire trajectories. Darcy samples each contain one static map.}
+\label{tab:rosters}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Task & Source pin & Train & VAL & TEST \\
+\midrule
+1D Advection & DaRUS 255674 & 8100 & 900 & 1000 \\
+1D Burgers & DaRUS 281363 & 8100 & 900 & 1000 \\
+2D Darcy & DaRUS 133219 & 8100 & 900 & 1000 \\
+1D Reaction--Diffusion & DaRUS 133181 & 8100 & 900 & 1000 \\
+2D Reaction--Diffusion & DaRUS 133017 & 810 & 90 & 100 \\
+Active Matter & The Well \(^{a}\) & 175 & 24 & 26 \\
+Gray--Scott & The Well \(^{a}\) & 960 & 120 & 120 \\
+Rayleigh--B\'enard & The Well \(^{a}\) & 1400 & 175 & 175 \\
+Shear Flow & The Well \(^{a}\) & 896 & 112 & 112 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\small \(^{a}\) The Well uses its published whole-trajectory partitions \cite{ohana2024well}. Numerical reproduction must pin the corresponding source files and their byte-level identities.
+\end{table}
+PDEBench keeps the published outer test roster and ranks development trajectories by SHA-256 for validation. The Well follows upstream train, validation, and test partitions. Dynamic-grid fits use four equally spaced training starts per trajectory and validate from start zero. Darcy uses one static input--target map. Normalization statistics are fitted on training inputs only.
+\subsection{Experimental and scalar partitions}
+RealPDEBench is pinned to revision \nolinkurl{0ae4426085d250787f96d5456bc0d30ce5f277d2}. Real-only and simulation-then-real arms share the experimental trajectory budget, test panels, and scoring rules. Up to 16 training and four validation windows are used per trajectory; duplicate validation coordinates are counted once, while published test multiplicity is preserved. Full test panels and OOD trajectory subsets are distinguished in Section~6.
+The scalar development panel uses one Matbench fold and one TDC scaffold seed. The full-split panel uses five Matbench folds and three TDC scaffold seeds. Reported Matbench and TDC errors average fold or seed MAEs in native units. Scalar model selection uses validation MAE and retains the same raw descriptors across baselines and the residual pathway.
+
+\subsection{Selection, uncertainty and numerical replay}
+Primary rollout heads are selected on a separate development-validation metric. A v2 residual replaces v1 only when that matched metric improves. The original readout ablation and the staged rollout scorecard are separate protocols and should not be pooled into one readout comparison.
+The donor-by-calibration factorial reports three-seed arm means and paired 95\% effect intervals. The available summaries do not supply per-arm factorial confidence intervals or per-row scalar uncertainty, and no such intervals are inferred from rounded point estimates. Analytical operator comparisons use 64 cases per task, paired TCPI replay uses 16, and the earlier Stefan timing workload uses a separate 1,000-case cohort.
+Reproduction requires the frozen backbone, task encoders and heads, exact partitions, normalization statistics, validation-selection decisions, numerical references, valid-cell masks, and cell weights. Prediction-level records are needed to recompute paired effects and uncertainty. H100 replay must record dtype, routing precision, token length, batch size, parallelism mode, synchronization, timing boundaries, and allocated memory. This report provides the numerical tables and protocol distinctions; it does not replace the model weights and prediction records needed for execution.
+
+\clearpage
+\begingroup
+\small
+\setlength{\bibsep}{3pt}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\endgroup
+\end{document}

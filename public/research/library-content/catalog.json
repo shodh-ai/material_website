@@ -7,14 +7,13 @@
       "domain": "Physical foundation models",
       "question": "How can a sparse shared backbone connect crystal geometry, molecular properties, and continuum-field prediction?",
       "summary": "A shared sparse model predicts crystal, molecular, and continuum properties and posts the lowest error in 14 of 25 multi-step comparisons with the tested baselines.",
-      "abstract": "LUCAN-10B-Physics is an 11.39B-parameter hybrid foundation model that combines Mamba2 with 12 causal attention–mixture-of-experts layers, each selecting one of 35 specialists alongside a shared expert. Only 9.8% of stored parameters lie on a single token path. Modality-speciﬁc stems connect periodic crystal geometry, molecular ﬁngerprints for biopharmaceutical properties, and continuum ﬁelds to one shared backbone. Multi-donor sparse upcycling and FP32 router calibration lower latent validation error by 10.5%; the archived checkpoint exercises 412/420 routed slots. LUCAN records the lowest error on 14 of 25 primary multi-step comparisons against conﬁgured FNO and U-Net baselines on PDEBench, with up to 1,000 test trajectories per task, and The Well. Simulation pretraining reduces four-shot out-of-distribution error by 17.7% for Cylinder wake and 19.0% for ﬂuid–structure interaction. The optional TCPI projection attains a maximum relative Sod mass residual of 6.57 × 10−9 and 0.0% Stefan positivity violations in paired replay. Frozen-checkpoint scalar readouts improve over both matched descriptor baselines on the full-split TDC AqSolDB corpus of 9,980 molecules and ﬁvefold Matbench Phonons. Eight H100s sustain 731,998 tokens/s of backbone throughput. These results establish measured operating points across physical scales; constraint satisfaction, prediction accuracy, and hardware throughput are evaluated separately. An earlier 1,000-case Stefan workload gives a reported 71.1× CPU walltime ratio at diﬀerent achieved errors. On the ﬁrst ﬁxed Stefan test case, the warmed v2 surrogate takes 23.64 ms, running 2.90× faster than a qualifying 512-cell H100 CUDA numerical solver (68.47 ms) and 10.45× faster than the CPU solver (246.99 ms).",
+      "abstract": "LUCAN-10B-Physics is an 11.39B-parameter hybrid foundation model that combines Mamba2 with 12 causal attention–mixture-of-experts layers, each selecting one of 35 specialists alongside a shared expert. Only 9.8% of stored parameters lie on a single token path. Modality-specific stems connect periodic crystal geometry, molecular fingerprints for biopharmaceutical properties, and continuum fields to one shared backbone. Multi-donor sparse upcycling and FP32 router calibration lower latent validation error by 10.5%; the archived checkpoint exercises 412/420 routed slots. LUCAN records the lowest error on 14 of 25 primary multi-step comparisons (versus 7 for U-Net and 4 for FNO) on PDEBench, with up to 1,000 test trajectories per task, and The Well. Simulation pretraining reduces four-shot out-of-distribution error by 17.7% for Cylinder wake and 19.0% for fluid–structure interaction. The optional TCPI projection attains a maximum relative Sod mass residual of 6.57 × 10−9 and 0.0% Stefan positivity violations in paired replay. Frozen-checkpoint scalar readouts improve over both matched descriptor baselines on the full-split TDC AqSolDB corpus of 9,980 molecules and five-fold Matbench Phonons. The historical eager surrogate took 23.64 ms on the first archived Stefan case, 2.90× faster than its qualifying H100 solver. The complete NGC BF16 CUDA graph now takes 6.54 ms host-to-host, 10.42× faster than its paired qualifying 512-cell H100 solver (68.12 ms); the separately paired native graph takes 6.64 ms. Both graphs have byte-exact outputs on three synthetic probes and 16 Stefan cases. Against the historical 246.99 ms CPU reference, 37.78× is a cross-run latency ratio, not a new paired CPU measurement. Fresh batch-128 native inference measures 180,412, 377,783 and 588,960 tokens/s on one, two and four H100s. The archived batch-32 eight-GPU rate is 731,998 tokens/s; fresh eight- and sixteen-GPU results remain unmeasured. These results distinguish prediction accuracy, constraint satisfaction, and deployment throughput at their measured operating points.",
       "pdf": "papers/lucan-10b/LUCAN_10B_arXiv_Research_Manuscript.pdf",
-      "sha256": "aa9dbe505497589c704154058617bb684e6ee875e84a053b6e87760fffbaed89",
+      "sha256": "a6bcad48791fca5ea926d4c7087d6ab7cdd6a0001427fb1014874b782f32f1bc",
       "pages": 17,
       "text": "papers/lucan-10b/manuscript.txt",
-      "downloadName": "LUCAN_10B_arXiv_Research_Manuscript.pdf",
-      "tex": "papers/lucan-10b/manuscript-derived.tex",
-      "latexKind": "derived",
+      "downloadName": "LUCAN_10B_arXiv_Research_Manuscript_CLEAN_20261203.pdf",
+      "tex": "papers/lucan-10b/main.tex",
       "latexBundle": "papers/lucan-10b/LUCAN_10B_arXiv_Research_Manuscript-latex.zip",
       "slug": "lucan-10b-physics",
       "ogImage": "/social/lucan-10b-rollouts.png",
@@ -37,7 +36,11 @@
           "alt": "PDEBench reference fields alongside LUCAN-10B, FNO, and U-Net predictions.",
           "caption": "Figure 3a from the technical report: matched reference and predicted Darcy, reaction–diffusion, Cylinder wake, Sod, and Stefan fields."
         }
-      ]
+      ],
+      "authors": [
+        "Shodh AI Research"
+      ],
+      "authorType": "Organization"
     },
     {
       "id": "ANTIBODY20",
@@ -82,18 +85,18 @@
       "domain": "Research methods",
       "question": "What evidence is needed to show that a scientific representation preserves the properties its users depend on?",
       "summary": "In a sealed benchmark, validation against physical requirements rejected 4,186 of 4,320 deliberately altered variants, compared with 2,055 using reconstruction error alone.",
-      "abstract": "Scientific representations can reconstruct selected values accurately while losing information or physical properties required by a scientific claim. We introduce fail-closed validation, which binds each claim to a population, lawful transformations, physical quantities, a total stored-byte budget, frozen thresholds and reference evidence. The validator returns PASS, FAIL or ABSTAIN. A seven-system retrospective audit, supported by a screen of 1,211 pull requests, identified failures involving objective substitution, physical parity, split ancestry, metric denominators and evidence custody. In a recovered paired experiment, the held-out normalized objective fell by 96.98%, yet both frozen raw-unit superiority gates failed. In cylindrical flow, a fixed-order operator replay was bitwise reproducible while a separate physical trajectory exceeded its radial error gate. An archived single-shock comparison reports lower reconstruction error for two external codecs than for the frozen learned representation. In the sealed benchmark of 160 physical units, fail-closed validation rejected 4,186 of 4,320 prescribed mutant variants, compared with 2,055 for reconstruction alone. It abstained on 640 of 640 withheld-evidence controls.",
+      "abstract": "Scientific representations can reconstruct selected values accurately while losing information or physical properties required by a scientific claim. We introduce fail-closed validation, which binds each claim to a population, lawful transformations, physical quantities, a total stored-byte budget, frozen thresholds and reference evidence. The validator returns PASS, FAIL or ABSTAIN. A seven-system retrospective audit, supported by a screen of 1,211 pull requests, identified failures involving objective substitution, physical parity, split ancestry, metric denominators and evidence custody. In a recovered paired experiment, the held-out normalized objective fell by 96.98%, yet both frozen raw-unit superiority gates failed. In cylindrical flow, a fixed-order operator replay was bitwise reproducible while a separate physical trajectory exceeded its radial error gate. In the sealed benchmark of 160 physical units, fail-closed validation rejected 4,186 of 4,320 prescribed mutant variants, compared with 2,055 for reconstruction alone. It abstained on 640 of 640 withheld-evidence controls.",
       "authors": [
-        "Shodh AI Research"
+        "Shodh AI"
       ],
       "authorType": "Organization",
       "publicationType": "Preprint",
       "pdf": "papers/P27/beyond_reconstruction_error.pdf",
-      "sha256": "c851eb196f4a4594f125ea62ae12bf7c5e9b6694c161783f2232ffac27689c9e",
-      "pages": 10,
+      "sha256": "bf7559f604929b7d3f437988c856ad8271ea77cf42a2a4a6e3356bb475193588",
+      "pages": 9,
       "tex": "papers/P27/beyond_reconstruction_error.tex",
       "latexBundle": "papers/P27/beyond_reconstruction_error_latex.zip",
-      "downloadName": "beyond_reconstruction_error.pdf",
+      "downloadName": "Beyond_Reconstruction_Error_Polished_20261203.pdf",
       "slug": "beyond-reconstruction-error",
       "ogImage": "/social/charts/p27.png",
       "ogAlt": "Fig. 3: validation traces for the three H100 training seeds on compressible flow and periodic crystals",
@@ -105,13 +108,13 @@
     },
     {
       "id": "P26",
-      "title": "What Bitwise Reproduction Misses in a GPU Reactor Data Pipeline",
+      "title": "Bit-Exact FP64 Stencil Fusion and Batch-Size Reduction Provenance on H100 GPUs.",
       "domain": "Fluid dynamics",
-      "question": "What can bitwise replay verify, and how can identical GPU outputs still get the reactor physics wrong?",
-      "summary": "A reactor pipeline reproduced its reference data byte for byte, including a heat flux with the wrong sign.",
-      "abstract": "A GPU reactor pipeline reproduced a reference dataset byte for byte, including a heat flux with the wrong sign. We examine two questions raised by this result. First, what makes two generated records identical? In three eight-GPU replays over the same 256 samples, changing the output schedule preserved every trajectory and interface array but changed 41 metadata hashes. A matched-operand control traced three affected records to a batch-dependent FP64 reduction. Second, does an identical record satisfy its declared physics? Both exporters sampled a jacket cell’s stored zero temperature. Across all 16 saved frames of two retained 48³ samples, the archived flux was −128.250 kW/m². Evaluating the same heat-transfer law at adjacent fluid faces gave +12.038 to +12.144 kW/m², outward as expected for warmer fluid. We provide the frame-level measurements and a notice identifying the affected legacy channel. On an H100, handwritten Triton and precision-emulating TorchInductor both matched the eager transport words at 1.314 and 1.404 ms per call, respectively, versus 47.387 ms for eager. Full-node throughput varied across the three rounds.",
+      "question": "How can a fused GPU stencil preserve eager PyTorch FP64 results, and when does changing batch size alter record identity?",
+      "summary": "A fused FP64 stencil matched eager PyTorch word for word. Halving the batch size preserved the saved arrays but changed 41 of 256 metadata digests per round.",
+      "abstract": "Stencil fusion and changes in batch size can alter floating-point results even when the numerical equations are unchanged. On an NVIDIA H100, our fused FP64 Triton stencil and precision-emulating TorchInductor both matched every output word of eager PyTorch, taking 1.314 and 1.404 ms per call, respectively, compared with 47.387 ms for eager execution. In three same-node replays of 256 records on eight H100s, keeping the reference batch size preserved all trajectory, interface-array and metadata digests. Halving the batch size preserved the array digests but changed 41 metadata digests per round. A matched-operand control isolated an FP64 spatial reduction as the source of the three discrepancies it examined. An independent seeded example reproduced batch-size sensitivity on the same CUDA stack. The bit-exact pipeline had a median paired throughput gain of 1.34× across the three rounds.",
       "limitations": [
-        "The jacket-flux audit covers all 16 saved frames of two retained 48³ samples.",
+        "The matched-operand reduction control covered eight samples on the tested H100 and CUDA stack.",
         "Full-node throughput varied across three rounds on the same eight-GPU node."
       ],
       "authors": [
@@ -120,21 +123,20 @@
       "authorType": "Organization",
       "publicationType": "Preprint",
       "engineeringPath": "/engineering/h100-bit-exact-triton",
-      "pdf": "papers/P26/What-Bitwise-Reproduction-Misses-in-a-GPU-Reactor-Data-Pipeline.pdf",
-      "sha256": "c2ad1ca9d8e6e4cd3917f3019f42128656181e7eedde2d10c1d56eba6f2c66a6",
-      "pages": 11,
+      "pdf": "papers/P26/Bit-Exact-FP64-Stencil-Fusion-and-Batch-Size-Reduction-Provenance-on-H100-GPUs.pdf",
+      "sha256": "8a83a749b13ef51677b28fc2830e1d2e8368bb687cea5f9ecee7ba61d28d354f",
+      "pages": 10,
       "text": "papers/P26/manuscript.txt",
       "tex": "papers/P26/manuscript.tex",
-      "downloadName": "What-Bitwise-Reproduction-Misses-in-a-GPU-Reactor-Data-Pipeline.pdf",
+      "downloadName": "Bit-Exact-FP64-Stencil-Fusion-and-Batch-Size-Reduction-Provenance-on-H100-GPUs.pdf",
       "latexBundle": "papers/P26/triton-reactor-latex.zip",
       "slug": "reactor-h100-triton",
       "ogImage": "/social/charts/p26.png",
-      "ogAlt": "Figure 1: matching sample digests in one chunk-4 replay sample: saved trajectory 256/256, interface flux 256/256, metadata 215/256",
+      "ogAlt": "Figure 1: in each chunk-4 replay round, 256 of 256 trajectory and interface-flux digests match, and 215 of 256 metadata digests match.",
       "layers": [
         "L1",
         "L3"
       ],
-      "displayTitle": "H100 Reactor Kernels: Bit-Exact Fusion & Physical Validation",
       "highlight": "Companion to the H100 Triton engineering article"
     }
   ]
