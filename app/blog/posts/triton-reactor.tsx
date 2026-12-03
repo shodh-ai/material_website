@@ -27,7 +27,7 @@ export default function TritonReactor() {
     <>
       <p>We generate 3D simulations of how chemicals move and react inside a reactor to train and test scientific AI. When we tried speeding up the transport calculation with default <code>torch.compile</code> settings, about 22% of its output values changed by tiny amounts. We wrote custom Triton kernels that combined GPU operations, speeding up that calculation by 36.1× and the solver by 12× on one H100. On eight GPUs, the exact-match configuration reproduced the saved trajectories, flow across interfaces, and metadata byte for byte for all 256 samples in each of three runs.</p>
 
-      <p>Research preprint <a href="/research/what-bitwise-reproduction-misses-in-a-gpu-reactor-data-pipeline">What Bitwise Reproduction Misses in a GPU Reactor Data Pipeline</a>.</p>
+      <p>Research preprint <a href="/research/reactor-h100-triton">Bit-Exact FP64 Stencil Fusion and Batch-Size Reduction Provenance on H100 GPUs.</a></p>
 
       <ul>
         <li><strong>36.1×</strong> Transport stencil · 47.387 to 1.314 ms</li>
@@ -99,7 +99,7 @@ export default function TritonReactor() {
 
       <p>Overlapping CPU packing, audit, and writes can keep two sub-batches live per campaign. The first eight-campaign attempt exceeded the 256 GB host-memory allocation. We then ran the original GPU pipeline and both Triton chunk sizes on a single node under the same resource requirements, with a different configuration order in each of three rounds.</p>
 
-      <p>Chunk 4 matched all 256 trajectory and flux digests in each round, with 215 of 256 metadata digests matching. In round 1, the reaction-extent diagnostic accounted for all 41 metadata differences. Of those values, 34 differed by one unit in the last place (ULP) and seven by two.</p>
+      <p>Chunk 4 matched all 256 trajectory and flux digests in each round. The reaction-extent diagnostic accounted for all 41 metadata mismatches per round. Of those values, 34 differed by one unit in the last place (ULP) and seven by two. In the preprint’s eight-sample control, reducing the same FP64 inputs in groups of four instead of eight reproduced all three changed diagnostics in that group.</p>
 
       <h2 id="the-full-pipeline-result">The full-pipeline result</h2>
 
@@ -161,7 +161,7 @@ export default function TritonReactor() {
 
       <p><strong>Isolated measurements.</strong> The stencil test used an H100 80 GB SXM with PyTorch 2.10.0+cu128 and Triton 3.6.0. CUDA events timed nine rounds of eight calls after warmup. The reaction-update comparison comes from archived section profiles. Both pinned solvers ran on the same H100 with a 128³ grid, eight samples in one chunk, 640 steps, and snapshots every 40 steps. Peak memory is PyTorch's maximum allocated device memory.</p>
 
-      <p><strong>Eight-H100 verification.</strong> Three configurations × three rounds = nine runs on the same node. Each run launched eight concurrent campaigns of 32 samples, with 64 requested CPUs and 256 GB of requested host memory. Launcher wall time ends when the final campaign process exits. We joined the saved manifest rows by sample ID and compared SHA-256 digests for packed trajectories, interface fluxes, and metadata. Round 1 chunk-4 ULP counts come from direct comparison of the saved FP64 diagnostic values.</p>
+      <p><strong>Eight-H100 verification.</strong> Three configurations × three rounds = nine runs on the same node. Each run launched eight concurrent campaigns of 32 samples, with 64 requested CPUs and 256 GB of requested host memory. Launcher wall time ends when the final campaign process exits. We joined the saved manifest rows by sample ID and compared SHA-256 digests for packed trajectories, interface fluxes, and metadata. Chunk-4 ULP counts come from direct comparison of the saved FP64 diagnostic values in each round.</p>
 
       <p>References: <a href="https://docs.nvidia.com/cuda/floating-point/index.html">NVIDIA CUDA floating-point guide</a> · <a href="https://triton-lang.org/main/index.html">Triton documentation</a> · <a href="https://pytorch.org/docs/stable/torch.compiler.html">PyTorch torch.compile documentation</a></p>
     </>

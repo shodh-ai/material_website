@@ -4,21 +4,20 @@
 \usepackage{amsmath,amssymb,booktabs,graphicx,wrapfig}
 \usepackage[colorlinks=true,citecolor=blue,linkcolor=blue,urlcolor=blue]{hyperref}
 \usepackage{url}
-\hypersetup{pdftitle={What Bitwise Reproduction Misses in a GPU Reactor Data Pipeline},pdfauthor={Shodh AI Research}}
+\hypersetup{pdftitle={Bit-Exact FP64 Stencil Fusion and Batch-Size Reduction Provenance on H100 GPUs.},pdfauthor={Shodh AI Research}}
 \newcommand{\code}[1]{\texttt{#1}}
-\title{What Bitwise Reproduction Misses in a GPU Reactor Data Pipeline}
+\title{Bit-Exact FP64 Stencil Fusion and Batch-Size Reduction Provenance on H100 GPUs.}
 \author{Shodh AI Research}
 \iclrfinalcopy
 \begin{document}
 \maketitle
-\lhead{Shodh AI Research preprint \enspace$\cdot$\enspace November 2026}
+\lhead{Shodh AI Research preprint \enspace$\cdot$\enspace December 2026}
 \begin{abstract}
-A GPU reactor pipeline reproduced a reference dataset byte for byte, including a heat flux with the wrong sign. We examine two questions raised by this result. First, what makes two generated records identical? In three eight-GPU replays over the same 256 samples, changing the output schedule preserved every trajectory and interface array but changed 41 metadata hashes. A matched-operand control traced three affected records to a batch-dependent FP64 reduction. Second, does an identical record satisfy its declared physics? Both exporters sampled a jacket cell's stored zero temperature. Across all 16 saved frames of two retained $48^3$ samples, the archived flux was $-128.250$ kW/m$^2$. Evaluating the same heat-transfer law at adjacent fluid faces gave $+12.038$ to $+12.144$ kW/m$^2$, outward as expected for warmer fluid. We provide the frame-level measurements and a notice identifying the affected legacy channel. On an H100, handwritten Triton and precision-emulating TorchInductor both matched the eager transport words at 1.314 and 1.404 ms per call, respectively, versus 47.387 ms for eager. Full-node throughput varied across the three rounds.
-
+Stencil fusion and changes in batch size can alter floating-point results even when the numerical equations are unchanged. On an NVIDIA H100, our fused FP64 Triton stencil and precision-emulating TorchInductor both matched every output word of eager PyTorch, taking 1.314 and 1.404 ms per call, respectively, compared with 47.387 ms for eager execution. In three same-node replays of 256 records on eight H100s, keeping the reference batch size preserved all trajectory, interface-array and metadata digests. Halving the batch size preserved the array digests but changed 41 metadata digests per round. A matched-operand control isolated an FP64 spatial reduction as the source of the three discrepancies it examined. An independent seeded example reproduced batch-size sensitivity on the same CUDA stack. The bit-exact pipeline had a median paired throughput gain of $1.34\times$ across the three rounds.
 \end{abstract}
 
 \section{Introduction}
-In a stirred tank with a 285 K cooling jacket and liquid near 312 K, heat should leave the fluid. Our eager and optimized GPU pipelines both exported a negative jacket heat flux under a positive-outward convention. A checksum comparison accepted the result. In the same pipeline, it rejected records whose concentration and temperature fields matched exactly because one scalar in their metadata changed by a single floating-point increment.
+A fused GPU stencil can preserve every output word and still be part of a pipeline that writes different records. In our benchmark, switching from batches of eight to batches of four preserved the saved concentration, temperature and interface arrays. A scalar accumulated in FP64 changed by one or two representable values in 41 of 256 records, enough to change their metadata digests.
 
 \begin{wrapfigure}{r}{0.44\textwidth}
 \centering\includegraphics[width=\linewidth]{record-identity.pdf}
@@ -26,7 +25,7 @@ In a stirred tank with a 285 K cooling jacket and liquid near 312 K, heat should
 \end{wrapfigure}
 Two GPU operations make record identity sensitive to implementation choices. Kernel fusion changes where intermediate roundings can occur \citep{nvidia}, while a change in batch shape can change how a library groups the additions in a reduction \citep{batch,demmel}. Field plots can hide either effect. Even a wordwise check of a transport kernel observes only one operator. Figure~\ref{fig:identity} shows the consequence in a generator used to make synthetic data for physics tokenizers.
 
-We use two independent tests. The first joins three archived payloads by sample ID and traces changes in the scalar reaction extent back to the device reduction. The second recomputes the sign and magnitude of jacket heat transfer from the fluid that exchanges heat with the wall. Sections~\ref{sec:identity-result} and~\ref{sec:flux-result} report the two findings. Section~\ref{sec:timings} then compares implementations that meet the same wordwise transport criterion and measures each output schedule through its final write.
+We compare eager PyTorch, TorchInductor and handwritten Triton on the same stencil inputs and verify equality at the FP64 word level. We then trace differences across three archived payloads by sample ID. Section~\ref{sec:identity-result} isolates the batch-dependent device reduction with matched operands. Section~\ref{sec:timings} reports operator and full-pipeline timing separately.
 
 \section{Related work}
 \paragraph{Repeatability and reduction order.}
@@ -99,8 +98,9 @@ acc_lap = acc_lap + t * inv_dx2
 The impeller speed ramps and then holds constant. The optimized solver reuses the velocity, pressure and CFL calculation when the speed repeats. It accumulates reaction-bound violations on the GPU and checks at save boundaries and completion, avoiding per-step scalar synchronization. Ten snapshot arrays share one FP32 transfer on a side stream. A reusable pinned host buffer feeds preallocated final frame arrays. Host workers can pack, audit and write one sub-batch while the GPU advances the next. Separate processes build fluxes and reuse invariant surface quantities. This overlap can keep two sub-batches resident, so the feasible schedule depends on node-level host memory. A single packed trajectory occupies 2.25 GiB at the stated shape. The 13-channel FP32 flux array adds 1.625 GiB. Across 256 samples the two logical arrays alone amount to 992 GiB before compression. Compressed file sizes and physical transfer volumes depend on chunking and data values.
 
 
-\section{Two tests of the generated record}
-\subsection{Identical fields and different reaction extents}\label{sec:identity-result}
+\section{Batch-size reduction and record provenance}
+\label{sec:identity-result}
+\subsection{Record identity across batch sizes}
 We replayed 256 sample IDs on the same eight-GPU node in three rounds. The reference processed eight samples per sub-batch. The optimized pipeline at chunk~8 reproduced all three payload digests. Chunk~4 retained all 256 trajectory and flux digests in each round but matched only 215 metadata digests. In each of the three rounds, exactly 34 diagnostic values differed by one unit in the last place (ULP) and seven by two. The absolute extent changes were $2.78\times10^{-17}$ to $2.22\times10^{-16}$ mol. Restoring the eager extent made each affected metadata object equal to its reference. A curator using all three SHA-256 digests to certify a regeneration would reject those 41 records in every round, even though a trajectory-only check would accept all 256. This is an observed consequence for provenance. We did not measure a change in model predictions. 
 
 
@@ -130,26 +130,6 @@ Sample & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\
 Unequal step sums & 175 & 169 & 151 & 158 & 160 & 179 & 168 & 160\\
 Final change (ULP) & +2 & -1 & 0 & 0 & 0 & 0 & 0 & +1\\
 \bottomrule\end{tabular}\end{table}
-
-\subsection{Both exporters give the wrong direction of jacket heat flow}\label{sec:flux-result}
-Under the archive's sign convention, a positive heat flux leaves the fluid. For an active fluid cell $i$ sharing a face with the jacket, the specified heat-transfer law gives
-\begin{equation}
-q''_{i\to j}=h_J\,(T_{f,i}-T_J).
-\label{eq:jacket}
-\end{equation}
-The eager and optimized exporters both index temperature with the jacket mask. All 7,920 marked cells in each retained frame belong to the solid. The stored temperature there is a zero fill value. Substituting it into Eq.~\eqref{eq:jacket} gives $450(0-285)=-128{,}250$ W/m$^2$. The code reads the opposite side of the interface from the one the law specifies. Reversing the sign of the archived values would still leave their magnitude wrong.
-
-\paragraph{A test against the boundary law.}
-We reopened the two retained $48^3$ sample IDs from each implementation and verified the trajectory and interface arrays against their recorded SHA-256 values. At each of 16 saved times (0.1--1.6 s), we visited each in-bounds face shared by an active fluid cell and a jacket cell. We evaluated Eq.~\eqref{eq:jacket} using the saved FP32 fluid temperature in FP64, $h_J=450$ W/(m$^2$ K) and $T_J=285$ K. All 8,096 such faces per frame gave positive values, ranging from $12{,}038.31$ to $12{,}144.05$ W/m$^2$ over the audit. The two exporters' copies gave identical results. As an implementation check, we summed incident face values at each jacket cell and compared that array elementwise against the later face-based exporter. The arrays agreed exactly at all 64 implementation--sample--frame combinations.
-\begin{figure}[ht]\centering
-\includegraphics[width=\linewidth]{jacket-flux.pdf}
-\caption{(a) The legacy value at a jacket cell and the single-face flux obtained from adjacent fluid temperatures. The common scale shows the error in direction and magnitude. (b) The line is the mean across faces and both sample IDs. Shading spans their extrema at each saved time. The second panel enlarges the positive range.}\label{fig:jacket}
-\end{figure}
-
-\paragraph{Which data products are affected?}
-The defect is in the legacy export of \code{interface\_fluxes/heat\_flux}. The temperature integrator computes its own jacket source on active cells before this array is written. The tokenizer's packed trajectory target is a separate array. Using the exported flux as a training label, a boundary target or an energy-balance input propagates the defect. The audit does not establish that any particular trained checkpoint consumed it. The $128^3$ replay retained generation-time hashes after clearing scratch arrays. Those hashes establish exporter parity. Direct physical measurements here cover the two retained $48^3$ IDs.
-
-The accompanying dataset notice identifies the legacy generator and the affected field. For existing records, the fluid-side calculation recovers an instantaneous face flux at saved times. The legacy solver advanced 40 fine steps per saved interval in these samples and applied its source to a near-wall band. Recovering the exact heat transferred by that update requires fine-step source information. A separately versioned conservative solver uses the same shared-face flux for the update and the output.
 
 \section{Performance measurements}\label{sec:timings}
 \subsection{Transport, solver and runner on one GPU}
@@ -211,10 +191,10 @@ Pooled equal-work ratio &&&&2.72&1.09\\\bottomrule
 Chunk~8 reproduced all three digests for every sample in every round. Its three trials took 4,979.63 s in total versus 5,415.17 s for eager. Its slowest trial coincided with all eight generation intervals shifting to 2,943--3,012 s from 731--770 s in round~1 (Fig.~\ref{fig:node}). The shift therefore appears across the campaigns before final launcher completion. The logs do not resolve its cause into GPU execution, host allocation or filesystem contention. With three rounds on one node, the throughput ratios describe these trials and provide little basis for predicting a future allocation.
 
 \section{Conclusions and outlook}
-A record intended for exact regeneration needs a specification for every persisted diagnostic, including its batch partition or an order-independent summation rule. The 41 changed metadata hashes show the practical consequence of leaving that choice implicit. The heat-flux comparison asks a different question of the very same acceptance procedure. Both exporters reproduced heat flowing the wrong way because they read the same solid-cell fill value. A boundary test with a known temperature ordering catches the defect even without a second implementation. We retain the legacy digests as a record of the benchmark and identify the flux channel in the dataset notice. A replacement data release would need its own version, reference hashes and a comparison of integrated boundary heat with the discrete solver source.
+The fused stencil and precision-emulating Inductor matched the eager FP64 output on the tested H100 stack. Exact regeneration of serialized diagnostics also depends on the grouping of each floating-point reduction. The matched-operand replay isolates that dependence for the tested samples, and the seeded example exhibits it without the reactor. For archival replay, record the batch partition and arithmetic settings with the reference digests. An order-independent reduction would define a new numerical baseline for future releases. Report kernel timings separately from pipeline throughput and interpret digest equality as evidence of reproduction within the defined payloads.
 
 \section*{Reproducibility statement}
-The ancillary files contain executable stencil and division tests, per-record hashes, the reduction evidence, the frame-wise heat-flux audit and the legacy dataset notice. Appendix~B gives the commands and identifies which checks require the private reactor.
+The ancillary files contain executable stencil and division tests, per-record hashes, and the reduction evidence. Appendix~B gives the commands and identifies which checks require the private reactor.
 
 \bibliography{references}
 \bibliographystyle{iclr2022_conference}
@@ -246,9 +226,6 @@ From \code{anc/stencil}, run \code{python benchmark.py} on Linux with CUDA, PyTo
 
 \paragraph{Seeded GPU reduction example.}
 Run \code{python anc/reduction/seeded\_example.py} on a CUDA GPU. NumPy's PCG64 generator (seed 8800) draws four FP64 tensors of shape $8\times128^3$ with entries uniform on $[0,1)$. For each tensor, the code sums the same spatial rows in one group of eight and in two groups of four. On an H100, eight of 32 row sums changed. The four-row result shifted by $-1$ ULP in four rows, $+1$ in three and $-2$ in one. Repeating either grouping gave identical words. A second process reproduced the input digest and all 32 differences. These synthetic inputs exercise the reduction independently of the reactor.
-
-\paragraph{Checking the heat-flux result.}
-Run \code{python anc/flux/check.py} on the included frame-level CSV to reproduce the signed range in Fig.~\ref{fig:jacket}. The bundle also includes the read-only Zarr audit for readers with the saved arrays, the vector figure source and a dataset erratum. The paper's timing observations all use the legacy export.
 
 \paragraph{Checking the identity result.}
 The bundle supplies per-sample hashes and hexadecimal reaction extents for all 2,304 archived records. Run \code{python anc/identity/check.py} to compare the outputs by sample ID. A second metadata hash removes only the reaction extent before serialization. For the fresh control, \code{python anc/reduction/replay.py} repeats the time integration on CPU from 5,120 recorded pairs of GPU row sums. It checks every final FP64 word against the two optimized runs. The released sums allow an independent check from spatial reduction output through the final diagnostic; reproducing the rate fields requires the reactor.

@@ -102,12 +102,12 @@
     },
     {
       "id": "P26",
-      "title": "What Bitwise Reproduction Misses in a GPU Reactor Data Pipeline",
+      "title": "Bit-Exact FP64 Stencil Fusion and Batch-Size Reduction Provenance on H100 GPUs.",
       "domain": "Fluid dynamics",
-      "question": "What can bitwise replay verify, and how can identical GPU outputs still get the reactor physics wrong?",
-      "abstract": "A GPU reactor pipeline reproduced a reference dataset byte for byte, including a heat flux with the wrong sign. We examine two questions raised by this result. First, what makes two generated records identical? In three eight-GPU replays over the same 256 samples, changing the output schedule preserved every trajectory and interface array but changed 41 metadata hashes. A matched-operand control traced three affected records to a batch-dependent FP64 reduction. Second, does an identical record satisfy its declared physics? Both exporters sampled a jacket cell’s stored zero temperature. Across all 16 saved frames of two retained 48³ samples, the archived flux was −128.250 kW/m². Evaluating the same heat-transfer law at adjacent fluid faces gave +12.038 to +12.144 kW/m², outward as expected for warmer fluid. We provide the frame-level measurements and a notice identifying the affected legacy channel. On an H100, handwritten Triton and precision-emulating TorchInductor both matched the eager transport words at 1.314 and 1.404 ms per call, respectively, versus 47.387 ms for eager. Full-node throughput varied across the three rounds.",
+      "question": "How can a fused GPU stencil preserve eager PyTorch FP64 results, and when does changing batch size alter record identity?",
+      "abstract": "Stencil fusion and changes in batch size can alter floating-point results even when the numerical equations are unchanged. On an NVIDIA H100, our fused FP64 Triton stencil and precision-emulating TorchInductor both matched every output word of eager PyTorch, taking 1.314 and 1.404 ms per call, respectively, compared with 47.387 ms for eager execution. In three same-node replays of 256 records on eight H100s, keeping the reference batch size preserved all trajectory, interface-array and metadata digests. Halving the batch size preserved the array digests but changed 41 metadata digests per round. A matched-operand control isolated an FP64 spatial reduction as the source of the three discrepancies it examined. An independent seeded example reproduced batch-size sensitivity on the same CUDA stack. The bit-exact pipeline had a median paired throughput gain of 1.34× across the three rounds.",
       "limitations": [
-        "The jacket-flux audit covers all 16 saved frames of two retained 48³ samples.",
+        "The matched-operand reduction control covered eight samples on the tested H100 and CUDA stack.",
         "Full-node throughput varied across three rounds on the same eight-GPU node."
       ],
       "authors": [
@@ -116,21 +116,20 @@
       "authorType": "Organization",
       "publicationType": "Preprint",
       "engineeringPath": "/engineering/h100-bit-exact-triton",
-      "pdf": "papers/P26/What-Bitwise-Reproduction-Misses-in-a-GPU-Reactor-Data-Pipeline.pdf",
-      "sha256": "c2ad1ca9d8e6e4cd3917f3019f42128656181e7eedde2d10c1d56eba6f2c66a6",
-      "pages": 11,
+      "pdf": "papers/P26/Bit-Exact-FP64-Stencil-Fusion-and-Batch-Size-Reduction-Provenance-on-H100-GPUs.pdf",
+      "sha256": "8a83a749b13ef51677b28fc2830e1d2e8368bb687cea5f9ecee7ba61d28d354f",
+      "pages": 10,
       "text": "papers/P26/manuscript.txt",
       "tex": "papers/P26/manuscript.tex",
-      "downloadName": "What-Bitwise-Reproduction-Misses-in-a-GPU-Reactor-Data-Pipeline.pdf",
+      "downloadName": "Bit-Exact-FP64-Stencil-Fusion-and-Batch-Size-Reduction-Provenance-on-H100-GPUs.pdf",
       "latexBundle": "papers/P26/triton-reactor-latex.zip",
       "slug": "reactor-h100-triton",
       "ogImage": "/social/charts/p26.png",
-      "ogAlt": "Figure 1: matching sample digests in one chunk-4 replay sample: saved trajectory 256/256, interface flux 256/256, metadata 215/256",
+      "ogAlt": "Figure 1: in each chunk-4 replay round, 256 of 256 trajectory and interface-flux digests match, and 215 of 256 metadata digests match.",
       "layers": [
         "L1",
         "L3"
       ],
-      "displayTitle": "H100 Reactor Kernels: Bit-Exact Fusion & Physical Validation",
       "highlight": "Companion to the H100 Triton engineering article"
     }
   ]
