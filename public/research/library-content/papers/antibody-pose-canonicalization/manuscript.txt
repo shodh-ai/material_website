@@ -2,25 +2,25 @@
   structure tokenizer through its preprocessing and is
     removed by sequence-anchored canonicalization
 
-                                        Shodh AI Research
+                                         Shodh AI Research
 
 
-                                              Abstract
+                                               Abstract
          Learned structure tokenizers turn protein coordinates into per-residue tokens for down-
      stream models, and they are usually assumed to inherit the rotation invariance of their
-     distance-based encoders. In a preregistered study of a frozen antibody Fv tokenizer, we show
-     that this assumption can fail through preprocessing alone. The tokenizer’s 160-dimensional
-     learned features were bit-identical under translation but changed almost completely under ro-
-     tation (median cosine 0.177 across 976 held-out structures). Exact Shapley attribution traced
-     99.98% of the change to Fourier features of coordinates expressed in a per-pose bounding
-     box. Aligning each antibody to a sequence-anchored joint VH/VL framework frame before
-     the unchanged encoder made stored tokens bit-identical under every rigid motion while pre-
-     serving decoding accuracy and sensitivity to CDR-H3 changes. A germline- and geometry-
-     based guard rejected all 976 chain-label swaps and none of 6,976 valid antibodies. On 6,000
-     sequence-cluster-disjoint antibodies in random poses, the ﬁx restored CDR-H3 structural re-
-     trieval (mean average precision 0.165 to 0.531) and VH–VL orientation prediction (Spearman
-     ρ 0.421 to 0.781), although simple invariant descriptors remained stronger for strict loop
-     retrieval.
+     distance-based encoders. In a preregistered study of a frozen antibody Fv tokenizer, we
+     found that bounding-box coordinate preprocessing made the stored tokens rotation-dependent
+     despite the encoder’s use of invariant distances. The tokenizer’s 160-dimensional learned fea-
+     tures were bit-identical under translation but changed almost completely under rotation (me-
+     dian cosine 0.177 across 976 held-out structures). Exact Shapley attribution traced 99.98% of
+     the change to Fourier features of coordinates expressed in a per-pose bounding box. Aligning
+     each antibody to a sequence-anchored joint VH/VL framework frame before the unchanged
+     encoder made stored tokens bit-identical under every rigid motion while preserving decoding
+     accuracy and sensitivity to CDR-H3 changes. A germline- and geometry-based guard rejected
+     all 976 chain-label swaps and none of 6,976 valid antibodies. On 6,000 sequence-cluster-disjoint
+     antibodies in random poses, the fix restored CDR-H3 structural retrieval (mean average preci-
+     sion 0.165 to 0.531) and VH–VL orientation prediction (Spearman ρ 0.421 to 0.781), although
+     simple invariant descriptors remained stronger for strict loop retrieval.
 
 
 Introduction
@@ -46,7 +46,7 @@ to coordinates must carry some notion of position. Materials representations hav
 the same trade-oﬀ for periodic crystals. Crystal graphs are invariant but not invertible.30, 31
 Generative models such as CDVAE represent structures through fractional coordinates and a
 
-                                                  1
+                                                    1
   a Architecture (one token of 192 BF16 values per Cα bead; 3.9 M parameters)
 
                                         Deployed preprocessing                      bead type → embedding (64)                              Encoder
@@ -375,6 +375,7 @@ a geometric template-ﬁt check to pass before the FX1 ﬁt.
 
                                         5°                             10°                                       20°                                     40°
                                                               hinge rotation of CDR-H3 about the 104–118 stem axis
+
 
 
 
