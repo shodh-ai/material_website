@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { blogPosts } from "../blog/posts";
-import EngineeringIndex, { type EngineeringCard } from "./engineering-index";
+import { blogPosts, postDate } from "../blog/posts";
+import { industrialWorldModelsSlug } from "../blog/posts/industrial-world-models";
+import EngineeringIndex, { type EngineeringEntry } from "./engineering-index";
 
 const description = "Engineering notes on physical simulation, scientific AI, and the systems behind Shodh’s research.";
 
@@ -17,16 +18,18 @@ export const metadata: Metadata = {
 };
 
 export default function BlogIndex() {
-  // Only plain card data crosses into the client component (not the article bodies).
-  const posts: EngineeringCard[] = blogPosts.map(({ slug, topic, title, description, cover }) => ({
+  const posts: EngineeringEntry[] = blogPosts.map(({ slug, topic, title, description, date }) => ({
     slug,
     topic,
     title,
     description,
-    // Cards prefer the crisp vector cover (720 × 405) when a post provides one.
-    cover: cover.cardSrc
-      ? { src: cover.cardSrc, width: 720, height: 405 }
-      : { src: cover.src, width: cover.width, height: cover.height },
+    date,
+    dateLabel: postDate.format(new Date(date)),
   }));
-  return <EngineeringIndex posts={posts} description={description} />;
+  const featured = posts.find((post) => post.slug === industrialWorldModelsSlug);
+  const notes = posts
+    .filter((post) => post !== featured)
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  return <EngineeringIndex featured={featured} notes={notes} description={description} />;
 }

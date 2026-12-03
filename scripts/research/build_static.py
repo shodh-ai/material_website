@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent.parent
 DIST = REPO / 'public/research/library-content'
 BASE = 'https://shodh.ai/research'
-VERSION = '20261202-papers'
+VERSION = '20261203-publications'
 e = lambda value: html.escape(str(value), quote=True)
 THEME_BOOT = "<script>try{document.documentElement.dataset.theme=localStorage.getItem('shodh-theme')==='light'?'light':'dark'}catch(_){}</script>"
 THEME_TOGGLE = ('<button class="theme-toggle" id="theme-toggle" type="button" aria-label="Use light mode">'
@@ -46,11 +46,32 @@ def build():
         return f'{e(p.get("publicationType", "Working paper"))} · {p["pages"]} pages'
 
     def card(p):
-        highlight = f'<p class="paper-highlight">{e(p["highlight"])}</p>' if p.get('highlight') else ''
-        return f'''<article class="paper-row reveal" data-paper="{e(p['id'])}" data-domain="{domain_key(p['domain'])}" data-layers="{e(' '.join(p['layers']))}"><div class="card-art">{art_svg(p['domain'])}</div><div class="paper-summary"><span class="eyebrow">{e(layer_label(p['layers']))}</span><h3><a href="/research/{p['slug']}">{e(p.get('displayTitle', p['title']))}</a></h3>{byline(p)}<p>{e(p['question'])}</p>{highlight}<details class="list-abstract"><summary>Abstract</summary><p>{e(p['abstract'])}</p></details><span class="paper-meta">{status(p)}</span></div><a class="read-link" href="/research/{p['slug']}">Read paper <span aria-hidden="true">→</span></a></article>'''
+        title = e(p['title'])
+        paper_url = f"/research/{e(p['slug'])}"
+        pdf_url = e(asset(p['pdf']))
+        return f'''<article class="publication" data-paper="{e(p['id'])}" data-layers="{e(' '.join(p['layers']))}">
+    <div class="publication-meta">
+        <span class="publication-domain">{e(p['domain'])}</span>
+        <span>{status(p)}</span>
+    </div>
+    <div class="publication-copy">
+        <h3><a href="{paper_url}">{title}</a></h3>
+        <p>{e(p.get('summary', p['question']))}</p>
+        <details class="list-abstract"><summary>Abstract</summary><p>{e(p['abstract'])}</p></details>
+    </div>
+    <div class="publication-links">
+        <a href="{paper_url}" aria-label="Read paper: {title}">Read paper <span aria-hidden="true">→</span></a>
+        <a href="{pdf_url}" aria-label="Read PDF: {title}">PDF</a>
+    </div>
+</article>'''
 
     def shell(title, description, path, body, paper=None):
         canonical = BASE + path
+        body_class = ' class="research-index"' if not path else ''
+        nav = (
+            '<a href="/research" aria-current="page">Research</a><a href="/engineering">Engineering</a><a href="/careers">Careers</a>'
+            if not path else '<a href="/">Home</a><a href="/engineering">Engineering</a><a href="/careers">Careers</a>'
+        )
         image = 'https://shodh.ai' + asset(paper['ogImage'] if paper else '/social/research.png')
         structured = {'@context': 'https://schema.org', '@type': 'ScholarlyArticle' if paper else 'CollectionPage', 'name': title, 'description': description, 'url': canonical}
         authors = ''
@@ -71,15 +92,15 @@ def build():
 <meta property="og:type" content="{'article' if paper else 'website'}"><meta property="og:site_name" content="Shodh Research"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{image}"><meta property="og:image:width" content="{width}"><meta property="og:image:height" content="{height}"><meta property="og:image:alt" content="{e(image_alt)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(description)}"><meta name="twitter:image" content="{image}">{authors}{citation}
 <link rel="icon" href="/research/brand/shodh-brandmark.svg" type="image/svg+xml"><link rel="preload" href="/research/brand/Syne-Variable.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="/research/styles.css?v={VERSION}">
-<script type="application/ld+json">{json_data(structured)}</script></head><body><div id="brand-background" aria-hidden="true"></div><a class="skip" href="#main">Skip to research</a><header class="header"><a class="brand" href="/" aria-label="Shodh AI home"><img class="wordmark" src="/research/brand/shodh-wordmark.svg" width="136" height="32" alt="Shodh AI"><span class="brand-sub">Research</span></a><nav aria-label="Main navigation"><a href="/">Home</a><a href="/engineering">Engineering</a><a href="/careers">Careers</a></nav>{THEME_TOGGLE}</header>
+<script type="application/ld+json">{json_data(structured)}</script></head><body{body_class}><div id="brand-background" aria-hidden="true"></div><a class="skip" href="#main">Skip to research</a><header class="header"><a class="brand" href="/" aria-label="Shodh AI home"><img class="wordmark" src="/research/brand/shodh-wordmark.svg" width="136" height="32" alt="Shodh AI"><span class="brand-sub">Research</span></a><nav aria-label="Main navigation">{nav}</nav>{THEME_TOGGLE}</header>
 <main id="main" tabindex="-1">{body}</main><footer><a class="brand" href="/" aria-label="Shodh AI home"><img class="wordmark" src="/research/brand/shodh-wordmark.svg" width="108" height="26" alt="Shodh AI"><span class="brand-sub">Research</span></a></footer>
 <script id="paper-data" type="application/json">{json_data(papers)}</script><script id="layer-data" type="application/json">{json_data(layers)}</script><script src="/research/app.js?v={VERSION}" defer></script><script src="/research/brand-background.js?v={VERSION}" defer></script></body></html>'''
 
     stack_items = ''.join(f'<li><button class="stack-layer" type="button" data-layer="{layer["id"]}" aria-pressed="false" aria-controls="paper-list"><strong class="stack-name"><span>{layer["id"]} ·</span> {e(layer["name"])}</strong><span class="stack-caption">{e(layer["subtitle"])}</span></button></li>' for layer in layers)
-    stack = f'<section class="architecture reveal" aria-labelledby="stack-title"><div class="stack-top"><h2 id="stack-title">Our physical intelligence stack</h2><button class="text-link" id="all-layers" type="button" aria-controls="paper-list" aria-pressed="true" data-enhanced hidden>All layers</button></div><p class="stack-help">Filter the research papers by layer.</p><ol class="stack-diagram">{stack_items}</ol></section>'
+    stack = f'<section class="architecture" aria-labelledby="stack-title"><div class="stack-top"><h2 id="stack-title">The physical intelligence stack</h2><button class="text-link" id="all-layers" type="button" aria-controls="paper-list" aria-pressed="true" data-enhanced hidden>All layers</button></div><p class="stack-help">Select a layer to see the papers behind it.</p><ol class="stack-diagram">{stack_items}</ol></section>'
     collection = f'''<section class="collection" id="research-papers" aria-labelledby="collection-title">
     <div class="section-top">
-        <h2 id="collection-title" tabindex="-1">Research papers</h2>
+        <h2 id="collection-title" tabindex="-1">Publications</h2>
         <label class="search" hidden data-enhanced><input id="search" type="search" placeholder="Search papers" aria-label="Search papers"></label>
     </div>
     <div class="results-summary">
@@ -89,7 +110,14 @@ def build():
     <div class="paper-list" id="paper-list">{''.join(card(p) for p in papers)}</div>
     <p class="empty-results" id="papers-empty" hidden>No papers match your filters.</p>
 </section>'''
-    body = '<div class="container"><section class="hero"><span class="eyebrow">Shodh Research</span><h1>Research<br>at <span>Shodh.</span></h1><p>Flagship papers and technical reports on physical prediction, scientific representations, and fail-closed validation.</p><div class="actions"><a class="button" href="#collection-title">Explore the papers</a></div></section>' + stack + collection + '</div>'
+    body = f'''<div class="container">
+    <header class="index-intro">
+        <h1>Research</h1>
+        <p>Papers and technical reports on physical prediction, scientific representations, and how we test them.</p>
+    </header>
+    {collection}
+    {stack}
+</div>'''
     home = shell('Physical AI research', 'Flagship papers and technical reports on physical prediction, scientific representations, and fail-closed validation.', '', body)
     (DIST / 'index.html').write_text(home)
     (DIST / 'home.html').write_text(home)
