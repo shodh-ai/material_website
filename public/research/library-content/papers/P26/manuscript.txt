@@ -3,66 +3,58 @@ Shodh AI Research preprint · December 2026
 
 
 
-B IT-E XACT FP64 S TENCIL F USION AND BATCH -S IZE
-R EDUCTION P ROVENANCE ON H100 GPU S .
+W HEN B IT-E XACT F IELDS Y IELD
+D IFFERENT R ECORDS ON H100 GPU S
  Shodh AI Research
 
 
 
                                            A BSTRACT
 
-         Stencil fusion and changes in batch size can alter ﬂoating-point results even when
-         the numerical equations are unchanged. On an NVIDIA H100, our fused FP64
-         Triton stencil and precision-emulating TorchInductor both matched every output
-         word of eager PyTorch, taking 1.314 and 1.404 ms per call, respectively, compared
-         with 47.387 ms for eager execution. In three same-node replays of 256 records on
-         eight H100s, keeping the reference batch size preserved all trajectory, interface-
-         array and metadata digests. Halving the batch size preserved the array digests but
-         changed 41 metadata digests per round. A matched-operand control isolated an
-         FP64 spatial reduction as the source of the three discrepancies it examined. An
-         independent seeded example reproduced batch-size sensitivity on the same CUDA
-         stack. The bit-exact pipeline had a median paired throughput gain of 1.34× across
-         the three rounds.
+         All 256 reactor trajectories and their interface arrays matched the reference byte
+         for byte, yet 41 metadata records had different SHA-256 digests. We saw the
+         same 41 changes in three rounds on eight H100 GPUs when we halved the batch
+         size from eight to four. In each affected record, a scalar reaction extent moved by
+         one or two units in the last place. In an eight-sample control, regrouping identi-
+         cal inputs to an FP64 spatial sum reproduced all three changed diagnostics. We
+         preserved eager PyTorch’s arithmetic in a Triton transport stencil by suppressing
+         multiply-add contraction and matching reciprocal multiplication. The stencil ran
+         36.1× faster on one H100. With batches of eight, the pipeline preserved every di-
+         gest and achieved a median paired speedup of 1.34× through the ﬁnal write. We
+         recommend recording the reduction policy alongside tensor hashes when certify-
+         ing scientiﬁc datasets.
 
 
 1   I NTRODUCTION
+Suppose a lab regenerates a simulation dataset and checks a hash of each saved trajectory. Every
+sample passes. A second lab checks a manifest that also covers the scalar diagnostics and rejects 41
+of the same 256 samples. Both checks describe our eight-GPU experiment (Fig. 1). The difference
+is which parts of a scientiﬁc record the labs expect to reproduce.
+Our generator produces synthetic reactor trajectories
+for physics tokenizers. Each sample follows two
+                                                         Batch of four, per round
+paths. One saves selected states as FP32 arrays. The
+other sums a reaction rate over the grid at every step   Saved trajectory                 256 / 256
+and integrates those sums in FP64. A change in the
+last bit of the integral changes the serialized record   Interface flux                   256 / 256
+used for certiﬁcation.
+                                                         Metadata                         215 / 256
+Kernel fusion can change intermediate rounding                             matching sample digests
+(Whitehead & Fit-Florea, 2011). Parallel summation
+also depends on how operands are grouped (Demmel
+                                                    Figure 1: Digest matches at batch size four.
+& Nguyen, 2013; PyTorch, 2026a). These mecha-
+                                                    Adding metadata changes the verdict for 41
+nisms pose distinct questions for a systems bench-
+                                                    samples.
+mark. Which implementation preserves each trans-
+port word? Can a different batch partition preserve
+the complete record? How much of the operator speedup reaches the ﬁnal write?
+We answer these questions with a compiler comparison, a matched-input test of the GPU reduction
+and three rounds of the same 256-sample workload. We compare each timing against eager PyTorch
+and check identity at the level of individual FP64 words and complete records.
 
-A fused GPU stencil can preserve every output word and still be part of a pipeline that writes dif-
-ferent records. In our benchmark, switching from batches of eight to batches of four preserved the
-saved concentration, temperature and interface arrays. A scalar accumulated in FP64 changed by
-one or two representable values in 41 of 256 records, enough to change their metadata digests.
-Two GPU operations make record identity sensitive
-to implementation choices. Kernel fusion changes
-                                                         Chunk-4 replay, per round
-where intermediate roundings can occur (Whitehead
-& Fit-Florea, 2011), while a change in batch shape       Saved trajectory                  256 / 256
-can change how a library groups the additions in a re-
-duction (PyTorch, 2026a; Demmel & Nguyen, 2013).         Interface flux                    256 / 256
-Field plots can hide either effect. Even a wordwise
-                                                         Metadata                          215 / 256
-check of a transport kernel observes only one opera-
-tor. Figure 1 shows the consequence in a generator                             matching sample digests
 
-used to make synthetic data for physics tokenizers.
-                                                       Figure 1: Three views of the same 256 sam-
-We compare eager PyTorch, TorchInductor and hand-
-                                                       ples. Matching the two arrays alone misses
-written Triton on the same stencil inputs and verify
-                                                       41 changed records.
-equality at the FP64 word level. We then trace differ-
-ences across three archived payloads by sample ID.
-Section 5 isolates the batch-dependent device reduction with matched operands. Section 6 reports
-operator and full-pipeline timing separately.
-
-
-2   R ELATED WORK
-
-Repeatability and reduction order. Demmel & Nguyen (2013) show how parallel summation
-can be made reproducible despite ﬂoating-point nonassociativity. ReproBLAS implements binned
-accumulators for order-independent results across partitions (Demmel et al., 2016). These methods
-address the numerical primitive. Our reference is an existing PyTorch reduction whose rounded
-result already belongs to an archived dataset. Replacing its accumulator would deﬁne a new baseline
-for that diagnostic.
 
 
                                                  1
@@ -71,168 +63,148 @@ for that diagnostic.
 
 
 
-Deterministic GPU execution. PyTorch’s deterministic-algorithms mode concerns repeated exe-
-cution on the same inputs, hardware and software (PyTorch, 2026b). Its numerical accuracy guide
-separately describes how computing on batches and slices can yield different rounded results (Py-
-Torch, 2026a). Here each sample retains the same local physical inputs while its enclosing sub-batch
-changes size. We track that distinction through spatial reduction, time integration and serialization.
-
-Stencil fusion and ﬂoating-point contraction. Halide separates the stencil computation from its
-execution schedule (Ragan-Kelley et al., 2013). Triton exposes tiling and memory access to the ker-
-nel author (Tillet et al., 2019). TorchInductor generates fused kernels from PyTorch graphs (Ansel
-et al., 2024). On NVIDIA GPUs, multiply-add contraction can replace two roundings with one
-(Whitehead & Fit-Florea, 2011). CUDA exposes -fmad=false to disable contraction in NVCC
-(NVIDIA, 2025). We test the corresponding Triton setting and precision emulation in Inductor on
-the same eager arithmetic target. This comparison isolates what handwritten code adds once the
-compiler also meets the wordwise criterion.
+2    P ERFORMANCE AT THREE LEVELS
+The transport benchmark times one operator. The solver advances eight samples in memory and
+collects snapshots. The node benchmark ends when all eight processes have written their outputs
+and exited. Table 1 pairs each optimized measurement with eager PyTorch at the same level.
 
 
-3     P RELIMINARIES
+Table 1: Four comparisons with eager PyTorch on H100. Each stencil row reports the median of
+nine timing rounds. The solver row is one timed pair. The last row reports the median of three
+within-round ratios for the conﬁguration that matched every digest.
+Timed work                                             Comparison                             Speedup
+Stencil, Triton                                        47.387 to 1.314 ms                      36.1×
+Stencil, Inductor with precision emulation             47.387 to 1.404 ms                      33.8×
+One H100, solver with snapshots                        269.27 to 22.46 s                       12.0×
+Eight H100s, full pipeline to disk                     2.49×, 0.63×, 1.34×                     1.34×
 
-3.1   R EACTOR FIELDS AND TIME DISCRETIZATION
+The two exact stencils differ by 0.089 ms per call. At the node level the same optimized conﬁguration
+ran faster than eager in rounds 1 and 3 and slower in round 2. Section 8 locates the change in the
+recorded wall-clock intervals.
 
-The generator advances six species concentrations, temperature and residence time inside a bounded
-cylindrical vessel with an impeller mask. A prescribed impeller-speed schedule drives an analytic
-velocity ﬁeld and a centrifugal pressure closure. Heat exchanges with a sidewall jacket. The in-
-tended use is synthetic data generation for tokenizer training, evaluation and pipeline development.
-Agreement with the reference tests the implementation of this reduced-order model. Experimental
-calibration, resolved impeller ﬂow and plant prediction lie outside the study.
-For a transported ﬁeld c at cell i, let c−        +
+3    R ELATED WORK
+Reproducible reductions. Demmel & Nguyen (2013) develop parallel summation methods that
+give reproducible results despite ﬂoating-point nonassociativity. ReproBLAS uses binned accumu-
+lators to make sums independent of partitioning (Demmel et al., 2016). Our question concerns the
+compatibility of a new execution schedule with the rounded diagnostics of an existing reference.
+
+Determinism across shapes. PyTorch’s deterministic mode addresses repeated execution with the
+same inputs, hardware and software (PyTorch, 2026b). Its numerical accuracy guide distinguishes
+computing a batch from computing its slices (PyTorch, 2026a). We follow that distinction through
+spatial reduction, time integration and serialization.
+
+Fusion and rounding. Halide separates stencil deﬁnitions from schedules (Ragan-Kelley et al.,
+2013). Triton exposes tiling and memory access (Tillet et al., 2019), while TorchInductor generates
+fused kernels from PyTorch graphs (Ansel et al., 2024). NVIDIA documents the rounding difference
+between separate operations and a fused multiply-add (Whitehead & Fit-Florea, 2011). NVCC pro-
+vides -fmad=false to disable contraction (NVIDIA, 2025). We test Triton’s contraction control
+and Inductor’s precision emulation against the same eager output.
+
+4    W HAT CONSTITUTES AN IDENTICAL RECORD ?
+For sample i, let Ti denote the ordered bytes of the trajectory, Fi the ordered bytes of the interface
+frames and Mi the metadata. With H denoting SHA-256 and C denoting compact, sorted-key
+JSON, the comparison key is
+                                     (                              )
+                                di = H(Ti ), H(Fi ), H(C(Mi )) .
+We join the two outputs by sample ID, require the same set of IDs and compare all three components.
+For unequal metadata we compare individual ﬁelds, then remove only the reaction extent and hash
+the remaining object again.
+Each record has 16 snapshots. At ∆t = 0.0025 s, seven campaigns run for 640 steps and save every
+40. The eighth runs for 960 steps and saves every 60. The FP64 diagnostic includes every step
+between snapshots.
+
+
+
+
+                                                  2
+Shodh AI Research preprint · December 2026
+
+
+
+
+5     R EACTOR MODEL AND IMPLEMENTATION
+5.1        T RANSPORT AND REACTION
+
+The reduced-order model evolves six species concentrations, temperature and residence time on a
+1283 grid inside a cylindrical vessel with an impeller mask. The impeller schedule sets an analytic
+velocity ﬁeld and a centrifugal pressure closure. A sidewall jacket exchanges heat with the ﬂuid.
+For a transported ﬁeld c at cell i, let c−      +
                                          a and ca denote its two axial neighbors along direction a. An
 out-of-grid or inactive neighbor takes the center value ci . Write h for the spacing used by the stencil,
 ua for the local velocity component and Dc for the ﬁeld diffusivity. The arithmetic target is
                                  {
                                    (ci − c−a )/h, ua ≥ 0,
                            ga =                                                                      (1)
-                                   (c+a  − c i )/h, ua < 0,
-                                                [ +             ]
-                                        ∑ (ca − 2ci ) + c−    a
-                                                                      ∑
-                       Li (c) = Dc                     2
-                                                                  −         ua g a .                 (2)
+                                   (c+a − ci )/h, ua < 0,
+                                              [                 ]
+                                        ∑ (c+   a − 2ci ) + ca
+                                                              −       ∑
+                       Li (c) = Dc                                −         ua g a .                 (2)
                                      a=x,y,z
-                                                     h              a=x,y,z
+                                                    h2              a=x,y,z
 
-For active cells, the species update takes the form cn+1 = max(0, cn + ∆t[Li (cn ) + sni ]). The
-reaction kernel evaluates the three rates from the old concentrations and temperature. In the ref-
-erence ordering the desired reaction uses ((kd A)B)C, and the two side reactions use (k1 A)B and
-k2 P . Each rate constant uses a temperature-dependent exponential with its argument clamped to
-[−30, 30]. The temperature update combines transport, reaction heat and jacket exchange. Resi-
-dence time advances in the active volume with a local cap in the swept region.
+Active cells update as cn+1 = max(0, cn +∆t[Li (cn )+sni ]). From the old state the kernel evaluates
+((kd A)B)C and two side reactions (k1 A)B and k2 P . Rate constants use temperature-dependent
+exponentials with arguments clamped to [−30, 30]. The temperature update combines transport,
+reaction heat and jacket exchange. Residence time advances in the active volume with a local cap in
+the swept region.
 
-Steps and storage. The single-device replay uses ∆t = 0.0025 s on a 1283 grid. Saving every
-40 steps gives 16 frames over 1.6 s. Seven of the eight full-node campaigns use this schedule. The
-extended-horizon campaign takes 960 steps and saves every 60, producing 16 frames over 2.4 s.
-FP64 carries the transported state. The saved trajectory packs 18 FP32 channels in time–channel–
-z–y–x order, including velocity, pressure, derived rates and geometry. An auxiliary array carries 13
-interface channels for heat, species ﬂuxes, traction and wall velocity.
+5.2        T WO GPU KERNELS AND TWO OUTPUT PATHS
 
-3.2   D EFINITION OF OUTPUT IDENTITY
+      (a) Spatial stencil                 (b) One GPU step and its outputs
 
-At operator level we reinterpret FP64 output as 64-bit integers and count unequal words against eager
-CUDA. At trajectory level we compare each packed FP32 channel against the NumPy generator and
-run the domain audit. This test reports maximum absolute ﬁeld difference. At pipeline level we
-join by sample ID and require separate SHA-256 matches for packed trajectory bytes, interface-
-ﬂux frame bytes in order, and the metadata object serialized as sorted-key compact JSON. This last
-test covers diagnostics as well as shapes and schedules. Container paths, compression bytes and
+                     +z
+                                            Old FP64 state              Transport kernel
+                                            [8, B, Z, Y, X]             row tiles read old state
+                               +y
 
 
-                                                   2
+      -x                            +x                   old state      Reaction / update kernel
+                                                                        pointwise FP64 update
+           -y
+
+                     -z
+
+      Center and six axial neighbors       Saved FP32 fields             FP64 desired rate
+      Inactive or out-of-grid neighbor:    snapshot, then flux export    row sum, then extent
+      substitute the center value.
+
+
+
+Figure 2: A seven-point stencil feeds a local reaction update. The snapshot path saves FP32 ﬁelds.
+The diagnostic path reduces FP64 rates at every step.
+
+Eager PyTorch materializes shifts, masks and gradients. Triton ﬂattens the ﬁrst two axes of the FP64
+array [8, B, Z, Y, X] into an index k. At B = 8, one program owns a (k, z, y) row of 128 adjacent
+x cells. The launch grid is (1, 16,384, 64) with four warps per program. Offsets ±1, ±X and ±Y X
+select neighbors. Bounds and active masks implement the center substitution in Eq. (2).
+The ﬁrst kernel accumulates advection and diffusion in x, y, z order. It writes a separate transport
+buffer so all neighbor loads see the old state. The pointwise kernel reads the eight old values and their
+transport terms, applies sources, updates the state in place and emits the desired rate and maximum
+consumption ratio for reduction.
+
+
+
+
+                                                              3
 Shodh AI Research preprint · December 2026
 
 
 
 
-launcher-speciﬁc provenance sit outside these three payloads. Writing H for SHA-256 and C for
-canonical JSON serialization, the comparison key for sample i is
-                                    (                            )
-                               di = H(Ti ), H(Fi ), H(C(Mi )) .
-Here Ti and Fi are ordered logical array bytes. We require the same sample IDs on both sides of the
-join, then compare each component of di . When metadata differs, we compare its ﬁelds directly and
-hash the canonical object again after removing only the reaction extent. This separates differences
-in that scalar from changes elsewhere in the record.
+6     P RESERVING EAGER ARITHMETIC ON ONE H100
+6.1   W HERE THE INTERMEDIATE ROUNDING OCCURS
 
-
-4      P ROPOSED METHOD
-
-4.1        S OLVER AND OUTPUT ARCHITECTURE
-
-Figure 2 shows one step and its two output paths. The in-place update advances local state after
-transport has ﬁnished reading neighbors. Two consumers then observe that update at different preci-
-sions. The snapshot stream stores FP32 ﬁelds at selected steps. The diagnostic reduction consumes
-FP64 reaction rates at every step.
-
-(a) Spatial stencil                 (b) One GPU step and its outputs
-
-                +z
-                                      Old FP64 state                   Transport kernel
-                                      [8, B, Z, Y, X]                  row tiles read old state
-                         +y
-
-
- -x                           +x                   old state           Reaction / update kernel
-                                                                       pointwise FP64 update
-      -y
-
-                -z
-
-Center and six axial neighbors       Saved FP32 fields                   FP64 desired rate
-Inactive or out-of-grid neighbor:    snapshot, then flux export          row sum, then extent
-substitute the center value.
-
-
-
-Figure 2: The transport operator reads a seven-point neighborhood (a). A separate buffer carries its
-result to the reaction update (b). The host receives rounded snapshots, while the device integrates a
-rate diagnostic before serializing the metadata.
-
-
-Kernel decomposition. The eager solver batches samples on one GPU. Its transport path stacks
-ﬁelds and materializes shifted arrays, neighbor selections and gradients through separate tensor op-
-erations. We keep the eight ﬁelds in one contiguous FP64 allocation [8, B, Z, Y, X]. The transport
-kernel views ﬁeld and sample as one leading index k. Each Triton program owns one (k, z, y) row
-tile, and adjacent lanes address adjacent x cells. At B = 8 and X = Y = Z = 128 the launch grid
-is (1, 16,384, 64) with 128 elements and four warps per program. The axial offsets in elements are
-±1, ±X and ±Y X. Bounds masks protect the loads and a separate active mask selects the neighbor
-or center value.
-Each program accumulates advection and diffusion in x, y, z order and writes one transport result
-per ﬁeld element. A second, pointwise kernel owns a spatial tile for one sample. It reads the eight
-old state values and their transport terms, computes rates and sources, and writes updated state in
-place. Keeping a separate transport buffer ensures that all neighbor reads in Eq. (2) see the old state.
-The update also emits the desired rate and the largest per-cell consumption ratio for the downstream
-reductions. The heat-release output is written when required. The reference update distributes these
-operations over a chain of pointwise launches.
-
-
-                                                        3
-Shodh AI Research preprint · December 2026
-
-
-
-
-4.2   R ECOVERING THE EAGER ARITHMETIC
-
-An early implementation failed all six FP64 stencil checks on two small grids. Two details were
-consequential. First, a fused multiply-add can round once where eager multiplication followed by
-addition rounds twice. We compile with enable_fp_fusion=False and retain parentheses,
-                                                            −
-including the rounded subtraction c+a − 2ci before adding ca . Second, the tested PyTorch CUDA
-scalar division followed reciprocal multiplication. On four million FP64 inputs, CUDA division
-by the scalar spacing differed from NumPy division for 1,833,864 values. Direct CUDA division
-and CUDA multiplication by the precomputed reciprocal matched on every input. Multiplication,
-addition and subtraction controls each had zero mismatches.
-The kernel therefore loads 1/h and 1/h2 from an FP64 device buffer. It promotes the stored FP32
-velocity to FP64 before multiplying by the gradient. For reaction rates, a separate probe compared
-500,000 exponential evaluations over the clamped range and narrower intervals around zero. Triton’s
-tested exponential paths matched the PyTorch CUDA result word for word. These comparisons
-cover the tested exponential and transport outputs. Saved trajectories exercise the reaction update
-after conversion to FP32.
-
-
-From equation to instruction sequence. The x-direction accumulation below is taken from the
-transport kernel after masked neighbor selection. The same accumulator carries into the y and z
-passes.
-
+A fused multiply-add rounds the combined result once. Eager multiplication followed by addition
+rounds twice. We set enable_fp_fusion=False in Triton and preserve the evaluation order
+                                                                       −
+                                                a − 2ci before adding ca .
+of Eq. (2). In particular, the kernel computes c+
+Scalar division introduces a second choice. In an FP64 probe of four million values with divisor
+0.02834645669291339, PyTorch CUDA division differed from NumPy division in 1,833,864 cases.
+The CUDA result matched CUDA multiplication by the precomputed reciprocal on every input. The
+kernel loads 1/h and 1/h2 from an FP64 buffer and promotes velocity from FP32 before multipli-
+cation. After masked loads, the x pass preserves the following operation order.
 grad = tl.where(v >= 0.0, (c - lower) * inv_dx, (upper - c) * inv_dx)
 prod = v64 * grad
 acc_adv = acc_adv + prod
@@ -240,57 +212,77 @@ t = upper - 2.0 * c
 t = t + lower
 acc_lap = acc_lap + t * inv_dx2
 
+6.2   C OMPILER AND HANDWRITTEN IMPLEMENTATIONS
 
-4.3   S NAPSHOT AND HOST PIPELINE
-
-The impeller speed ramps and then holds constant. The optimized solver reuses the velocity, pres-
-sure and CFL calculation when the speed repeats. It accumulates reaction-bound violations on the
-GPU and checks at save boundaries and completion, avoiding per-step scalar synchronization. Ten
-snapshot arrays share one FP32 transfer on a side stream. A reusable pinned host buffer feeds pre-
-allocated ﬁnal frame arrays. Host workers can pack, audit and write one sub-batch while the GPU
-advances the next. Separate processes build ﬂuxes and reuse invariant surface quantities. This over-
-lap can keep two sub-batches resident, so the feasible schedule depends on node-level host memory.
-A single packed trajectory occupies 2.25 GiB at the stated shape. The 13-channel FP32 ﬂux ar-
-ray adds 1.625 GiB. Across 256 samples the two logical arrays alone amount to 992 GiB before
-compression. Compressed ﬁle sizes and physical transfer volumes depend on chunking and data
-values.
+We ran PyTorch 2.10.0+cu128 and Triton 3.6.0 on an H100 SXM with 80 GB. All variants receive
+eight samples with eight FP64 ﬁelds on 1283 cells, the same FP32 velocity and the same mask. We
+compare all 134,217,728 output words as 64-bit integers. After compilation, veriﬁcation and ﬁve
+warmups, CUDA events enclose eight calls per round. The starting variant rotates over nine rounds.
 
 
-5     BATCH - SIZE REDUCTION AND RECORD PROVENANCE
+Table 2: Steady-state latency and FP64 output differences against eager CUDA. Each timing obser-
+vation is an eight-call mean.
+       Implementation                  Median (ms)         Range (ms)    Speedup   Unequal words
+       Eager PyTorch                        47.387       47.373–47.392     1.0×         reference
+       Inductor, default                     1.343         1.332–1.363    35.3×       29,434,441
+       Inductor, precision emulation         1.404         1.402–1.436    33.8×                 0
+       Handwritten Triton                    1.314         1.311–1.340    36.1×                 0
 
-5.1   R ECORD IDENTITY ACROSS BATCH SIZES
+Default Inductor changed 21.93% of output words with a maximum absolute difference of 2.84 ×
+10−14 . Setting emulate_precision_casts=True recovered all reference words. Triton
+reused its output allocation while the eager and compiled calls returned new tensors. The 0.089
+ms difference between the two exact implementations includes that allocation choice. Reading and
+writing each FP64 ﬁeld once amounts to 2,147,483,648 bytes per call, or 1.63 TB/s of logical ﬁeld
+trafﬁc at the Triton median.
 
-We replayed 256 sample IDs on the same eight-GPU node in three rounds. The reference processed
-eight samples per sub-batch. The optimized pipeline at chunk 8 reproduced all three payload digests.
-Chunk 4 retained all 256 trajectory and ﬂux digests in each round but matched only 215 metadata
-digests. In each of the three rounds, exactly 34 diagnostic values differed by one unit in the last
-place (ULP) and seven by two. The absolute extent changes were 2.78 × 10−17 to 2.22 × 10−16
-mol. Restoring the eager extent made each affected metadata object equal to its reference. A curator
-using all three SHA-256 digests to certify a regeneration would reject those 41 records in every
-round, even though a trajectory-only check would accept all 256. This is an observed consequence
-for provenance. We did not measure a change in model predictions.
+6.3   E IGHT SAMPLES WITH SNAPSHOTS
+
+We warmed each solver with two samples, synchronized, reset peak allocation statistics and timed
+eight samples for 640 steps through the ﬁnal synchronization. The optimized path reuses velocity,
+pressure and the stability calculation when impeller speed repeats. It accumulates violations on the
+GPU and checks them at snapshot boundaries and completion. A side stream packs ten arrays into a
+single FP32 transfer to reusable pinned host memory.
+The solver took 269.27 s with eager execution and 22.46 s with Triton. Peak GPU allocation fell
+from 13.883 to 4.914 decimal GB, a 64.6% reduction. This timer includes collecting snapshots in
+memory. The following experiments also compare the records written to disk.
 
 
-                                                 4
+
+
+                                                     4
 Shodh AI Research preprint · December 2026
 
 
 
 
-Reaction extent. For each sample, the solver accumulates a scalar in FP64,
-                                            [(        ) ]
-                                               ∑
-                            E n+1
-                                   =E +n
-                                                  rd,i ∆t h3 .
-                                                   n
+7     H OW A CHANGE IN BATCH SIZE REACHES THE MANIFEST
+7.1    T HE SAME 41 SAMPLES CHANGED IN EVERY ROUND
+
+In every round, batches of eight matched all three eager digests for every ID. Batches of four matched
+all 256 trajectory and interface digests and 215 metadata digests. Of the 41 changed extents, 34
+moved by one FP64 unit in the last place (ULP) and seven by two. Removing only the reaction
+extent restored equality for all 41 metadata objects. The differences ranged from 2.78 × 10−17 to
+2.22 × 10−16 mol.
+                                                                                     n
+For each sample, the solver ﬂattens the spatial grid into one row of reaction rates rd,i . It sums the
+row and accumulates the extent in FP64 in the following order.
+                                               [(          ) ]
+                                                   ∑
+                              E  n+1
+                                     =E + n
+                                                       rd,i ∆t h3 .
+                                                        n
 
                                                                i
 
-The implementation ﬂattens the spatial dimensions into a row per sample and reduces each row. The
-archived eight-GPU trials changed sub-batch size, raw-output overlap and ﬂux concurrency together.
-An earlier eager-only control changed three of eight metadata digests when the chunk size changed.
-Each round replayed the same 256 sample IDs.
+Changing batch size also changed output concurrency in the node experiment. We therefore com-
+pared two evaluations of the spatial sum on identical inputs with the output schedule held ﬁxed.
+
+7.2    A MATCHED TEST ON IDENTICAL RATE TENSORS
+
+We reran the ﬁrst eight IDs of one affected campaign on one H100 with a ﬁxed seed, 1283 grid, 640
+steps, asynchronous snapshots and serial output (zero raw-output and ﬂux workers). Varying only
+batch size reproduced the respective node records, including all three metadata differences.
 
     Same FP64 rate tensor at one solver step
     Each row holds the 128³ spatial cells of one sample.
@@ -306,40 +298,26 @@ Each round replayed the same 256 sample IDs.
                       Accumulate each sequence over 640 steps and compare final FP64 words.
 
 
-Figure 3: Matched-operand test. Both calls reduce over the full spatial row of each sample. Only
-the number of rows passed to the GPU operation changes. Each path supplies eight FP64 sums per
-step.
+      Figure 3: Both paths sum each full spatial row. Only the number of rows per call changes.
 
-Matched optimized-solver control. We reran the ﬁrst eight samples of a campaign with known
-discrepancies on one H100, using the pinned optimized solver at 1283 for 640 steps. Both launches
-used the same seed, save interval, asynchronous snapshot setting and serial output path (zero raw-
-output workers and zero ﬂux workers). Changing only the sub-batch size reproduced both archived
-conﬁgurations’ three payload hashes for each of the eight samples. Three metadata records changed.
-As shown in Fig. 3, at every step of the eight-row run we also applied the same GPU row-sum
-operation to two four-row views of the very same FP64 rate tensor. The solver continued with its
-native sum. Accumulating the split sums ofﬂine reproduced the actual chunk 4 ﬁnal values for all
-eight IDs, including the signs and sizes of all three changes (Table 1). The two shapes yielded
-different sums in 1,320 of 5,120 sample-steps. Five samples nevertheless ended at the same FP64
-extent. This isolates the spatial reduction for these samples. The library’s internal summation tree
-and the other 248 IDs were outside this control.
+At every step of the eight-sample run we also applied the GPU row sum to two four-row views of
+the same rate tensor (Fig. 3). The solver continued with its native eight-row sum. Integrating the
+split sums ofﬂine reproduced the four-sample ﬁnal extent word for word in all eight cases, including
+the signs and sizes of all three changes.
 
-Table 1: Matched optimized replay. Counts range over 640 steps per sample. The signed change is
-the ﬁnal chunk 4 extent relative to chunk 8, in FP64 ULPs.
+
+      Table 3: Unequal sums over 640 steps and ﬁnal extent differences (batch four minus eight).
                    Sample                     0       1        2     3     4      5      6         7
                    Unequal step sums       175     169     151     158   160    179    168    160
                    Final change (ULP)       +2      -1       0       0     0      0      0     +1
 
+The two shapes gave different sums in 1,320 of 5,120 sample-steps. Sample 5 had the most unequal
+sums (179), yet ended at the same extent. Sample 0 differed at 175 steps and ﬁnished two ULPs
+away. Figure 5 traces both histories.
+Regrouping seeded uniform FP64 inputs also changed eight of 32 sums. Each grouping repeated
+exactly on the same H100 stack (Appendix B).
 
 
-6     P ERFORMANCE MEASUREMENTS
-6.1    T RANSPORT, SOLVER AND RUNNER ON ONE GPU
-
-Isolated operator. We ran the archived stencil functions on an H100 80 GB SXM with PyTorch
-2.10.0+cu128 and Triton 3.6.0. Seed 8800 produces uniform FP64 ﬁelds, normally distributed FP32
-velocities scaled by 0.1 and a cylindrical active mask with inactive end planes. All implementations
-receive the same values. Inputs comprise eight ﬁelds for each of eight samples, with h = 0.9/127.
-The two compiled variants use TorchInductor with static shapes. Eager is the unfused reference.
-Precision-emulating Inductor is the exact compiled competitor. After the ﬁrst call and correctness
 
 
                                                            5
@@ -348,297 +326,241 @@ Precision-emulating Inductor is the exact compiled competitor. After the ﬁrst 
 
 
 
-check, each variant receives ﬁve warmup calls. CUDA events enclose eight calls per timing round.
-The starting variant rotates across nine rounds. Table 2 reports medians and the observed round
-range.
+8     W HERE THE EIGHT-GPU TIME WENT
+We ran 32 samples per GPU on one node with 64 requested CPUs and 256 GB of host memory.
+Both optimized paths used asynchronous snapshots. Batch four used two raw-output and four ﬂux
+workers per GPU. Batch eight used serial raw output and two ﬂux workers. We timed launch through
+ﬁnal exit and rotated trial order (Fig. 4).
 
 
-Table 2: Steady-state latency and FP64 output differences against eager CUDA. Each timing obser-
-vation is an eight-call mean.
-       Implementation                  Median (ms)         Range (ms)      Speedup   Unequal words
-       Eager PyTorch                        47.387       47.373–47.392        1.0×        reference
-       Inductor, default                     1.343         1.332–1.363       35.3×      29,434,441
-       Inductor, precision emulation         1.404         1.402–1.436       33.8×                0
-       Handwritten Triton                    1.314         1.311–1.340       36.1×                0
-
-Default Inductor differed on 21.93% of output words, with a maximum absolute difference of
-2.84 × 10−14 . Setting emulate_precision_casts=True restored exactness at a median
-latency only 0.089 ms above handwritten Triton. The handwritten kernel reused its output alloca-
-tion. The eager and compiled functions returned new tensors, so the 0.089 ms gap includes the
-effect of the allocation convention. Reading and writing each FP64 ﬁeld element once accounts for
-2(8)(8)(1283 )(8) = 2,147,483,648 bytes. Dividing by 1.314 ms gives 1.63 TB/s of effective ﬁeld
-I/O. Actual HBM trafﬁc also depends on stencil reuse, other inputs and caching. We did not collect
-hardware trafﬁc counters.
-
-Integrated solver and runner. A separate pinned replay warmed each solver with two samples,
-synchronized the GPU, reset peak memory statistics, then timed an eight-sample call through the
-ﬁnal synchronization. The call includes snapshots. The archived runner comparison additionally
-includes audit, ﬂux production and storage. Table 3 keeps the measurements tied to their respective
-timers.
-
-Table 3: Single-device measurements. The proﬁle rows use synchronized sections. The bottom two
-timing rows come from distinct experiments.
-              Measurement                                     Eager      Optimized   Change
-              Transport section (ms/step)                     48.11           1.40    34.3×
-              Reaction and update section (ms/step)           10.71           1.53     7.0×
-              Peak allocated GPU memory (decimal GB)         13.883          4.914   −64.6%
-              Solver with snapshots, eight samples (s)       269.27          22.46    12.0×
-              Complete runner, eight samples (s)                428            111     3.9×
+Table 4: Three rounds on the same 256 IDs. The speedup divides eager time by the time for batch
+eight, which matched every digest. Batch four matched 215 complete records per round.
+Round                 Eager (s)                 Batch four (s)                  Batch eight (s)       Speedup
+1                     1,954.93                         524.32                           785.38          2.49×
+2                     1,902.53                         820.89                         3,030.17          0.63×
+3                     1,557.71                         649.07                         1,164.08          1.34×
 
 
-The companion engineering article’s 12× headline (Shodh AI Research, 2026) refers to the single
-eight-sample solver pair in Table 3, including snapshots. The node study times eight concurrent,
-32-sample campaigns through the ﬁnal output. An earlier-build 32-sample solver control at chunk 8
-took 9.56 s/sample eager and 8.78 s/sample optimized (1.09×). Neither single-device pair estimates
-a typical node speedup.
-The reaction/update proﬁle combines eager rates (3.39 ms) and integration (7.32 ms). Its 7.0× ratio
-compares synchronized sections. The runner comparison matched all eight sample IDs.
+                                  Dots show generation time. Vertical marks show launcher time.
 
-6.2   E IGHT-GPU REPLAY
+            Round 1    Eager
+                       Batch 4
+                       Batch 8
 
-Each trial launched eight processes on a single eight-H100 node, one campaign per GPU and 32
-samples per campaign, with 64 requested CPUs and a 256 GB host-memory allocation. The same
-256 IDs appear in every trial. Eager uses a sub-batch of eight. Optimized chunk 4 uses two raw-
-output workers and four ﬂux workers per campaign. Optimized chunk 8 processes sub-batch output
-serially and runs two ﬂux workers per campaign. Both use asynchronous snapshots. The raw-
-output and ﬂux worker counts therefore vary together with chunk size in this matrix. Launcher time
-starts before spawning the processes and ends after the ﬁnal process exits. Three rounds rotated the
-order as eager/4/8, 4/8/eager and 8/eager/4. With equal sample counts the paired throughput ratio is
-Teager,r /Tm,r .
+            Round 2    Batch 4
+                       Batch 8
+                       Eager
+
+            Round 3    Batch 8
+                       Eager
+                       Batch 4
+                                  0       500        1000        1500    2000       2500     3000
+                                                      Elapsed time (s)
 
 
-                                                     6
+Figure 4: Execution order from top to bottom. At batch size eight, all eight generation times rose
+from 731–770 s in round 1 to 2,943–3,012 s in round 2.
+
+
+8.1     S EPARATING GENERATION FROM THE FINAL WAIT
+
+In each batch-eight trial the longest campaign also had the longest generation time G. This timer
+covers kernels, device-to-host transfers, packing, audit and raw writes. Flux workers run concur-
+rently. The campaign timer C continues through collection of the remaining ﬂux results. Launcher
+time T also includes process overhead and launch skew. Each row uses one campaign to avoid
+adding concurrent work.
+
+
+Table 5: Nested wall-clock intervals for batch eight, in seconds. The gather interval includes only
+the wait and bookkeeping after generation. Values are rounded independently.
+Round           Generation G                Gather C − G                 Remainder T − C            Launcher T
+1                        770.09                        14.15                               1.14         785.38
+2                      3,011.94                        17.25                               0.98       3,030.17
+3                      1,148.27                        14.91                               0.90       1,164.08
+
+From round 1 to round 2, T rose by 2,244.78 s and G by 2,241.84 s, or 99.87% of the increase.
+The ﬁnal wait grew by only 3.10 s. In round 2, generation alone exceeded the full eager run by
+1,109.41 s.
+
+
+
+
+                                                            6
 Shodh AI Research preprint · December 2026
 
 
 
 
-Table 4: Launcher times for the same work on the same node. The paired summary takes the median
-across rounds. The pooled ratio divides total eager seconds by total candidate seconds for the same
-768 sample executions.
-        Round                       Eager (s)     Chunk 4 (s)        Chunk 8 (s)        Eager / 4       Eager / 8
-        1                            1,954.93             524.32             785.38           3.73          2.49
-        2                            1,902.53             820.89           3,030.17           2.32          0.63
-        3                            1,557.71             649.07           1,164.08           2.40          1.34
-        Median paired ratio                                                                   2.40          1.34
-        Pooled equal-work ratio                                                               2.72          1.09
+9     D ISCUSSION
+9.1   A MDAHL’ S LAW AND THE COST OF PRODUCING A RECORD
+
+Let f be the fraction of baseline wall time spent exclusively in the part accelerated by a factor s.
+With all other costs ﬁxed, Amdahl’s law (Amdahl, 1967) gives
+                                                     1
+                                         S=                   .
+                                              (1 − f ) + f /s
+For example, if the stencil occupied half of baseline elapsed time, a 36.1× stencil speedup alone
+would yield 1.95× overall. Every snapshot still has to reach the host, be checked and be written.
+Each trajectory contains 16 frames with 18 FP32 channels on 1283 cells (2.25 GiB). The 13-channel
+interface array adds 1.625 GiB. Across 256 samples, these logical arrays occupy 992 GiB before
+compression.
+For s > 1 and 0 ≤ f ≤ 1, the ﬁxed-cost model predicts S ≥ 1. Round 2 instead took 1,127.64 s
+longer than its eager counterpart. Thus the 0.63× ratio requires a change in effective costs or overlap.
+Table 5 locates the additional time inside generation when comparing the two optimized runs. Host
+memory pressure and storage contention could affect this interval alongside GPU execution.
+
+9.2   L IMITATIONS
+
+The three rounds reuse one node and one set of 256 IDs. The median describes those pairs. The
+solver comparison covers one pair. The node timers combine kernel execution, transfers and raw
+writes. Establishing whether paging or disk bandwidth dominated would require synchronized GPU
+kernel and copy traces, host page-fault counters and ﬁlesystem service times on the same runs. The
+logical byte counts describe array sizes rather than measured memory or disk trafﬁc.
+The matched control identiﬁes the reduction for eight selected samples. It leaves the library’s internal
+addition tree and the causal path for the other 248 IDs unresolved. Equality covers logical arrays
+and canonical metadata. The full generator is private. The CPU checks start from saved digests and
+step sums.
+An identical record can retain a reference error. In a separate two-sample 483 check, both exporters
+read the solid-cell ﬁll value of 0 K at the jacket. The exported ﬂux was −128.250 kW/m2 while ad-
+jacent ﬂuid temperatures gave +12.038 to +12.144 kW/m2 under the outward-positive convention.
+Physical validation therefore requires an independent check of the quantities being copied.
+
+10     R ECOMMENDATIONS FOR DATASET BUILDERS
+For an existing dataset, pin the batch partition, arithmetic settings, software versions and serializa-
+tion rules. Verify tensor and diagnostic digests independently. In this experiment a single combined
+pass/fail decision would obscure why 41 records changed.
+For a new dataset, use a ﬁxed pairwise reduction tree per sample. Pair spatial indices
+(0, 1), (2, 3), . . . in a prescribed order, then repeat on the partial sums. Specify FP64 accumula-
+tion and how to carry an unpaired element. Keep this tree independent of the number of samples in
+the launch. Version the resulting diagnostic baseline and test it on both whole batches and slices.
+Where tensor identity is the certiﬁcation target, hash canonical tensor bytes separately and retain a
+versioned digest for the summary statistics.
 
 
-                                Dots show campaign generation time     |   Ticks show launcher time
-
-            Round 1   Eager
-
-                      Chunk 4
-
-                      Chunk 8
 
 
-            Round 2   Chunk 4
-
-                      Chunk 8
-
-                      Eager
-
-            Round 3   Chunk 8
-
-                      Eager
-
-                      Chunk 4
-                                0        500       1000       1500         2000       2500       3000
-                                                    Elapsed time (s)
+                                                   7
+Shodh AI Research preprint · December 2026
 
 
-Figure 4: Generation intervals for eight campaigns (dots) and total launcher time (tick), in execution
-order. Generation includes simulation, snapshots and raw output. Flux processing can overlap this
-interval.
 
-
-Chunk 8 reproduced all three digests for every sample in every round. Its three trials took 4,979.63
-s in total versus 5,415.17 s for eager. Its slowest trial coincided with all eight generation intervals
-shifting to 2,943–3,012 s from 731–770 s in round 1 (Fig. 4). The shift therefore appears across
-the campaigns before ﬁnal launcher completion. The logs do not resolve its cause into GPU execu-
-tion, host allocation or ﬁlesystem contention. With three rounds on one node, the throughput ratios
-describe these trials and provide little basis for predicting a future allocation.
-
-7   C ONCLUSIONS AND OUTLOOK
-
-The fused stencil and precision-emulating Inductor matched the eager FP64 output on the tested
-H100 stack. Exact regeneration of serialized diagnostics also depends on the grouping of each
-ﬂoating-point reduction. The matched-operand replay isolates that dependence for the tested sam-
-ples, and the seeded example exhibits it without the reactor. For archival replay, record the batch
-partition and arithmetic settings with the reference digests. An order-independent reduction would
-deﬁne a new numerical baseline for future releases. Report kernel timings separately from pipeline
-throughput and interpret digest equality as evidence of reproduction within the deﬁned payloads.
-
-R EPRODUCIBILITY STATEMENT
-
-The ancillary ﬁles contain executable stencil and division tests, per-record hashes, and the reduction
-evidence. Appendix B gives the commands and identiﬁes which checks require the private reactor.
 
 R EFERENCES
-Jason Ansel, Edward Yang, Horace He, Natalia Gimelshein, Animesh Jain, Michael Voznesensky,
-  Bin Bao, Peter Bell, David Berard, Evgeni Burovski, et al. PyTorch 2: Faster machine learn-
+Gene M. Amdahl. Validity of the single processor approach to achieving large scale computing capabilities.
+   In AFIPS Spring Joint Computer Conference, pp. 483–485, 1967. URL https://doi.org/10.1145/
+   1465482.1465560.
+Jason Ansel, Edward Yang, Horace He, Natalia Gimelshein, Animesh Jain, Michael Voznesensky, Bin Bao,
+   Peter Bell, David Berard, Evgeni Burovski, et al. PyTorch 2: Faster machine learning through dynamic
+   python bytecode transformation and graph compilation. In Proceedings of ASPLOS, 2024. URL https:
+   //docs.pytorch.org/assets/pytorch2-2.pdf.
+James Demmel and Hong Diep Nguyen. Fast reproducible ﬂoating-point summation. In IEEE Symposium on
+   Computer Arithmetic, pp. 163–172, 2013. URL https://doi.org/10.1109/ARITH.2013.9.
+James Demmel, Willow Ahrens, and Hong Diep Nguyen. Efﬁcient reproducible ﬂoating point summation and
+   BLAS. Technical Report UCB/EECS-2016-121, University of California, Berkeley, 2016. URL https:
+   //www2.eecs.berkeley.edu/Pubs/TechRpts/2016/EECS-2016-121.html.
+NVIDIA. CUDA Compiler Driver NVCC, 2025. URL https://docs.nvidia.com/cuda/archive/
+   12.8.0/cuda-compiler-driver-nvcc/index.html. CUDA Toolkit 12.8, option –fmad.
+PyTorch. Numerical Accuracy, 2026a. URL https://docs.pytorch.org/docs/2.10/notes/
+   numerical_accuracy.html. PyTorch 2.10 documentation, batched computations and slice computa-
+   tions.
+PyTorch. Deterministic Algorithms, 2026b. URL https://docs.pytorch.org/docs/2.10/
+   generated/torch.use_deterministic_algorithms.html. PyTorch 2.10 documentation.
+Jonathan Ragan-Kelley, Connelly Barnes, Andrew Adams, Sylvain Paris, Frédo Durand, and Saman Amaras-
+   inghe. Halide: A language and compiler for optimizing parallelism, locality, and recomputation in image
+   processing pipelines. In Proceedings of PLDI, pp. 519–530, 2013. URL https://doi.org/10.1145/
+   2491956.2462176.
+Shodh AI Research. Bit-exact Triton kernels make our reactor solver 12× faster on H100. Engineering article,
+   2026. URL https://shodh.ai/engineering/h100-bit-exact-triton.
+Philippe Tillet, H. T. Kung, and David Cox. Triton: An intermediate language and compiler for tiled neural
+   network computations. In Proceedings of MAPL, pp. 10–19, 2019. URL https://doi.org/10.1145/
+   3315508.3329973.
+Nathan Whitehead and Alex Fit-Florea. Precision and Performance: Floating Point and IEEE 754 Compliance
+   for NVIDIA GPUs. NVIDIA, 2011. URL https://docs.nvidia.com/cuda/floating-point/
+   index.html.
 
 
-                                                          7
+A    P UBLIC BENCHMARK CLARIFICATION
+The engineering article reports the eight-sample solver comparison (Shodh AI Research, 2026).
+Its 12.0× result includes snapshots in memory on one H100.
+The 36.1× ﬁgure covers one transport call with identical FP64 output.
+The 1.34× ﬁgure is the median of three paired eight-H100 ratios through the ﬁnal write.
+
+B    R EPRODUCTION DETAILS
+Inputs. The solver uses a 0.45 m vessel radius, 0.15 m impeller radius, 140 rpm, 328 K initial
+temperature and a 305 K jacket. The isolated stencil uses seed 8800, uniform FP64 ﬁelds, normally
+distributed FP32 velocities scaled by 0.1, and a cylindrical mask with inactive end planes. The
+spacing is 0.9/127. Six diffusivities are 2 × 10−5 , one is 1.5 × 10−5 and one is 10−5 .
+
+Veriﬁcation. We checked nine staged source digests, 72 campaign manifest hashes and the canon-
+ical metadata digest for 2,304 records. The trajectory and ﬂux hashes were computed during gen-
+eration. The two additional grid sizes, 323 and 483 , each passed three stencil word tests. Saved
+FP32 ﬁelds and diagnostics agreed with and without the fused reaction update after 640 steps on
+both grids.
+
+
+
+
+                                                     8
 Shodh AI Research preprint · December 2026
 
 
 
 
-  ing through dynamic python bytecode transformation and graph compilation. In Proceedings of
-  ASPLOS, 2024. URL https://docs.pytorch.org/assets/pytorch2-2.pdf.
-James Demmel and Hong Diep Nguyen. Fast reproducible ﬂoating-point summation. In IEEE Sym-
-  posium on Computer Arithmetic, pp. 163–172, 2013. URL https://doi.org/10.1109/
-  ARITH.2013.9.
-James Demmel, Willow Ahrens, and Hong Diep Nguyen. Efﬁcient reproducible ﬂoating point
-  summation and BLAS. Technical Report UCB/EECS-2016-121, University of California,
-  Berkeley, 2016. URL https://www2.eecs.berkeley.edu/Pubs/TechRpts/2016/
-  EECS-2016-121.html.
-NVIDIA. CUDA Compiler Driver NVCC, 2025. URL https://docs.nvidia.com/cuda/
- archive/12.8.0/cuda-compiler-driver-nvcc/index.html. CUDA Toolkit
- 12.8, option –fmad.
-PyTorch. Numerical Accuracy, 2026a. URL https://docs.pytorch.org/docs/2.10/
-  notes/numerical_accuracy.html. PyTorch 2.10 documentation, batched computations
-  and slice computations.
-PyTorch. Deterministic Algorithms, 2026b. URL https://docs.pytorch.org/docs/
-  2.10/generated/torch.use_deterministic_algorithms.html. PyTorch 2.10
-  documentation.
-Jonathan Ragan-Kelley, Connelly Barnes, Andrew Adams, Sylvain Paris, Frédo Durand, and Saman
-  Amarasinghe. Halide: A language and compiler for optimizing parallelism, locality, and re-
-  computation in image processing pipelines. In Proceedings of PLDI, pp. 519–530, 2013. URL
-  https://doi.org/10.1145/2491956.2462176.
-Shodh AI Research.     Bit-exact Triton kernels make our reactor solver 12× faster
-  on H100.  Engineering article, 2026.   URL https://shodh.ai/engineering/
-  h100-bit-exact-triton.
-Philippe Tillet, H. T. Kung, and David Cox. Triton: An intermediate language and compiler for
-  tiled neural network computations. In Proceedings of MAPL, pp. 10–19, 2019. URL https:
-  //doi.org/10.1145/3315508.3329973.
-Nathan Whitehead and Alex Fit-Florea. Precision and Performance: Floating Point and IEEE
-  754 Compliance for NVIDIA GPUs. NVIDIA, 2011. URL https://docs.nvidia.com/
-  cuda/floating-point/index.html.
+B.1        E XECUTABLE CHECKS
+
+Operator benchmark. Run python benchmark.py in anc/stencil on Linux with
+CUDA, PyTorch 2.10.0+cu128 and Triton 3.6.0. The script checks each output word against ea-
+ger CUDA before timing and fails on any discrepancy in either exact conﬁguration. Run python
+division_probe.py in the same directory to test scalar division against reciprocal multiplica-
+tion.
+
+Reduction on a GPU. Run python anc/reduction/seeded_example.py from the
+bundle root. NumPy PCG64 with seed 8800 generates four FP64 tensors of shape 8 × 1283 with
+values uniform on [0, 1). The four-row result shifted by −1 ULP in four rows, +1 in three and −2
+in one. A second process reproduced the input digest and all 32 signed differences.
+
+Record identity and timing on a CPU. Run python anc/identity/check.py to join
+the 2,304 records, check the three hashes and verify the signed extent changes. Run python
+anc/timing.py to reproduce Table 1 and Table 5 from 36 stencil timing observations, one solver
+pair, nine launcher times and 24 paired campaign timers. The 72 generation durations used for Fig. 4
+are in anc/full_node.csv.
+
+Time integration. Run python anc/reduction/replay.py to integrate 5,120 pairs of
+recorded GPU sums on a CPU. The replay multiplies each step sum by ∆t, then by the binary64
+cell volume, then adds it to the running extent. Hexadecimal encodings preserve the exact FP64
+inputs. Subtracting the unsigned bit patterns of two positive extents gives the signed difference in
+ULPs shown below.
+
+    Four-row minus eight-row accumulated extent (FP64 ULPs)
+
+       Sample 0     final +2   Sample 1      final -1   Sample 2     final 0   Sample 3       final 0
+  2
+
+  0
+
+  -2
 
 
+       Sample 4      final 0   Sample 5       final 0   Sample 6     final 0   Sample 7      final +1
+  2
 
+  0
 
-                                             8
-Shodh AI Research preprint · December 2026
-
-
-
-
-A     R EPRODUCTION AND MEASUREMENT RECORDS
-A.1   G RID AND PRECISION CHECKS
-
-Three seed/mask pairs passed the FP64 stencil word test at both 323 and 483 . Enabling and disabling
-the fused reaction update yielded matching saved FP32 ﬁelds and diagnostics on both grids after
-640 steps. The integrated generator also had zero maximum absolute difference from NumPy on the
-saved FP32 channels at 323 , 483 and 1283 (two, four and one samples). These are separate tests of
-operator and snapshot outputs.
-
-Workload reconstruction. The eight-sample replay used a 0.45 m vessel radius, 0.15 m impeller
-radius, 140 rpm, 328 K initial temperature and a 305 K jacket. Seed 8800 and one chunk covered
-640 steps. The stencil input has six diffusivities of 2 × 10−5 , one of 1.5 × 10−5 and one of 10−5 .
-First-call compiler and kernel initialization were excluded from Table 2.
-
-Independent transport replay. On an H100 with PyTorch 2.10.0+cu128 and Triton 3.6.0, the
-standalone benchmark reproduced all three unequal-word counts in Table 2. Median latencies were
-47.381 ms for eager, 1.348 ms for default Inductor, 1.407 ms for precision emulation and 1.321
-ms for handwritten Triton. On four million FP64 inputs, the division probe reproduced 1,833,864
-differences between NumPy and eager CUDA division. CUDA division and explicit reciprocal
-multiplication agreed on every input.
-
-Performance controls. An earlier 32-sample output-path experiment measured 1.42 versus 7.05
-s/sample for asynchronous versus synchronous saving in a single eight-sample chunk. Across four
-chunks the corresponding observations were 3.94 versus 1.77 s/sample. Three further 32-sample
-runs of the ﬁnal build on another node gave 10.00, 9.79 and 9.28 s/sample. These timings explain
-why an isolated transfer improvement cannot be assigned a constant multiplier across campaigns.
-Historical optimized 32-sample complete-run observations were 294 and 312 s under different run
-conditions.
-
-A.2   V ERIFICATION OF THE REPLAY
-
-The checkpoint pins nine staged source ﬁles by SHA-256. The eager and optimized solver digest
-preﬁxes are 1c81aaf57f88 and 89fb3206f93b. The historical runs did not record shared-
-helper hashes. Replay uses a pinned July repository snapshot (7d71fd646ee1) for these depen-
-dencies. We checked all nine staged digests, recomputed the hashes of all 72 retained campaign
-manifests and the canonical metadata hash for each of 2,304 output records. We then compared
-the three recorded digests by sample ID and compared the metadata values directly. The launcher
-removed successful scratch stores after saving their manifests. Our retrospective veriﬁcation of the
-trajectory and ﬂux comparisons therefore uses the byte hashes taken during generation. The same
-256 IDs recur across rounds.
-
-Memory and output schedule. An earlier chunk 8 trial with overlapping raw output exceeded its
-host-memory allocation. A live pair of sub-batches can use about 43 GB per campaign. Earlier eight-
-campaign chunk 4/overlap and chunk 8/serial runs used 183 and 198 GB peak user RSS, respectively.
-Their 663 and 808 s times and the 1,637 s original come from a cross-node comparison. At chunk 8
-a separate run that retained only one frame took 0.54 s/sample. It delivered a different amount of
-data.
-
-
-
-
-                                                 9
-Shodh AI Research preprint · December 2026
-
-
-
-
-B            E XECUTABLE ARTIFACT
-From anc/stencil, run python benchmark.py on Linux with CUDA, PyTorch
-2.10.0+cu128 and Triton 3.6.0 to reproduce Table 2. The benchmark builds the ﬁelds, mask and
-velocity from a ﬁxed seed. It checks FP64 words before timing and fails if either exact conﬁguration
-differs from eager. The bundle includes the kernel in Section 4.2, the scalar-division probe, nine
-launcher times, 72 campaign intervals and 36 stencil round means. The full reactor and campaign
-manifests remain internal.
-
-Seeded GPU reduction example. Run python anc/reduction/seeded_example.py
-on a CUDA GPU. NumPy’s PCG64 generator (seed 8800) draws four FP64 tensors of shape 8×1283
-with entries uniform on [0, 1). For each tensor, the code sums the same spatial rows in one group of
-eight and in two groups of four. On an H100, eight of 32 row sums changed. The four-row result
-shifted by −1 ULP in four rows, +1 in three and −2 in one. Repeating either grouping gave identical
-words. A second process reproduced the input digest and all 32 differences. These synthetic inputs
-exercise the reduction independently of the reactor.
-
-Checking the identity result. The bundle supplies per-sample hashes and hexadecimal reaction
-extents for all 2,304 archived records. Run python anc/identity/check.py to compare the
-outputs by sample ID. A second metadata hash removes only the reaction extent before serialization.
-For the fresh control, python anc/reduction/replay.py repeats the time integration on
-CPU from 5,120 recorded pairs of GPU row sums. It checks every ﬁnal FP64 word against the
-two optimized runs. The released sums allow an independent check from spatial reduction output
-through the ﬁnal diagnostic; reproducing the rate ﬁelds requires the reactor.
-
-From GPU step sums to a ﬁnal diagnostic. The replay performs one multiplication by ∆t, a
-second by the binary64 cell volume, and one addition to the running extent on each step, in this
-order. Hexadecimal encodings retain the full FP64 values. For these positive extents the difference
-between their unsigned 64-bit words gives a signed distance in representable values. Figure 5 shows
-this distance after each step.
-
-      Four-row minus eight-row accumulated extent (FP64 ULPs)
-
-         Sample 0     final +2   Sample 1      final -1   Sample 2   final 0   Sample 3       final 0
-    2
-
-    0
-
-    -2
-
-
-         Sample 4      final 0   Sample 5       final 0   Sample 6   final 0   Sample 7      final +1
-    2
-
-    0
-
-    -2
-         0                640    0                640     0            640     0                 640
-                                                 Solver step
+  -2
+       0                640    0                640     0              640     0                 640
+                                               Solver step
 
 Figure 5: Time history for each sample in the matched control. All panels use the same ULP scale.
 An endpoint at zero means both partitions arrived at the same ﬁnal diagnostic, even if earlier sums
 differed.
 
+Jacket check. Run python anc/flux/check.py to check the saved per-frame summaries
+for two implementations, two samples and 16 frames. For 8,096 ﬂuid–jacket faces per frame, the
+independent calculation uses 450(Tﬂuid − 285) W/m2 with temperature in kelvin. Both exporters
+evaluated the same expression at the zero ﬁll in the solid.
 
 
 
-                                                     10
+
+                                                    9
 

@@ -22,6 +22,8 @@ export default function WrongTest() {
 
       <p>Across five investigations at Shodh AI in 2026, we found each of these in our own work. Each one changed how we test. Here is what happened, and the control that exposed it.</p>
 
+      <p>In a separate paired benchmark, we introduced controlled defects into reconstructions of fluid fields and crystals. The physical diagnostics caught more altered flow outputs than reconstruction error alone, but the joint rule added no new crystal rejections. <a href="/research/beyond-reconstruction-error">Read Beyond Reconstruction Error</a>.</p>
+
       <div role="region" aria-label="Five cases and their controls" tabIndex={0}>
         <table>
           <thead><tr><th scope="col">Case</th><th scope="col">The score that looked good</th><th scope="col">What it missed</th><th scope="col">The control that exposed it</th><th scope="col">What we check now</th></tr></thead>

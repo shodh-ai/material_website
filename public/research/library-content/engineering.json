@@ -92,7 +92,7 @@
   {
     "slug": "h100-bit-exact-triton",
     "title": "Bit-Exact Triton Kernels Make Our Reactor Solver 12× Faster on H100",
-    "description": "The Triton solver ran 12× faster on one H100, and its transport stencil ran 36.1× faster in isolation. Three eight-GPU replays preserved every output digest in bit-exact mode, with variable end-to-end throughput.",
+    "description": "The Triton solver ran 12× faster on one H100. On eight H100s, batches of eight preserved every record digest. Batches of four kept the fields identical and changed 41 of 256 metadata digests per round.",
     "topic": "Scientific computing",
     "date": "2026-11-25",
     "layers": [

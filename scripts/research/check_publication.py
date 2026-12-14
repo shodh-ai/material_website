@@ -43,7 +43,8 @@ assert not parsed.engineering and 'id="engineering-data"' not in home
 assert parsed.buttons == [p['id'] for p in layers]
 assert 'Loading papers' not in home
 assert '/research/social/lucan.png' not in home and 'Illustrative reconstruction' not in home
-assert 'Technical Report · 17 pages' in home and 'Research Paper · 20 pages' in home
+for paper in catalog:
+    assert f'{paper["publicationType"]} · {paper["pages"]} pages' in home, paper['id']
 expected_html={'index.html','home.html','about.html','404.html'}|{p['slug']+'.html' for p in catalog}
 assert {p.name for p in DIST.glob('*.html')} == expected_html
 for paper in catalog:
