@@ -25,9 +25,9 @@ export const tritonSections = [
 export default function TritonReactor() {
   return (
     <>
-      <p>We generate 3D simulations of how chemicals move and react inside a reactor to train and test scientific AI. When we tried speeding up the transport calculation with default <code>torch.compile</code> settings, about 22% of its output values changed by tiny amounts. We wrote custom Triton kernels that combined GPU operations, speeding up that calculation by 36.1× and the solver by 12× on one H100. On eight GPUs, the exact-match configuration reproduced the saved trajectories, flow across interfaces, and metadata byte for byte for all 256 samples in each of three runs.</p>
+      <p>We generate 3D reactor simulations to train and test scientific AI. Fusing the transport calculation in Triton made it 36.1× faster than eager PyTorch while matching every output bit. Yet on eight H100s, cutting the batch size from eight to four kept every saved field identical and changed a scalar diagnostic in 41 of 256 records in each round. Keeping batches of eight reproduced all three parts of every record and delivered a 1.34× median speedup through the final write.</p>
 
-      <p>Research preprint <a href="/research/reactor-h100-triton">Bit-Exact FP64 Stencil Fusion and Batch-Size Reduction Provenance on H100 GPUs.</a></p>
+      <p>Research preprint <a href="/research/reactor-h100-triton">When Bit-Exact Fields Yield Different Records on H100 GPUs</a>.</p>
 
       <ul>
         <li><strong>36.1×</strong> Transport stencil · 47.387 to 1.314 ms</li>
@@ -41,7 +41,7 @@ export default function TritonReactor() {
 
       <p>Transport, heat, a reaction network, and an analytic velocity and pressure closure run on the GPU. The solver advances the state in FP64 to preserve the arithmetic of the NumPy reference through repeated updates, then stores the fields in FP32.</p>
 
-      <p>The acceptance contract compares raw trajectories, interface flux, and metadata by sample ID. The full-node test exposed a difference in one reduction diagnostic that a field-only comparison would have missed.</p>
+      <p>For each sample ID, we compare three SHA-256 digests: the saved trajectory bytes, the interface-array bytes, and metadata serialized as compact JSON with sorted keys. A digest is a fingerprint of the saved bytes, so a one-bit change in a number can change the digest for the entire metadata record. At batch size four, both arrays matched for all 256 IDs while only 215 metadata records matched.</p>
 
       <h2 id="where-the-time-went">Where the time went</h2>
 
@@ -99,7 +99,9 @@ export default function TritonReactor() {
 
       <p>Overlapping CPU packing, audit, and writes can keep two sub-batches live per campaign. The first eight-campaign attempt exceeded the 256 GB host-memory allocation. We then ran the original GPU pipeline and both Triton chunk sizes on a single node under the same resource requirements, with a different configuration order in each of three rounds.</p>
 
-      <p>Chunk 4 matched all 256 trajectory and flux digests in each round. The reaction-extent diagnostic accounted for all 41 metadata mismatches per round. Of those values, 34 differed by one unit in the last place (ULP) and seven by two. In the preprint’s eight-sample control, reducing the same FP64 inputs in groups of four instead of eight reproduced all three changed diagnostics in that group.</p>
+      <p>The same 41 metadata records changed in each batch-four round. Removing only the reaction extent, a scalar that accumulates the reaction rate over space and time, restored equality for all 41 records. Of those extents, 34 moved by one unit in the last place (ULP), the distance to the next representable value in this range, and seven moved by two.</p>
+
+      <p>The eight-GPU runs also changed the output schedule, so we held it fixed in an eight-sample control. At each step, we summed the same FP64 rate tensor once as eight rows and again as two groups of four. Integrating the split sums reproduced all eight batch-four final values, including the three that changed. For example, sample 0 had 175 different step sums and ended two ULPs higher. Sample 5 had 179 different step sums and finished at the same value. The control isolates the reduction for those eight samples.</p>
 
       <h2 id="the-full-pipeline-result">The full-pipeline result</h2>
 
@@ -131,9 +133,23 @@ export default function TritonReactor() {
 
       <p>Chunk 4 ran at 2.32–3.73× original throughput across the three rounds, with a median of <strong>{medianChunk4Speedup}×</strong> and 41 metadata digest mismatches per round. Bit-exact chunk 8 ranged from 0.63× to 2.49×, with a median of <strong>{medianChunk8Speedup}×</strong>. It ran slower than the original in round 2.</p>
 
-      <p>Host-side packing, flux calculation, auditing, and writes made up about 80% of the optimized 111 s single-GPU pipeline. On eight GPUs, chunk 4 overlaps output work across sub-batches. Chunk 8 preserves the original eight-sample reduction shape and processes sub-batch output serially to fit the 256 GB host-memory budget. That puts host processing and storage on its critical path.</p>
+      <p>Host-side packing, flux calculation, auditing, and writes made up about 80% of the optimized 111 s single-GPU pipeline. On eight GPUs, chunk 4 overlaps output work across sub-batches. Chunk 8 preserves the original eight-sample reduction shape and processes sub-batch output serially to fit the 256 GB host-memory budget. This keeps the host work for each sub-batch on the elapsed-time path.</p>
 
-      <p>In the saved chunk-8 campaign logs, the interval covering simulation, snapshots, and raw output writes took 2,943–3,012 s per campaign in round 2, up from 731–770 s in round 1. The timing combines GPU and host stages, so the contribution of host or storage contention to the slowdown remains unresolved.</p>
+      <h3 id="where-round-two-slowed-down">Where round 2 slowed down</h3>
+
+      <p>The batch-eight launcher took 2,244.78 s longer in round 2 than in round 1. Of that increase, 2,241.84 s (99.87%) came during generation, the interval that includes simulation, device-to-host transfers, packing, checks, and raw writes. The final wait for interface flux results grew by 3.10 s. The log identifies the interval that grew. It does not resolve how much time went to GPU work, memory pressure, or storage.</p>
+
+      <div role="region" aria-labelledby="triton-campaign-intervals" tabIndex={0}>
+        <table>
+          <caption id="triton-campaign-intervals">Batch-eight timings in seconds. Each row uses the longest campaign in that round, so overlapping work from different GPUs is not added together. Values are rounded independently.</caption>
+          <thead><tr><th scope="col">Round</th><th scope="col">Generation</th><th scope="col">Final gather</th><th scope="col">Other launcher time</th><th scope="col">Total wall time</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>770.09</td><td>14.15</td><td>1.14</td><td>785.38</td></tr>
+            <tr><th scope="row">2</th><td>3,011.94</td><td>17.25</td><td>0.98</td><td>3,030.17</td></tr>
+            <tr><th scope="row">3</th><td>1,148.27</td><td>14.91</td><td>0.90</td><td>1,164.08</td></tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2 id="results">Results</h2>
 
@@ -153,7 +169,11 @@ export default function TritonReactor() {
 
       <h2 id="what-made-it-work">What made it work</h2>
 
-      <p>Fusing transport and reaction updates reduced solver time. The full-node tests exposed a separate trade-off between overlapping output work and keeping the original FP64 diagnostic reduction grouping. Checking metadata alongside the fields made that trade-off visible.</p>
+      <p>A 36.1× stencil speedup can only accelerate the time originally spent in that stencil. For example, if it accounted for half the elapsed time and everything else stayed fixed, the entire run would speed up by about 1.95×. In the full-node run, the two saved arrays alone represented 992 GiB across 256 samples before compression. That describes the logical output size. The logs do not measure how many bytes reached disk.</p>
+
+      <p>For exact replay of an existing dataset, record the batch partition, arithmetic settings, software versions, and serialization rules. Hash arrays and diagnostics separately so a mismatch tells you which part changed. For a new dataset, one option is to specify a fixed pairwise summation tree per sample, with FP64 accumulation, then test that whole batches and slices produce the same diagnostic. Changing the tree would define a new diagnostic baseline.</p>
+
+      <p>Exact replay also preserves mistakes in the reference. In a separate check on two 48³ samples, both exporters used a solid-cell fill value for the jacket heat-flux diagnostic and reported the same inward flux. The calculation using neighboring fluid temperatures gave outward flux. That check concerns the exported diagnostic. It is separate from the 256-sample timing comparison.</p>
 
       <h2 id="how-we-measured">How we measured</h2>
 

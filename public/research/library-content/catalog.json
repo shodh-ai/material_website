@@ -108,14 +108,15 @@
     },
     {
       "id": "P26",
-      "title": "Bit-Exact FP64 Stencil Fusion and Batch-Size Reduction Provenance on H100 GPUs.",
+      "title": "When Bit-Exact Fields Yield Different Records on H100 GPUs",
       "domain": "Fluid dynamics",
-      "question": "How can a fused GPU stencil preserve eager PyTorch FP64 results, and when does changing batch size alter record identity?",
-      "summary": "A fused FP64 stencil matched eager PyTorch word for word. Halving the batch size preserved the saved arrays but changed 41 of 256 metadata digests per round.",
-      "abstract": "Stencil fusion and changes in batch size can alter floating-point results even when the numerical equations are unchanged. On an NVIDIA H100, our fused FP64 Triton stencil and precision-emulating TorchInductor both matched every output word of eager PyTorch, taking 1.314 and 1.404 ms per call, respectively, compared with 47.387 ms for eager execution. In three same-node replays of 256 records on eight H100s, keeping the reference batch size preserved all trajectory, interface-array and metadata digests. Halving the batch size preserved the array digests but changed 41 metadata digests per round. A matched-operand control isolated an FP64 spatial reduction as the source of the three discrepancies it examined. An independent seeded example reproduced batch-size sensitivity on the same CUDA stack. The bit-exact pipeline had a median paired throughput gain of 1.34× across the three rounds.",
+      "question": "How can changing the batch size alter a scientific record when its saved fields are bit-exact?",
+      "summary": "On eight H100s, halving the batch size preserved every saved field but changed a scalar diagnostic in 41 of 256 records in each round.",
+      "abstract": "All 256 reactor trajectories and their interface arrays matched the reference byte for byte, yet 41 metadata records had different SHA-256 digests. We saw the same 41 changes in three rounds on eight H100 GPUs when we halved the batch size from eight to four. In each affected record, a scalar reaction extent moved by one or two units in the last place. In an eight-sample control, regrouping identical inputs to an FP64 spatial sum reproduced all three changed diagnostics. We preserved eager PyTorch's arithmetic in a Triton transport stencil by suppressing multiply-add contraction and matching reciprocal multiplication. The stencil ran 36.1× faster on one H100. With batches of eight, the pipeline preserved every digest and achieved a median paired speedup of 1.34× through the final write. We recommend recording the reduction policy alongside tensor hashes when certifying scientific datasets.",
       "limitations": [
-        "The matched-operand reduction control covered eight samples on the tested H100 and CUDA stack.",
-        "Full-node throughput varied across three rounds on the same eight-GPU node."
+        "The full-node timings cover three rounds using the same 256 sample IDs on one eight-H100 node. The in-memory solver comparison covers one timed pair.",
+        "The matched-input reduction control covers eight selected samples. It does not resolve the summation tree inside the library or establish causality for the other 248 IDs.",
+        "The wall-clock records cannot separate GPU execution, host memory pressure, and storage service time."
       ],
       "authors": [
         "Shodh AI Research"
@@ -123,12 +124,12 @@
       "authorType": "Organization",
       "publicationType": "Preprint",
       "engineeringPath": "/engineering/h100-bit-exact-triton",
-      "pdf": "papers/P26/Bit-Exact-FP64-Stencil-Fusion-and-Batch-Size-Reduction-Provenance-on-H100-GPUs.pdf",
-      "sha256": "8a83a749b13ef51677b28fc2830e1d2e8368bb687cea5f9ecee7ba61d28d354f",
-      "pages": 10,
+      "pdf": "papers/P26/Shodh_H100_Triton_Provenance_Workshop_Preprint.pdf",
+      "sha256": "5690fde5c1aa36c44cd01b3d6b0ca3d4c0135d2a05239cfda84f2b2cb8357efb",
+      "pages": 9,
       "text": "papers/P26/manuscript.txt",
       "tex": "papers/P26/manuscript.tex",
-      "downloadName": "Bit-Exact-FP64-Stencil-Fusion-and-Batch-Size-Reduction-Provenance-on-H100-GPUs.pdf",
+      "downloadName": "Shodh_H100_Triton_Provenance_Workshop_Preprint.pdf",
       "latexBundle": "papers/P26/triton-reactor-latex.zip",
       "slug": "reactor-h100-triton",
       "ogImage": "/social/charts/p26.png",

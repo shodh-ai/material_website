@@ -18,11 +18,14 @@ const nextConfig = {
     };
     return [
       ...Object.entries(publication.redirects).map(([source, destination]) => ({ source, destination, statusCode: 301 })),
-      {
-        source: '/research/papers/P26/What-Bitwise-Reproduction-Misses-in-a-GPU-Reactor-Data-Pipeline.pdf',
-        destination: '/research/papers/P26/Bit-Exact-FP64-Stencil-Fusion-and-Batch-Size-Reduction-Provenance-on-H100-GPUs.pdf',
+      ...[
+        'What-Bitwise-Reproduction-Misses-in-a-GPU-Reactor-Data-Pipeline.pdf',
+        'Bit-Exact-FP64-Stencil-Fusion-and-Batch-Size-Reduction-Provenance-on-H100-GPUs.pdf',
+      ].map((filename) => ({
+        source: `/research/papers/P26/${filename}`,
+        destination: '/research/papers/P26/Shodh_H100_Triton_Provenance_Workshop_Preprint.pdf',
         statusCode: 301,
-      },
+      })),
       { source: '/blog', destination: '/engineering', statusCode: 301 },
       ...Object.entries(articleAliases).map(([oldSlug, slug]) => ({
         source: `/blog/${oldSlug}`, destination: `/engineering/${slug}`, statusCode: 301,
