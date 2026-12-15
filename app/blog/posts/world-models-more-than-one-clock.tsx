@@ -72,7 +72,7 @@ export default function WorldModelsClock() {
           <thead><tr><th scope="col">Domain</th><th scope="col">Measured check</th></tr></thead>
           <tbody>
             <tr><th scope="row">Coarse-grained molecules</th><td>A stored-byte audit flagged a rotation dependence; a canonical frame now gives rotation cosine 1.0 with position error 2.2 × 10<sup>−5</sup></td></tr>
-            <tr><th scope="row">Antibodies</th><td>Coordinates decode to 0.02 Å; a sequence-anchored frame keeps stored tokens bit-identical under all 9,760 tested rotations</td></tr>
+            <tr><th scope="row">Antibodies</th><td>A <a href="/research/antibody-pose-canonicalization">sequence-anchored frame</a> kept stored tokens bit-identical across all 9,760 tested rotations, with a median decoding error of 0.012 Å</td></tr>
             <tr><th scope="row">Organic crystals</th><td>After storage and reopening, cosine ≥ 0.9999993 under shifts and rotations; median position error 0.014 Å</td></tr>
             <tr><th scope="row">Stereochemistry</th><td>A probe distinguished mirror-image molecules that earlier features had merged; the successor reaches parity error 3.3 × 10<sup>−16</sup></td></tr>
           </tbody>

@@ -6,6 +6,7 @@ import json
 import re
 import shutil
 import subprocess
+from zipfile import ZipFile
 
 REPO = Path(__file__).resolve().parents[2]
 DIST = REPO / 'public/research/library-content'
@@ -55,6 +56,15 @@ for paper in catalog:
         assert int(re.search(r'^Pages:\s+(\d+)',info,re.M)[1])==paper['pages'],paper['id']
     for field in ['pdf','text','report','bibtex','tex','latexBundle']:
         if paper.get(field):assert (DIST/paper[field].lstrip('/')).is_file(),(paper['id'],field)
+    if paper['slug'] == 'antibody-pose-canonicalization':
+        blog_pdf = REPO / 'public/blog' / Path(paper['engineeringPath']).name / Path(paper['pdf']).name
+        assert blog_pdf.read_bytes() == data, 'Engineering PDF differs from Research PDF'
+        if paper.get('latexKind') == 'derived':
+            with ZipFile(DIST / paper['latexBundle']) as bundle:
+                assert bundle.read('reference.pdf') == data
+                assert bundle.read('main.tex') == (DIST / paper['tex']).read_bytes()
+                assert bundle.read('manuscript.txt') == (DIST / paper['text']).read_bytes()
+                assert paper['sha256'] in bundle.read('main.tex').decode()
     page=Page();page.feed((DIST/(paper['slug']+'.html')).read_text())
     assert page.meta['og:image'].startswith('https://shodh.ai/research/'),paper['id']
     assert page.meta['og:title']==paper['title']
