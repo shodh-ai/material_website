@@ -99,7 +99,7 @@ export const blogPosts: readonly BlogPost[] = [
     layers: ["L2", "L3"],
     title: "Making an Antibody Structure Tokenizer Rotation-Invariant Without Retraining",
     description:
-      "A preprocessing fix made stored tokens bit-identical across 9,760 tested rotations and raised CDR-H3 loop retrieval from 0.165 to 0.531 mAP.",
+      "A preprocessing fix kept tokens identical across 9,760 rotations. We tested whether it also preserved differences in shape across 1,630 experimental pairs and 976 predicted pairs.",
     topic: "Scientific validation",
     date: "2026-11-26",
     cover: {

@@ -9,7 +9,9 @@
   "ANTIBODY20": {
     "slug": "antibody-pose-canonicalization",
     "ogImage": "/social/charts/antibody-pose-canonicalization.png",
-    "ogAlt": "Sequence-anchored canonicalization: align, then encode"
+    "ogAlt": "Figure 6. Loop retrieval and orientation prediction for 6,000 antibodies, comparing stored and random poses with alignment and invariant baselines.",
+    "ogWidth": 1545,
+    "ogHeight": 705
   },
   "P27": {
     "slug": "beyond-reconstruction-error",

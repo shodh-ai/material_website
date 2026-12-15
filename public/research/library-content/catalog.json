@@ -49,24 +49,24 @@
     },
     {
       "id": "ANTIBODY20",
-      "title": "Rotation dependence enters a learned antibody structure tokenizer through its preprocessing and is removed by sequence-anchored canonicalization",
-      "displayTitle": "Rotation Dependence in Antibody Structure Tokenizers & Sequence-Anchored Canonicalization",
-      "heroTitle": "Sequence-Anchored Antibody Canonicalization",
+      "title": "Sequence-anchored pose canonicalization restores rotation invariance in a frozen antibody structure tokenizer",
+      "displayTitle": "Restoring Rotation Invariance in a Frozen Antibody Structure Tokenizer",
+      "heroTitle": "Sequence-Anchored Pose Canonicalization",
       "domain": "Molecular science",
-      "question": "A frozen-tokenizer study of rotation-dependent preprocessing and a sequence-anchored canonical frame without retraining.",
-      "summary": "Changing preprocessing made the stored antibody tokens bit-identical across the tested rotations without retraining the encoder.",
-      "abstract": "Learned structure tokenizers turn protein coordinates into per-residue tokens for downstream models, and they are usually assumed to inherit the rotation invariance of their distance-based encoders. In a preregistered study of a frozen antibody Fv tokenizer, we found that bounding-box coordinate preprocessing made the stored tokens rotation-dependent despite the encoder’s use of invariant distances. The tokenizer’s 160-dimensional learned features were bit-identical under translation but changed almost completely under rotation (median cosine 0.177 across 976 held-out structures). Exact Shapley attribution traced 99.98% of the change to Fourier features of coordinates expressed in a per-pose bounding box. Aligning each antibody to a sequence-anchored joint VH/VL framework frame before the unchanged encoder made stored tokens bit-identical under every rigid motion while preserving decoding accuracy and sensitivity to CDR-H3 changes. A germline- and geometry-based guard rejected all 976 chain-label swaps and none of 6,976 valid antibodies. On 6,000 sequence-cluster-disjoint antibodies in random poses, the fix restored CDR-H3 structural retrieval (mean average precision 0.165 to 0.531) and VH–VL orientation prediction (Spearman ρ 0.421 to 0.781), although simple invariant descriptors remained stronger for strict loop retrieval.",
+      "question": "Can a tokenizer ignore how a structure is turned while still detecting real differences in its shape?",
+      "summary": "Aligning each structure before encoding kept tokens identical across 9,760 rotations without retraining. A separate test measured how much the alignment itself changed tokens across 1,630 experimental pairs and 976 predicted pairs.",
+      "abstract": "Databases of predicted antibody structures store their models in nearly identical orientations — in the corpus studied here, a median of 1.4° from a common frame — so an orientation-sensitive defect in a structure tokenizer can pass every in-distribution evaluation undetected. When we encoded held-out structures in random orientations with a frozen antibody Cα tokenizer, its 160-dimensional learned features were never bit-identical (0 of 9,760 rotations; median cosine 0.177 across 976 structures) and CDR-H3 structural retrieval fell from a mean average precision of 0.539 to 0.165, while translation was harmless (bit-identical under all 3,904 translations). Exact Shapley attribution traced 99.98% of the rotation-induced change to a single input block: Fourier features of coordinates expressed in a per-pose bounding box. The distance-based message passing is invariant, and the dependence enters through preprocessing. Aligning each antibody to a sequence-anchored joint VH/VL framework frame before the unchanged encoder made stored tokens bit-identical across all 9,760 tested rotations and 3,904 translations, while preserving decoding accuracy (median 0.012 Å) and 99.6% of the response to a 10° CDR-H3 hinge. Because such a frame trusts the chain labels, a germline- and geometry-based guard rejected all 976 chain-label exchanges and none of 6,976 valid antibodies. On genuinely different structures of the same antibody (1,630 experimental crystal pairs and 976 predicted model pairs), refitting the frame added no token change beyond the structural difference itself (median ratio 1.000), whereas principal-axis frames added 35–72%. On 6,000 sequence-cluster-disjoint antibodies in random poses, canonicalization restored CDR-H3 retrieval (0.165 to 0.531) and VH–VL orientation prediction (Spearman ρ 0.421 to 0.781); training-free invariant descriptors remained stronger for strict loop retrieval (0.644).",
       "authors": [
         "Shodh AI Research"
       ],
       "authorType": "Organization",
-      "publicationType": "Research Paper",
-      "pages": 20,
+      "publicationType": "Research preprint",
+      "pages": 12,
       "slug": "antibody-pose-canonicalization",
       "pdf": "papers/antibody-pose-canonicalization/antibody-tokenizer-pose-dependence.pdf",
       "text": "papers/antibody-pose-canonicalization/manuscript.txt",
-      "sha256": "55900fe0cd5ee47a3d205ca810dbee695112be5a79b17fd86b2c73c48af8c475",
-      "downloadName": "antibody-tokenizer-pose-dependence.pdf",
+      "sha256": "451080cda796464aeff9124c746aa9e51441f6f453f309ebc840df5bee9eb094",
+      "downloadName": "Sequence_Anchored_Pose_Canonicalization.pdf",
       "latexBundle": "papers/antibody-pose-canonicalization/antibody-pose-canonicalization-latex.zip",
       "latexKind": "derived",
       "engineeringPath": "/engineering/antibody-tokenizer-rotation-invariance",
@@ -75,14 +75,27 @@
         "L3"
       ],
       "ogImage": "/social/charts/antibody-pose-canonicalization.png",
-      "ogAlt": "Sequence-anchored canonicalization: align, then encode",
+      "ogAlt": "Figure 6. Loop retrieval and orientation prediction for 6,000 antibodies, comparing stored and random poses with alignment and invariant baselines.",
       "figures": [
         {
           "src": "/blog/antibody-tokenizer-rotation-invariance/sequence-anchored-frame.png",
           "alt": "Sequence-anchored canonical frame, chain-label guard, unchanged encoder, and pose sidecar.",
           "caption": "Sequence-anchored canonicalization: align the structure before the unchanged encoder, retaining the input pose for decoding."
+        },
+        {
+          "src": "/research/social/charts/antibody-pose-canonicalization.png",
+          "alt": "Figure 6. Loop retrieval and orientation prediction for 6,000 antibodies, comparing stored and random poses with alignment and invariant baselines.",
+          "caption": "Aligning random poses raised loop retrieval from 0.165 to 0.531 and orientation correlation from 0.421 to 0.781. The two columns measure different tasks."
         }
-      ]
+      ],
+      "tex": "papers/antibody-pose-canonicalization/manuscript-derived.tex",
+      "limitations": [
+        "The study tests one frozen tokenizer. Bit-for-bit agreement was measured on one hardware and software setup.",
+        "The main tests use predicted structures. Experimental structures appear only in the robustness comparison. The label guard rejected 33 of 11,316 eligible experimental structures (0.29%).",
+        "The results concern structure, not binding or affinity. At the strict 1 Å retrieval threshold, simple invariant features scored higher than the aligned tokens (0.644 versus 0.531)."
+      ],
+      "ogWidth": 1545,
+      "ogHeight": 705
     },
     {
       "id": "P27",

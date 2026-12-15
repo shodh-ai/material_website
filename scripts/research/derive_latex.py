@@ -97,9 +97,40 @@ def package(title, source, pdf, pdf_url, archive):
         bundle.writestr(ZipInfo("README.txt"), readme, compress_type=ZIP_DEFLATED)
 
 
+def package_antibody(paper):
+    """Keep the edited transcription and its PDF figure source together."""
+    pdf = LIBRARY / paper["pdf"]
+    source = LIBRARY / paper["tex"]
+    assert digest(pdf) == paper["sha256"]
+    assert f"% PDF SHA-256: {paper['sha256']}" in source.read_text()
+    readme = (
+        f"{paper['title']}\nShodh AI Research\n\n"
+        "PDF-derived LaTeX transcription. The original author source was unavailable.\n"
+        "Extract the entire ZIP and run tectonic main.tex or xelatex main.tex.\n"
+        "Keep reference.pdf beside main.tex. The editable text and six equations\n"
+        "reflow on compilation. All seven figures and four tables are vector crops\n"
+        "from reference.pdf, which is the authoritative 12-page manuscript.\n"
+        "The separate supplementary file mentioned in the paper is not included.\n\n"
+        f"PDF: https://shodh.ai/research/{paper['pdf']}\n"
+        f"PDF SHA-256: {paper['sha256']}\n"
+        f"main.tex SHA-256: {digest(source)}\n"
+    )
+    with ZipFile(LIBRARY / paper["latexBundle"], "w") as bundle:
+        for name, data in [
+            ("main.tex", source.read_bytes()),
+            ("reference.pdf", pdf.read_bytes()),
+            ("manuscript.txt", (LIBRARY / paper["text"]).read_bytes()),
+            ("README.txt", readme),
+        ]:
+            bundle.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
+
+
 def main():
     catalog = json.loads(CATALOG.read_text())
     for paper in catalog["papers"]:
+        if paper["slug"] == "antibody-pose-canonicalization" and paper.get("latexKind") == "derived":
+            package_antibody(paper)
+            continue
         if paper.get("tex") and paper.get("latexKind") != "derived":
             continue
         pdf = LIBRARY / paper["pdf"]
@@ -114,13 +145,6 @@ def main():
             latexBundle=archive.relative_to(LIBRARY).as_posix(),
         )
     CATALOG.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n")
-
-    title = "Rotation dependence in an antibody structure tokenizer and sequence-anchored canonicalization"
-    pdf_path = "blog/antibody-tokenizer-rotation-invariance/antibody-tokenizer-pose-dependence.pdf"
-    pdf = ROOT / "public" / pdf_path
-    source = LIBRARY / "papers/antibody-pose-canonicalization/manuscript-derived.tex"
-    transcribe(title, pdf, Path(__file__).with_name("antibody.txt"), source)
-    package(title, source, pdf, "https://shodh.ai/" + pdf_path, source.with_name("antibody-pose-canonicalization-latex.zip"))
 
 
 if __name__ == "__main__":
