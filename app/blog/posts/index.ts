@@ -7,6 +7,9 @@ import AntibodyTokenizer, { antibodyAssets, antibodySections, antibodySlug } fro
 import CrystallizationCodec, { crystallizationAssets, crystallizationSections, crystallizationSlug } from "./crystallization-codec";
 import IndustrialWorldModels, { industrialWorldModelsAssets, industrialWorldModelsSections, industrialWorldModelsSlug } from "./industrial-world-models";
 import WorldModelsClock, { worldModelsClockAssets, worldModelsClockSections, worldModelsClockSlug } from "./world-models-more-than-one-clock";
+import ProtectiveHalo, { haloAssets, haloSections, haloSlug } from "./glp-1-protective-halo";
+import InsideTheColumn, { columnAssets, columnSections, columnSlug } from "./what-the-chromatogram-leaves-out";
+import PhysicsData, { physicsDataAssets, physicsDataSections, physicsDataSlug } from "./where-physics-models-get-their-data";
 
 const tf32Slug = "tf32-rheology-flow";
 const tf32Assets = "/blog/how-tf32-changed-the-flow";
@@ -39,6 +42,63 @@ type BlogPost = {
 };
 
 export const blogPosts: readonly BlogPost[] = [
+  {
+    slug: physicsDataSlug,
+    layers: ["L1", "L2", "L4"],
+    title: "Where Does a Physics Foundation Model Get Its Data?",
+    description:
+      "What should a model remember from 200,000 simulations? A pair of thermometers shows why keeping the average can erase the clue that matters.",
+    subtitle:
+      "Two thermometers read 40 °C. One reading is about to rise. The other is about to fall. What would an AI model need to see to tell them apart?",
+    topic: "Physical intelligence",
+    date: "2026-12-16",
+    cover: {
+      src: `${physicsDataAssets}/heat-flow.png`,
+      alt: "Two metal bars share a centre temperature of 40 °C. Heat flows towards one centre and away from the other.",
+      width: 1668,
+      height: 566,
+    },
+    sections: physicsDataSections,
+    Content: PhysicsData,
+  },
+  {
+    slug: haloSlug,
+    layers: ["L1", "L3"],
+    title: "How a GLP-1 Tablet Builds Its Own Protective Halo",
+    description:
+      "A digital twin reproduced 59% of the gap between two average tablet erosion times in a human study. The last 5% of the tablet helps explain the limits of the comparison.",
+    subtitle:
+      "In a human study, semaglutide tablets took an average of 85 minutes to wear away with a small drink of water and 57 minutes with a larger one. Could a digital twin reproduce that gap?",
+    topic: "Oral GLP-1 medicines",
+    date: "2026-12-16",
+    cover: {
+      src: `${haloAssets}/halo.png`,
+      alt: "A thin layer of less acidic fluid forms around a dissolving semaglutide tablet.",
+      width: 2317,
+      height: 775,
+    },
+    sections: haloSections,
+    Content: ProtectiveHalo,
+  },
+  {
+    slug: columnSlug,
+    layers: ["L1", "L4"],
+    title: "What the Chromatogram Leaves Out",
+    description:
+      "Across 100 simulated antibody families, two matched small runs reduced purity prediction error by 17.7% for a column 50 times larger.",
+    subtitle:
+      "Two proteins can reach a detector together after very different journeys. Can two small runs help predict the purity of a batch in a column 50 times larger?",
+    topic: "Biologics purification",
+    date: "2026-12-16",
+    cover: {
+      src: `${columnAssets}/column.png`,
+      alt: "A magnified bead reveals the pores inside a purification column.",
+      width: 2317,
+      height: 775,
+    },
+    sections: columnSections,
+    Content: InsideTheColumn,
+  },
   {
     slug: worldModelsClockSlug,
     layers: ["L1", "L4"],
