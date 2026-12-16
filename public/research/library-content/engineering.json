@@ -1,5 +1,60 @@
 [
   {
+    "slug": "where-physics-models-get-their-data",
+    "title": "Where Does a Physics Foundation Model Get Its Data?",
+    "description": "What should a model remember from 200,000 simulations? A pair of thermometers shows why keeping the average can erase the clue that matters.",
+    "topic": "Physical intelligence",
+    "date": "2026-12-16",
+    "layers": [
+      "L1",
+      "L2",
+      "L4"
+    ],
+    "cover": {
+      "src": "/blog/where-physics-models-get-their-data/heat-flow.png",
+      "alt": "Two metal bars share a centre temperature of 40 °C. Heat flows towards one centre and away from the other.",
+      "width": 1668,
+      "height": 566
+    },
+    "url": "/engineering/where-physics-models-get-their-data"
+  },
+  {
+    "slug": "glp-1-protective-halo",
+    "title": "How a GLP-1 Tablet Builds Its Own Protective Halo",
+    "description": "A digital twin reproduced 59% of the gap between two average tablet erosion times in a human study. The last 5% of the tablet helps explain the limits of the comparison.",
+    "topic": "Oral GLP-1 medicines",
+    "date": "2026-12-16",
+    "layers": [
+      "L1",
+      "L3"
+    ],
+    "cover": {
+      "src": "/blog/glp-1-protective-halo/halo.png",
+      "alt": "A thin layer of less acidic fluid forms around a dissolving semaglutide tablet.",
+      "width": 2317,
+      "height": 775
+    },
+    "url": "/engineering/glp-1-protective-halo"
+  },
+  {
+    "slug": "what-the-chromatogram-leaves-out",
+    "title": "What the Chromatogram Leaves Out",
+    "description": "Across 100 simulated antibody families, two matched small runs reduced purity prediction error by 17.7% for a column 50 times larger.",
+    "topic": "Biologics purification",
+    "date": "2026-12-16",
+    "layers": [
+      "L1",
+      "L4"
+    ],
+    "cover": {
+      "src": "/blog/what-the-chromatogram-leaves-out/column.png",
+      "alt": "A magnified bead reveals the pores inside a purification column.",
+      "width": 2317,
+      "height": 775
+    },
+    "url": "/engineering/what-the-chromatogram-leaves-out"
+  },
+  {
     "slug": "industrial-world-models-need-more-than-one-clock",
     "title": "Industrial World Models Need More Than One Clock",
     "description": "A channel simulation had 0.24% velocity error and 10.33% polymer shear-stress error. We examine how errors carry across physics, representations, spatial resolutions, and timescales.",
