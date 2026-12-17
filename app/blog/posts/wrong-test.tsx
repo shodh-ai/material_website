@@ -22,7 +22,9 @@ export default function WrongTest() {
 
       <p>Across five investigations at Shodh AI in 2026, we found each of these in our own work. Each one changed how we test. Here is what happened, and the control that exposed it.</p>
 
-      <p>In a separate paired benchmark, we introduced controlled defects into reconstructions of fluid fields and crystals. The physical diagnostics caught more altered flow outputs than reconstruction error alone, but the joint rule added no new crystal rejections. <a href="/research/beyond-reconstruction-error">Read Beyond Reconstruction Error</a>.</p>
+      <p>We put the same question to a separate benchmark. If we deliberately change a reconstructed flow or crystal, does the test catch the change? Our physical checks flagged 977 of 1,440 altered flow outputs, but 36 had already failed before we changed them. That left 941 new detections. For crystals, all 96 flagged outputs had already failed the volume check, so the changes triggered no new alerts.</p>
+
+      <p>The <a href="/research/beyond-reconstruction-error">December 17 revision of <em>Beyond Reconstruction Error</em></a> links to the datasets and the exact code we used for these comparisons.</p>
 
       <div role="region" aria-label="Five cases and their controls" tabIndex={0}>
         <table>

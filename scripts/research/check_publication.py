@@ -59,13 +59,18 @@ for paper in catalog:
     if paper['slug'] == 'antibody-pose-canonicalization':
         blog_pdf = REPO / 'public/blog' / Path(paper['engineeringPath']).name / Path(paper['pdf']).name
         assert blog_pdf.read_bytes() == data, 'Engineering PDF differs from Research PDF'
-        if paper.get('latexKind') == 'derived':
-            with ZipFile(DIST / paper['latexBundle']) as bundle:
-                assert bundle.read('reference.pdf') == data
-                assert bundle.read('main.tex') == (DIST / paper['tex']).read_bytes()
-                assert bundle.read('manuscript.txt') == (DIST / paper['text']).read_bytes()
-                assert paper['sha256'] in bundle.read('main.tex').decode()
+    if paper['slug'] in {'antibody-pose-canonicalization', 'beyond-reconstruction-error'} and paper.get('latexKind') == 'derived':
+        with ZipFile(DIST / paper['latexBundle']) as bundle:
+            assert bundle.read('reference.pdf') == data
+            assert bundle.read('main.tex') == (DIST / paper['tex']).read_bytes()
+            assert bundle.read('manuscript.txt') == (DIST / paper['text']).read_bytes()
+            assert paper['sha256'] in bundle.read('main.tex').decode()
     page=Page();page.feed((DIST/(paper['slug']+'.html')).read_text())
+    if paper.get('revised'):
+        assert f'Revised {paper["revised"]}' in home
+        assert f'Revised {paper["revised"]}' in (DIST/(paper['slug']+'.html')).read_text()
+    for resource in paper.get('resources', []):
+        assert resource['url'] in page.urls, resource['title']
     assert page.meta['og:image'].startswith('https://shodh.ai/research/'),paper['id']
     assert page.meta['og:title']==paper['title']
     for url in page.urls:
