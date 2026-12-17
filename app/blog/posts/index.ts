@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import FreezingVial, { vialAssets, vialSections, vialSlug } from "./freezing-vial";
 import Tf32Rheology, { tf32Sections } from "./tf32-rheology";
 import TritonReactor, { tritonSections } from "./triton-reactor";
 import WrongTest, { wrongTestSections } from "./wrong-test";
@@ -42,6 +43,25 @@ type BlogPost = {
 };
 
 export const blogPosts: readonly BlogPost[] = [
+  {
+    slug: vialSlug,
+    layers: ["L1", "L4"],
+    title: "One Temperature Cannot Describe a Freezing Vial",
+    description:
+      "In a simulation of a water-filled vial, the top finished freezing about 11 minutes after the base. We compared two models against published probe readings.",
+    subtitle:
+      "A probe near the bottom of a vial can suggest that freezing is over while liquid remains at the top. In our simulation of a vial of water, the two events were about 11 minutes apart.",
+    topic: "Freeze-drying",
+    date: "2026-12-16",
+    cover: {
+      src: `${vialAssets}/vial-models.png`,
+      alt: "A single-temperature vial model beside a layered model where the base freezes before the top.",
+      width: 2475,
+      height: 740,
+    },
+    sections: vialSections,
+    Content: FreezingVial,
+  },
   {
     slug: physicsDataSlug,
     layers: ["L1", "L2", "L4"],

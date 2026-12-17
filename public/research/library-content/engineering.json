@@ -1,5 +1,23 @@
 [
   {
+    "slug": "one-temperature-cannot-describe-a-freezing-vial",
+    "title": "One Temperature Cannot Describe a Freezing Vial",
+    "description": "In a simulation of a water-filled vial, the top finished freezing about 11 minutes after the base. We compared two models against published probe readings.",
+    "topic": "Freeze-drying",
+    "date": "2026-12-16",
+    "layers": [
+      "L1",
+      "L4"
+    ],
+    "cover": {
+      "src": "/blog/one-temperature-cannot-describe-a-freezing-vial/vial-models.png",
+      "alt": "A single-temperature vial model beside a layered model where the base freezes before the top.",
+      "width": 2475,
+      "height": 740
+    },
+    "url": "/engineering/one-temperature-cannot-describe-a-freezing-vial"
+  },
+  {
     "slug": "where-physics-models-get-their-data",
     "title": "Where Does a Physics Foundation Model Get Its Data?",
     "description": "What should a model remember from 200,000 simulations? A pair of thermometers shows why keeping the average can erase the clue that matters.",
