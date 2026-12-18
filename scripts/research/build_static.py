@@ -43,7 +43,8 @@ def build():
         return f'<p class="paper-meta byline">By {e(", ".join(p["authors"]))}</p>' if p.get('authors') else ''
 
     def status(p):
-        return f'{e(p.get("publicationType", "Working paper"))} · {p["pages"]} pages'
+        revised = f' · Revised {e(p["revised"])}' if p.get('revised') else ''
+        return f'{e(p.get("publicationType", "Working paper"))} · {p["pages"]} pages{revised}'
 
     def card(p):
         title = e(p['title'])
@@ -129,11 +130,15 @@ def build():
         bundle = f'<a href="{e(asset(p["latexBundle"]))}" class="button secondary" download>Download LaTeX package</a>' if p.get('latexBundle') else ''
         refs = f'<a href="{e(asset(p["bibtex"]))}" class="text-link" download>References (BibTeX)</a>' if p.get('bibtex') else ''
         engineering_link = f'<a href="{e(p["engineeringPath"])}" class="text-link">Related engineering</a>' if p.get('engineeringPath') else ''
+        resources = ''
+        if p.get('resources'):
+            links = ''.join(f'<li><a href="{e(link["url"])}">{e(link["title"])}</a></li>' for link in p['resources'])
+            resources = f'<section class="paper-resources"><h2>Data and code</h2><ul>{links}</ul></section>'
         latex_note = '<p class="publication-note">The LaTeX package contains a PDF-derived transcription.</p>' if p.get('latexKind') == 'derived' else ''
         figures = ''.join(f'<figure><img class="social-figure" src="{e(f["src"])}" loading="lazy" alt="{e(f["alt"])}"><figcaption>{e(f["caption"])}</figcaption></figure>' for f in p.get('figures', []))
         related = [q for q in papers if q['id'] != p['id'] and set(q['layers']) & set(p['layers'])]
         related_html = '<section class="related"><h2>Related flagship papers</h2><div class="related-grid">' + ''.join(f'<a href="/research/{q["slug"]}"><h3>{e(q.get("displayTitle",q["title"]))}</h3></a>' for q in related[:3]) + '</div></section>' if related else ''
-        page_body = f'''<div class="container"><div class="breadcrumb"><a href="/research">All research</a></div><header class="paper-heading" data-domain="{domain_key(p['domain'])}"><div class="heading-art">{art_svg(p['domain'])}</div><span class="eyebrow">{e(layer_label(p['layers']))}</span><h1>{e(p['title'])}</h1>{byline(p)}<p class="paper-meta">{status(p)}</p><div class="actions"><a href="{e(asset(p['pdf']))}" class="button">Read PDF</a><a href="{e(asset(p['pdf']))}" class="button secondary" download="{e(p.get('downloadName',p['title']+'.pdf'))}">Download PDF</a>{bundle}{refs}{engineering_link}</div></header><div class="paper-content"><section class="abstract" aria-labelledby="abstract-title"><h2 id="abstract-title">Abstract</h2><p>{e(p['abstract'])}</p></section>{notes}{figures}{latex_note}<p class="publication-note">This is a {e(p.get('publicationType','Working paper').lower())}. Please refer to the manuscript for methods, results, and limitations.</p></div>{related_html}</div>'''
+        page_body = f'''<div class="container"><div class="breadcrumb"><a href="/research">All research</a></div><header class="paper-heading" data-domain="{domain_key(p['domain'])}"><div class="heading-art">{art_svg(p['domain'])}</div><span class="eyebrow">{e(layer_label(p['layers']))}</span><h1>{e(p['title'])}</h1>{byline(p)}<p class="paper-meta">{status(p)}</p><div class="actions"><a href="{e(asset(p['pdf']))}" class="button">Read PDF</a><a href="{e(asset(p['pdf']))}" class="button secondary" download="{e(p.get('downloadName',p['title']+'.pdf'))}">Download PDF</a>{bundle}{refs}{engineering_link}</div></header><div class="paper-content"><section class="abstract" aria-labelledby="abstract-title"><h2 id="abstract-title">Abstract</h2><p>{e(p['abstract'])}</p></section>{notes}{resources}{figures}{latex_note}<p class="publication-note">This is a {e(p.get('publicationType','Working paper').lower())}. Please refer to the manuscript for methods, results, and limitations.</p></div>{related_html}</div>'''
         (DIST / (p['slug'] + '.html')).write_text(shell(p['title'], p['abstract'][:250], '/' + p['slug'], page_body, p))
     about = '<div class="container"><section class="about-page"><span class="eyebrow">About Shodh Research</span><h1>Exploring AI<br>for science.</h1><div class="about-copy"><p>Our research connects verified simulation, physics-faithful representations, fail-closed validation, and sparse physical foundation models.</p><p>The public library contains selected manuscripts that describe their methods, evidence, and limitations. Use the layer filters to explore the papers behind each part of our work.</p><a class="button" href="/research">Explore the flagship papers</a></div></section></div>'
     (DIST / 'about.html').write_text(shell('About our research', 'The physical intelligence stack and flagship research at Shodh AI.', '/about', about))

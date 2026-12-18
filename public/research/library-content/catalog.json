@@ -102,7 +102,7 @@
       "title": "Beyond Reconstruction Error: Falsification Tests for Scientific Representations",
       "domain": "Research methods",
       "question": "Which reconstruction metrics and pipeline checks can distinguish a controlled defect from ordinary compression error?",
-      "summary": "Joint physical diagnostics rejected 977 of 1,440 altered flow outputs. In crystals, all 96 rejections came from reconstructions already flagged for volume error.",
+      "summary": "Of 977 altered flow outputs flagged by physical checks, 941 passed before the change. All 96 flagged crystal outputs had already failed the volume check.",
       "abstract": "A local reversal of velocity can change a flow’s momentum while barely affecting its reconstruction error. We test whether physical diagnostics can distinguish such defects from ordinary compression error in lossy autoencoder outputs. Across 80 PDEBench trajectories and 80 JARVIS-DFT crystals, each reconstructed with three training seeds, we compare every altered output with its unaltered counterpart. Jointly calibrated diagnostics rejected 977 of 1,440 altered flow outputs (67.8%), compared with 474 for relative L₂ error and 391 for root mean squared error. Of the 977 flow rejections, 941 occurred only after the intervention. In crystals, the joint rule rejected 96 of 1,440 altered outputs (6.7%). All 96 came from reconstructions already flagged for volume error. At least one unaltered or half-precision reconstruction triggered a false rejection for 2 of 80 trajectories and 8 of 80 crystals. At fixed array values, each pipeline check identified all 480 violations of its split, unit or storage rule.",
       "authors": [
         "Shodh AI"
@@ -110,11 +110,11 @@
       "authorType": "Organization",
       "publicationType": "Preprint",
       "pdf": "papers/P27/beyond_reconstruction_error.pdf",
-      "sha256": "8243a3d16441596de2ce5bc9471f2a95c3fe685212acc1e8e042d2d8f853da74",
+      "sha256": "c92516daf994f2725fff505b163d013145a5dcdddc4636707611aefb11986416",
       "pages": 7,
       "tex": "papers/P27/manuscript-derived.tex",
       "latexBundle": "papers/P27/beyond_reconstruction_error_latex.zip",
-      "downloadName": "beyond_reconstruction_error_benchmark_track.pdf",
+      "downloadName": "Beyond_Reconstruction_Error_2026-12-17.pdf",
       "slug": "beyond-reconstruction-error",
       "ogImage": "/social/charts/p27.png",
       "ogAlt": "Figure 4: new rejections following velocity reversal or pressure drift in paired flow reconstructions",
@@ -128,7 +128,27 @@
         "The physical comparisons measure sensitivity to prescribed interventions in two datasets. The pipeline checks use matched pairs with identical decoded arrays."
       ],
       "text": "papers/P27/manuscript.txt",
-      "latexKind": "derived"
+      "latexKind": "derived",
+      "revised": "17 December 2026",
+      "engineeringPath": "/engineering/when-scientific-ai-passes-the-wrong-test",
+      "resources": [
+        {
+          "title": "PDEBench flow data",
+          "url": "https://darus.uni-stuttgart.de/api/access/datafile/164672"
+        },
+        {
+          "title": "JARVIS-DFT crystals",
+          "url": "https://doi.org/10.6084/m9.figshare.6815699"
+        },
+        {
+          "title": "Benchmark code",
+          "url": "https://github.com/shodh-ai/fail_closed_bench"
+        },
+        {
+          "title": "Source ZIP for the tested revision",
+          "url": "https://github.com/shodh-ai/fail_closed_bench/archive/3ae30f38c41c9092f47cef3770d62ae6619d6a40.zip"
+        }
+      ]
     },
     {
       "id": "P26",

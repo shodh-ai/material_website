@@ -1,1049 +1,262 @@
-% PDF-derived LaTeX transcription. Original manuscript source was unavailable.
-% Published PDF SHA-256: 8243a3d16441596de2ce5bc9471f2a95c3fe685212acc1e8e042d2d8f853da74
-% Extracted text SHA-256: c7b7f7aab58dc10cfc5cea1259f266992b32bb66f1b0cdf0d93e2cc5e98a2eb8
-\documentclass{article}
+% PDF-derived transcription of the 17 December 2026 preprint.
+% PDF SHA-256: c92516daf994f2725fff505b163d013145a5dcdddc4636707611aefb11986416
+% Extracted text SHA-256: 912c1168bda877dcf137d0e30c85b4dcb789a69c663feb0c8beed1a9e17d5904
+\documentclass[a4paper]{article}
 \usepackage[T1]{fontenc}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,times}
+\usepackage[margin=24mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,times}
+\usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{3em}
-\title{Beyond Reconstruction Error: Falsification Tests for Scientific Representations}
+% Reuse the original vector illustrations, tables and their captions.
+% Arguments are page, top edge and bottom margin in PDF points.
+\newcommand{\panel}[3]{%
+  \begin{center}
+  \includegraphics[page=#1,trim=32bp #3bp 32bp #2bp,clip,width=\linewidth]{reference.pdf}
+  \end{center}}
+\title{Beyond Reconstruction Error:\\Falsification Tests for Scientific Representations}
 \author{Shodh AI}
-\date{14 December 2026}
+\date{Preprint $\cdot$ Revised 17 December 2026}
 \begin{document}
 \maketitle
-\noindent\textbf{PDF-derived LaTeX transcription.} This editable text follows the PDF extraction. Refer to the published PDF for figures, table layouts, and mathematical notation.
-
-\section*{Abstract}
-
-A local reversal of velocity can change a flow's momentum while barely affecting its reconstruction error. We test whether physical diagnostics can distinguish such defects from ordinary compression error in lossy autoencoder outputs. Across 80 PDEBench trajectories and 80 JARVIS-DFT crystals, each reconstructed with three training seeds, we compare every altered output with its unaltered counterpart. Jointly calibrated diagnostics rejected 977 of 1,440 altered flow outputs (67.8\%), compared with 474 for relative \ensuremath{L_2} error and 391 for root mean squared error. Of the 977 flow rejections, 941 occurred only after the intervention. In crystals, the joint rule rejected 96 of 1,440 altered outputs (6.7\%). All 96 came from reconstructions already flagged for volume error. At least one unaltered or half-precision reconstruction triggered a false rejection for 2 of 80 trajectories and 8 of 80 crystals. At fixed array values, each pipeline check identified all 480 violations of its split, unit or storage rule.
-
-% Extracted chunk 1
-
+\begin{abstract}
+A local reversal of velocity can change a flow's momentum while barely affecting its reconstruction error. We test whether physical diagnostics can distinguish such defects from ordinary compression error in lossy autoencoder outputs. Across 80 PDEBench trajectories and 80 JARVIS-DFT crystals, each reconstructed with three training seeds, we compare every altered output with its unaltered counterpart. Jointly calibrated diagnostics rejected 977 of 1,440 altered flow outputs (67.8\%), compared with 474 for relative $L_2$ error and 391 for root mean squared error. Of the 977 flow rejections, 941 occurred only after the intervention. In crystals, the joint rule rejected 96 of 1,440 altered outputs (6.7\%). All 96 came from reconstructions already flagged for volume error. At least one unaltered or half-precision reconstruction triggered a false rejection for 2 of 80 trajectories and 8 of 80 crystals. At fixed array values, each pipeline check identified all 480 violations of its split, unit or storage rule.
+\end{abstract}
+\noindent\textbf{Keywords} scientific machine learning, lossy compression, physical diagnostics, calibration, data leakage
 
 \section*{1 Introduction}
 
+A researcher reconstructing a compressed flow field may care about the momentum carried by a small region. A global error norm averages over every channel, time and location. The distinction matters when a change affects only a small fraction of the field. It also matters when ordinary compression already distorts the quantity of interest. To measure sensitivity to a new defect, we compare the decision on the altered reconstruction with the decision on the same reconstruction before the change.
 
+\textbf{Physical diagnostics for compression.} ZFP, SZ and SZ3 control the rate or distortion of scientific arrays, and TTHRESH exploits multidimensional tensor structure.\textsuperscript{1--4} Work on gyrokinetic plasma compression evaluates structural and spatiotemporal fidelity alongside distortion.\textsuperscript{5} PDEBench, the simulation suite of Otness et al. and The Well provide public reference trajectories for such comparisons.\textsuperscript{6--8} The sensitivity of fluid benchmarks to baseline choice motivates comparisons with gradient and spectral errors as well as global norms.\textsuperscript{9}
 
+\textbf{Geometry in crystal representations.} SLICES encodes periodic connectivity, CDVAE uses a diffusion decoder and Mat2Seq represents crystals as invariant sequences.\textsuperscript{10--12} These methods highlight distinct questions about the geometry a representation preserves. A shear changes the shape of a cell at fixed volume. A displacement of atoms within the cell changes their positions at fixed lattice. Our tests use both interventions to probe the sensitivity of geometric diagnostics.
 
-
-A researcher reconstructing a compressed flow field may care
-about the momentum carried by a small region. A global error norm averages over every channel, time and location. The
-distinction matters when a change affects only a small fraction of the field. It also matters when ordinary compression
-already distorts the quantity of interest. To measure sensitivity to a new defect, we compare the decision on the altered
-reconstruction with the decision on the same reconstruction
-before the change.
-Physical diagnostics for compression. ZFP, SZ and
-SZ3 control the rate or distortion of scientific arrays, and
-TTHRESH exploits multidimensional tensor structure. 1--4
-Work on gyrokinetic plasma compression evaluates structural
-and spatiotemporal fidelity alongside distortion. 5 PDEBench,
-the simulation suite of Otness et al. and The Well provide public reference trajectories for such comparisons. 6--8 The sensitivity of fluid benchmarks to baseline choice motivates comparisons with gradient and spectral errors as well as global
-norms. 9
-Geometry in crystal representations. SLICES encodes
-periodic connectivity, CDVAE uses a diffusion decoder and
-Mat2Seq represents crystals as invariant sequences. 10--12
-These methods highlight distinct questions about the geometry a representation preserves. A shear changes the shape
-of a cell at fixed volume. A displacement of atoms within
-the cell changes their positions at fixed lattice. Our tests use
-both interventions to probe the sensitivity of geometric diagnostics.
-Evaluation by controlled changes. Verification and validation connect numerical tests to a physical use case. 13;14
-Metamorphic testing compares executions under related inputs, and mutation testing measures responses to deliberate
-faults. 15;16 We apply these ideas to paired reconstructions.
-Shortcut learning and data leakage also motivate direct checks
-of which information reaches an evaluator. 17--19 We therefore
-evaluate physical errors and pipeline integrity separately.
-
+\textbf{Evaluation by controlled changes.} Verification and validation connect numerical tests to a physical use case.\textsuperscript{13;14} Metamorphic testing compares executions under related inputs, and mutation testing measures responses to deliberate faults.\textsuperscript{15;16} We apply these ideas to paired reconstructions. Shortcut learning and data leakage also motivate direct checks of which information reaches an evaluator.\textsuperscript{17--19} We therefore evaluate physical errors and pipeline integrity separately.
 
 \section*{2 Benchmark design}
 
-\section*{2.1 Independent physical units}
+\subsection*{2.1 Independent physical units}
 
-Each of the two datasets contributes 256 physical units. We
-group flow records by trajectory and crystals by reduced composition. A fixed split assigns 128 units to training, 48 to validation and 80 to evaluation in each domain (Fig. 1). All seeds
-and variants of a unit share its assignment. This grouping follows the principle of keeping related observations together in
-scientific validation. 20;21
+Each of the two datasets contributes 256 physical units. We group flow records by trajectory and crystals by reduced composition. A fixed split assigns 128 units to training, 48 to validation and 80 to evaluation in each domain (Fig. 1). All seeds and variants of a unit share its assignment. This grouping follows the principle of keeping related observations together in scientific validation.\textsuperscript{20;21}
 
+\panel{2}{55}{575.89}
 
-\section*{2.2 Two comparisons for each reconstruction}
+\subsection*{2.2 Two comparisons for each reconstruction}
 
-For each unit we decode three records, one per training seed.
-The physical tests compare the reconstructed array with its
-reference using the grid spacing or the number of active sites.
-A second set of tests examines split membership, declared
-units and package sizes (Fig. 2). Keeping the arrays identical
-within each pipeline pair isolates the effect of the accompanying information.
-Physical tests. We reverse velocity in a spatial strip or increase pressure over time in flow fields. We shear the lattice
-or translate alternating sites in crystals. Each operation has
-three intensities, giving 80 \ensuremath{\times} 3 \ensuremath{\times} 2 \ensuremath{\times} 3 = 1,440 altered outputs
-per domain. The controls are the decoded output in single precision and the same output converted to half precision (FP16)
-and back.
-Pipeline tests. A trajectory shared across splits, an incorrect conversion factor and an oversized package can all leave
-the reconstructed array unchanged. We pair each valid record
-with one instance of each defect. The three checks each cover
-160 \ensuremath{\times} 3 = 480 pairs.
+For each unit we decode three records, one per training seed. The physical tests compare the reconstructed array with its reference using the grid spacing or the number of active sites. A second set of tests examines split membership, declared units and package sizes (Fig. 2). Keeping the arrays identical within each pipeline pair isolates the effect of the accompanying information.
 
+\textbf{Physical tests.} We reverse velocity in a spatial strip or increase pressure over time in flow fields. We shear the lattice or translate alternating sites in crystals. Each operation has three intensities, giving 80 $\times$ 3 $\times$ 2 $\times$ 3 = 1,440 altered outputs per domain. The controls are the decoded output in single precision and the same output converted to half precision (FP16) and back.
 
-\section*{2.3 Calibration and outcomes}
+\textbf{Pipeline tests.} A trajectory shared across splits, an incorrect conversion factor and an oversized package can all leave the reconstructed array unchanged. We pair each valid record with one instance of each defect. The three checks each cover 160 $\times$ 3 = 480 pairs.
 
-A single scalar metric and a collection of physical diagnostics each require a decision threshold. We set a nominal 5\%
-false-rejection target for the event that a physical unit has at
-least one rejected control across its three seeds and two precision variants. We use the validation distribution of the largest
+\panel{2}{272}{441.89}
 
-1
+\subsection*{2.3 Calibration and outcomes}
 
+A single scalar metric and a collection of physical diagnostics each require a decision threshold. We set a nominal 5\% false-rejection target for the event that a physical unit has at least one rejected control across its three seeds and two precision variants. We use the validation distribution of the largest scaled error per unit to set a common threshold across diagnostics.
 
-% Extracted chunk 2
-
-Beyond reconstruction error
-
-a
-
-Shodh AI
-
-Public cohorts and split
-
-PDEBench flow
-256 trajectories
-
-JARVIS-DFT
-256 crystal structures
-
-Physical units per domain
-128 train 48 validation 80 evaluation
-
-b Autoencoder architecture and storage
-
-Flow patch 96 values
-Crystal record 33 values
-
-Encoder width 16 / 8
-then tanh bottleneck
-
-8 / 4 signed int8 values
-plus stored auxiliary bytes
-
-Decoder width 16 / 8
-then linear output
-
-Reconstructed
-physical record
-
-Full decoder weights, train-only normalization, index and container count against the byte ceiling.
-The decoder restores the training scale after reconstructing each patch or crystal.
-
-Fig. 1 | Cohorts and autoencoder architecture. a, Each physical unit belongs to one split. b, The first width describes the flow network and the second
-the crystal network. Each model encodes a normalized input as a signed eight-bit vector. The decoder reads this vector and its parameters from the stored
-package.
-
-Change the array
-Perturb flow or geometry
-at three intensities
-
-Physical tests
-Compare both arrays
-with the reference
-
-Table 1
-Rejections before
-and after injection
-
-Keep the array fixed
-Change split membership,
-unit factor or byte count
-
-Pipeline tests
-Check identifiers, units
-and stored bytes
-
-Table 2
-Valid and defective
-records rejected
-
-Stored record
-Decode once per
-unit and seed
-
-Fig. 2 | Paired tests of reconstruction and pipeline integrity. Each branch starts from the same decoded record. The physical tests use array values and
-fixed geometry. The pipeline tests use the records associated with the reconstruction.
-
-scaled error per unit to set a common threshold across diagnostics.
-We report the fraction of altered outputs rejected and the
-fraction of units with any false rejection. We also count how
-often an accepted single-precision reconstruction becomes a
-rejection after the change. This paired count isolates the additional alerts attributable to the intervention.
-
-for relative L2 and zero for RMSE (Fig. 4). The momentum
-diagnostic crossed its threshold in 383 of the 470 cases.
-Pressure drift produced a different pattern. The joint rule
-newly rejected just three outputs at the lowest intensity. At
-each of the two higher intensities, all 234 initially accepted
-outputs crossed the energy threshold. Across all pressure
-changes, the joint rule produced 471 new rejections and relative L2 produced 465.
-
+We report the fraction of altered outputs rejected and the fraction of units with any false rejection. We also count how often an accepted single-precision reconstruction becomes a rejection after the change. This paired count isolates the additional alerts attributable to the intervention.
 
 \section*{3 Results}
 
+\subsection*{3.1 Reconstruction across three training seeds}
 
+We trained one autoencoder per domain for each of three seeds on NVIDIA H100 GPUs. Five runs met the validation stopping criterion. The flow run for seed 41 reached the 450-epoch limit (Fig. 3). We evaluated all six selected checkpoints after quantizing the latent coordinates to signed eight-bit integers.
 
-\section*{3.3 Volume error explains the crystal rejections}
+\panel{3}{54}{604.89}
 
+\subsection*{3.2 Local velocity reversals distinguish the detectors}
 
+The joint rule rejected 977 of 1,440 altered flow outputs (67.8\%, 95\% bootstrap interval 64.4--71.2\%). Relative $L_2$ error, the strongest single metric by rejection count, rejected 474 (32.9\%). Root mean squared error (RMSE) rejected 391 (27.2\%). The joint rule falsely rejected at least one control for two trajectories, compared with one for relative $L_2$ and zero for RMSE (Table 1).
 
-\section*{3.1 Reconstruction across three training seeds}
+Pairing each altered output with its unaltered reconstruction reveals where the difference arises. Of the 977 joint rejections, 36 came from six reconstructions already above threshold. The remaining 941 were new rejections. Velocity reversals accounted for 470 of them, compared with three for relative $L_2$ and zero for RMSE (Fig. 4). The momentum diagnostic crossed its threshold in 383 of the 470 cases.
 
+Pressure drift produced a different pattern. The joint rule newly rejected just three outputs at the lowest intensity. At each of the two higher intensities, all 234 initially accepted outputs crossed the energy threshold. Across all pressure changes, the joint rule produced 471 new rejections and relative $L_2$ produced 465.
 
-In crystals the joint rule rejected 96 of 1,440 altered outputs
-(6.7\%, 95\% bootstrap interval 2.5--11.7\%). All 96 arose from
-the same 16 reconstructions, spanning eight crystals, that exceeded the volume threshold before intervention. Each contributed six rejections. Both the lattice shear and the site displacement preserved every joint decision. Relative L2 produced 12 new rejections at the largest intensity, nine for shear
-and three for site displacement (Supplementary Table 1).
+\panel{3}{240}{407.89}
 
-We trained one autoencoder per domain for each of three
-seeds on NVIDIA H100 GPUs. Five runs met the validation
-stopping criterion. The flow run for seed 41 reached the 450epoch limit (Fig. 3). We evaluated all six selected checkpoints
-after quantizing the latent coordinates to signed eight-bit integers.
+\panel{3}{439}{190.89}
 
+\subsection*{3.3 Volume error explains the crystal rejections}
 
-\section*{3.2 Local velocity reversals distinguish the detectors}
+In crystals the joint rule rejected 96 of 1,440 altered outputs (6.7\%, 95\% bootstrap interval 2.5--11.7\%). All 96 arose from the same 16 reconstructions, spanning eight crystals, that exceeded the volume threshold before intervention. Each contributed six rejections. Both the lattice shear and the site displacement preserved every joint decision. Relative $L_2$ produced 12 new rejections at the largest intensity, nine for shear and three for site displacement (Supplementary Table 1).
 
+\subsection*{3.4 Calibration changes the balance of errors}
 
+Setting each diagnostic's threshold at its own validation maximum yielded 1,224 rejections of altered flow outputs and false rejections for six trajectories. Joint calibration reduced these counts to 977 and two. For crystals, the corresponding counts changed from 85 to 96 altered outputs and from ten to eight units with false rejections. The separate thresholds yielded 15 new crystal rejections and reversed 20 prior rejections. The joint rule left all crystal decisions unchanged.
 
-\section*{3.4 Calibration changes the balance of errors}
+A separate precision test applied FP16 rounding directly to the reference arrays. With thresholds calibrated for this operation, six of 80 flow trajectories (7.5\%) and four of 80 crystals (5.0\%) triggered a rejection (Supplementary Table 2).
 
+\subsection*{3.5 Pipeline integrity at fixed array values}
 
-The joint rule rejected 977 of 1,440 altered flow outputs
-(67.8\%, 95\% bootstrap interval 64.4--71.2\%). Relative L2 error, the strongest single metric by rejection count, rejected
-474 (32.9\%). Root mean squared error (RMSE) rejected 391
-(27.2\%). The joint rule falsely rejected at least one control for
-two trajectories, compared with one for relative L2 and zero
-for RMSE (Table 1).
-Pairing each altered output with its unaltered reconstruction reveals where the difference arises. Of the 977 joint
-rejections, 36 came from six reconstructions already above
-threshold. The remaining 941 were new rejections. Velocity reversals accounted for 470 of them, compared with three
+Each pipeline check rejected all 480 defective records and accepted their 480 valid counterparts (Table 2). The tests identified overlap through the training parent identifiers, a conversion error through an independent table of unit factors and an oversized package through its measured length.
 
-Setting each diagnostic's threshold at its own validation maximum yielded 1,224 rejections of altered flow outputs and false
-rejections for six trajectories. Joint calibration reduced these
-counts to 977 and two. For crystals, the corresponding counts
-changed from 85 to 96 altered outputs and from ten to eight
-units with false rejections. The separate thresholds yielded 15
-new crystal rejections and reversed 20 prior rejections. The
-joint rule left all crystal decisions unchanged.
-A separate precision test applied FP16 rounding directly
-to the reference arrays. With thresholds calibrated for this
+\panel{4}{54}{695.89}
 
-2
+\subsection*{3.6 Storage cost and physical error}
 
+We measured the storage and reconstruction errors of the representations on the same 80 evaluation units per domain (Fig. 5). At a 48 KiB flow budget, SZ3 used 39,578 bytes on average with a fluctuation-normalized RMSE of 0.0361. The autoencoder used 14,559 bytes with an error of 0.1547. The two methods also differed in mean mass drift, 0.000128 for SZ3 and 0.00350 for the autoencoder.
 
-% Extracted chunk 3
+Sharing the decoder and normalization parameters across 80 records reduces the mean cost of the flow autoencoder to 5,338 bytes per trajectory and the crystal autoencoder to 832 bytes per structure. Direct storage of the canonical crystal array reconstructs it exactly in 558 bytes on average (Fig. 5c,d). Even with the shared payload spread over an arbitrarily large collection, the autoencoder requires 794 bytes per crystal (Supplementary Table 3).
 
-Beyond reconstruction error
-
-Shodh AI
-
-b Periodic crystals
-Seed 17
-Seed 41
-Seed 83
-
-10\ensuremath{-}1
-
-Validation MSE
-
-Validation MSE
-
-a Compressible flow
-
-10\ensuremath{-}2
-
-Seed 17
-Seed 41
-Seed 83
-
-1.0
-
-0.8
-
-0.6
-0
-
-100
-
-200
-Epoch
-
-300
-
-400
-
-0
-
-50
-
-100
-
-150
-Epoch
-
-200
-
-250
-
-Fig. 3 | Validation loss across training seeds. a, Mean squared error (MSE) for normalized flow patches on a log scale. b, MSE for normalized crystal
-records on a linear scale. Filled circles mark the stopping criterion and the open square marks the epoch limit.
-Table 1 | Tensor-only physical falsification on lossy autoencoder outputs. Each domain includes 80 physical units and three seeds. FP32 and FP16 give
-rejected controls. The Units column counts each physical unit with any rejected control once. Altered and Rate give the number and fraction rejected after
-intervention. New counts the subset accepted before intervention.
-
-Method
-Compressible flow
-RMSE
-Relative L2
-Gradient error
-Fourier amplitude error
-Separate maxima
-Joint physical diagnostics
-Periodic crystals
-RMSE
-Relative L2
-Separate maxima
-Joint physical diagnostics
-Joint diagnostics
-
-a
-
-FP32
-
-FP16
-
-Units
-
-Altered
-
-Rate
-
-New
-
-0/240
-1/240
-6/240
-2/240
-15/240
-6/240
-
-0/240
-1/240
-6/240
-2/240
-15/240
-6/240
-
-0/80
-1/80
-5/80
-2/80
-6/80
-2/80
-
-391/1,440
-474/1,440
-81/1,440
-24/1,440
-1,224/1,440
-977/1,440
-
-27.2\%
-32.9\%
-5.6\%
-1.7\%
-85.0\%
-67.8\%
-
-391
-468
-45
-12
-1,134
-941
-
-2/240
-6/240
-15/240
-16/240
-
-2/240
-6/240
-15/240
-16/240
-
-1/80
-3/80
-10/80
-8/80
-
-12/1,440
-48/1,440
-85/1,440
-96/1,440
-
-0.8\%
-3.3\%
-5.9\%
-6.7\%
-
-0
-12
-15
-0
-
-Relative L2
-
-Velocity reversal
-
-b
-
-RMSE
-
-Pressure drift
-
-70
-
-2.5\%
-
-3
-
-2.5\%
-
-0
-
-1
-
-0
-
-0
-187
-
-12\%
-
-234
-
-12\%
-
-1
-
-225
-
-0
-
-151
-213
-
-45\%
-
-234
-
-45\%
-
-2
-
-239
-
-0
-
-0
-
-240
-
-60
-
-120
-
-180
-
-240
-
-0
-
-60
-
-120
-
-180
-
-240
-
-Fig. 4 | New rejections after flow interventions. Each group contains 240 paired outputs. Bars count changes from acceptance to rejection. The percentages
-denote a, the fraction of the grid with reversed velocity or b, the final increase in pressure. Supplementary Table 1 gives the corresponding counts for all
-methods and crystal interventions.
-
-
-\section*{3.6 Storage cost and physical error}
-
-
-operation, six of 80 flow trajectories (7.5\%) and four of 80
-crystals (5.0\%) triggered a rejection (Supplementary Table 2).
-
-We measured the storage and reconstruction errors of the
-representations on the same 80 evaluation units per domain
-(Fig. 5). At a 48 KiB flow budget, SZ3 used 39,578 bytes on
-average with a fluctuation-normalized RMSE of 0.0361. The
-autoencoder used 14,559 bytes with an error of 0.1547. The
-two methods also differed in mean mass drift, 0.000128 for
-SZ3 and 0.00350 for the autoencoder.
-Sharing the decoder and normalization parameters across
-80 records reduces the mean cost of the flow autoencoder to
-
-
-\section*{3.5 Pipeline integrity at fixed array values}
-
-Each pipeline check rejected all 480 defective records and accepted their 480 valid counterparts (Table 2). The tests identified overlap through the training parent identifiers, a conversion error through an independent table of unit factors and an
-oversized package through its measured length.
-
-3
-
-
-% Extracted chunk 4
-
-Beyond reconstruction error
-
-Shodh AI
-
-Table 2 | Pipeline and split integrity checks on matched controls. Each check uses 480 matched pairs across both domains. Within a pair, both the decoded
-array and its reference stay fixed.
-
-Check
-
-Evidence compared
-
-Split ancestry
-Declared unit conversion
-Stored-byte ceiling
-
-Intersect training and reporting parent identifiers.
-Compare the declared factor to a fixed independent unit map.
-Verify the container and measure all stored bytes.
-TTHRESH
-POD/SVD
-
-Tucker
-Learned
-
-Canonical
-Linear
-
-a Compressible flow
-
-Defects rejected
-
-0/480
-0/480
-0/480
-
-480/480
-480/480
-480/480
-
-Carrier only
-Metadata only
-
-b Compressible flow
-
-101
-
-10\ensuremath{-}1
-
-Mass drift error
-
-Fluctuation-normalized RMSE
-
-SZ3
-ZFP
-
-Valid rejected
-
-100
-10\ensuremath{-}1
-
-10\ensuremath{-}2
-10\ensuremath{-}3
-10\ensuremath{-}4
-
-10\ensuremath{-}2
-16
-
-32
-
-64
-
-16
-
-32
-
-Mean realized total bytes (KiB)
-
-Pair-distance relative error
-
-c Periodic crystals
-Relative L2 error
-
-1.0
-0.8
-0.6
-0.4
-0.2
-0.0
-0.5
-
-1
-
-2
-
-4
-
-d Periodic crystals
-1.0
-0.8
-0.6
-0.4
-0.2
-0.0
-
-Mean realized total bytes (KiB)
-
-0.5
-
-1
-
-2
-
-4
-
-Mean realized total bytes (KiB)
-
-e Compressible flow coverage
-SZ3
-ZFP
-TTHRESH
-POD/SVD
-Tucker
-Learned
-Carrier only
-Metadata only
-
-64
-
-Mean realized total bytes (KiB)
-
-f Periodic crystals coverage
-
-80/80
-80/80
-80/80
-80/80
-80/80
-80/80
-0/80
-0/80
-
-80/80
-80/80
-80/80
-80/80
-80/80
-80/80
-0/80
-0/80
-
-80/80
-80/80
-80/80
-80/80
-80/80
-80/80
-0/80
-0/80
-
-24
-
-48
-
-96
-
-Canonical
-
-0/80
-
-80/80
-
-80/80
-
-Linear
-
-0/80
-
-80/80
-
-80/80
-
-Learned
-
-0/80
-
-0/80
-
-80/80
-
-Carrier only
-
-80/80
-
-80/80
-
-80/80
-
-Metadata only
-
-0/80
-
-80/80
-
-80/80
-
-0.5
-
-2
-
-8
-
-Declared total-byte ceiling (KiB)
-
-Declared total-byte ceiling (KiB)
-
-Circle, square and triangle indicate increasing ceilings (except the Canonical ring).
-All plotted means use full cohorts; zero coverage is omitted. Teal rings distinguish Canonical from Metadata only.
-Bars show marginal 95\% bootstrap intervals. Dotted curves connect nondominated full-cohort means.
-
-Fig. 5 | Realized rates and physical reconstruction errors. The horizontal coordinate is the mean actual total bytes for each eligible comparator point.
-Vertical values are reconstruction or physical errors, with 95\% intervals over physical units. Panels e and f give the number of units that fit each budget. The
-ring separates the overlapping canonical and metadata points.
-
+\panel{4}{150}{170.89}
 
 \section*{4 Methods}
 
+\subsection*{4.1 Data and split construction}
 
-5,338 bytes per trajectory and the crystal autoencoder to 832
-bytes per structure. Direct storage of the canonical crystal array reconstructs it exactly in 558 bytes on average. Even with
-the shared payload spread over an arbitrarily large collection,
-the autoencoder requires 794 bytes per crystal (Supplementary Table 3).
+We select 256 trajectories without replacement from the public PDEBench periodic 1D compressible Navier--Stokes dataset.\textsuperscript{6;22} We retain the source resolution of 1,024 cells and 16 time points per trajectory, with density, longitudinal velocity and pressure. The HDF5 file is pinned to the publisher's MD5 and the mirror's SHA-256. Each selected record and each trajectory's initial state have recorded hashes. We verify that initial states are distinct before assigning trajectories to splits.
 
+The crystal module selects 256 bulk entries with two to eight sites from the 2022 JARVIS-DFT archive.\textsuperscript{23;24} It keeps one entry per reduced composition and excludes repeated nonempty ICSD identifiers. For a lattice matrix $L$ we retain the Cholesky factor of $LL^\mathrm{T}$, wrap the site coordinates in fractional space and pad to eight sites. Species and site count are stored as index information. The fixed partition assignment hashes the physical parent identifier with the dataset seed. The manifest records each identifier, hash and assignment.
 
-\section*{4.1 Data and split construction}
+\subsection*{4.2 Autoencoder architecture and training}
 
-We select 256 trajectories without replacement from the
-public PDEBench periodic 1D compressible Navier--Stokes
-dataset. 6;22 We retain the source resolution of 1,024 cells and
-16 time points per trajectory, with density, longitudinal velocity and pressure. The HDF5 file is pinned to the publisher's
+The grid network operates frame by frame on 32 spatial points and three channels, giving 96 values per patch. Its multilayer encoder uses widths 96 $\to$ 16 $\to$ 8. The crystal model represents a site-padded crystal in 33 values and uses widths 33 $\to$ 8 $\to$ 4. Both use tanh in the hidden and latent layers. The decoder mirrors the hidden width and uses a linear output, followed by the inverse normalization fitted on training data. Training uses a continuous bottleneck. In the stored representation the latent is rounded to signed int8 after scaling by 127. Decoding loads the integer latent, normalizer and decoder weights from the package. We optimize normalized MSE with Adam at learning rate 0.002, using 2,048 grid patches or 32 crystal records per minibatch. We use seeds 17, 41 and 83, a cap of 450 epochs, and validation loss for checkpoint selection. The stopping rule requires 32 epochs without a 0.1\% improvement, with a minimum of 50 epochs.
 
-4
+The CPU evaluator writes the quantized latent vector, decoder weights, normalization parameters and index to a package. It verifies member lengths and hashes, divides the stored latent coordinates by 127 and reconstructs the array using the packaged decoder. The physical tests take the resulting array, its reference and the fixed spatial spacing or active site count as input.
 
+\subsection*{4.3 Interventions on decoded arrays}
 
-% Extracted chunk 5
+For each intensity $s\in\{0.025,0.12,0.45\}$, we negate the velocity at the first $\operatorname{round}(1024s)$ spatial positions at every time. The second intervention multiplies pressure in frame $t$ by $1+st/15$, where $t=0,\ldots,15$. For the crystal shear, we replace the first lattice vector $a$ with $a+sb$, where $b$ is the second vector. The site displacement adds $s$ modulo one to the first fractional coordinate of every other active site, beginning with the first. Each intervention starts from the single-precision reconstruction.
 
-Beyond reconstruction error
+\subsection*{4.4 Physical diagnostics}
 
-Shodh AI
+Both domains use RMSE and relative $L_2$ error. For an array $x$ and reference $y$, the latter is $\mathrm{RMS}(x-y)/\max(\mathrm{RMS}(y),10^{-12})$. We compute both metrics on the full array, including padded coordinates for crystals.
 
-MD5 and the mirror's SHA-256. Each selected record and
-each trajectory's initial state have recorded hashes. We verify
-that initial states are distinct before assigning trajectories to
-splits.
-The crystal module selects 256 bulk entries with two to
-eight sites from the 2022 JARVIS-DFT archive. 23;24 It keeps
-one entry per reduced composition and excludes repeated
-nonempty ICSD identifiers. For a lattice matrix L we retain
-the Cholesky factor of LL T , wrap the site coordinates in fractional space and pad to eight sites. Species and site count
-are stored as index information. The fixed partition assignment hashes the physical parent identifier with the dataset
-seed. The manifest records each identifier, hash and assignment.
+We measure mass, momentum and energy drift against the corresponding PDEBench trajectory. For the periodic domain the integrals use the uniform cell measure. The ideal-gas total energy density is $p/(\gamma-1)+\rho u^2/2$ with $\gamma=5/3$ from the simulation configuration. Other diagnostics include periodic gradient and velocity-divergence errors, errors at the ends of the indexed grid, the nonzero Fourier amplitude spectrum, and the 99th percentile of absolute error. Fluctuation-normalized RMSE divides each channel and time slice by its reference spatial standard deviation with a floor of $10^{-4}$.
 
-from the simulation configuration. Other diagnostics include
-periodic gradient and velocity-divergence errors, errors at the
-ends of the indexed grid, the nonzero Fourier amplitude spectrum, and the 99th percentile of absolute error. Fluctuationnormalized RMSE divides each channel and time slice by its
-reference spatial standard deviation with a floor of 10\ensuremath{-}4 .
-For crystals, we compare cell Gram tensors, volumes,
-wrapped fractional-coordinate error and sorted periodic pair
-distances. The image search covers the 27 translations in
-\{\ensuremath{-}1, 0, 1\}3 for each pair. Supplementary Table 2 lists all 11
-flow and six crystal thresholds.
+For crystals, we compare cell Gram tensors, volumes, wrapped fractional-coordinate error and sorted periodic pair distances. The image search covers the 27 translations in $\{-1,0,1\}^3$ for each pair. Supplementary Table 2 lists all 11 flow and six crystal thresholds.
 
+\subsection*{4.5 Joint calibration}
 
-\section*{4.5 Joint calibration}
+For diagnostic $j$, let $a_j$ be the median positive error among the control reconstructions of the 128 training units, with a floor of $10^{-12}$. We use the floor if all errors vanish. Let $e_{ijsv}$ denote the error on validation unit $i$, training seed $s$ and precision variant $v$. We compute
 
-For diagnostic j, let aj be the median positive error among the
-control reconstructions of the 128 training units, with a floor
-of 10\ensuremath{-}12 . We use the floor if all errors vanish. Let eijsv denote
-the error on validation unit i, training seed s and precision
-variant v. We compute
+\begin{equation}M_i=\max_{j,s,v}e_{ijsv}/a_j,\qquad q=M_{(47)},\end{equation}
 
+where $M_{(47)}$ is the 47th smallest of 48 validation maxima. The rank follows the split conformal rule $\lceil(48+1)(1-0.05)\rceil$.\textsuperscript{25} A candidate triggers rejection if any $e_j>a_j q$. Each scalar baseline uses the same procedure restricted to one metric. The separate-threshold comparator uses each diagnostic's validation maximum plus $10^{-12}$. The reference precision test estimates its scales and threshold from one FP16 round trip per reference unit.
 
-\section*{4.2 Autoencoder architecture and training}
+\subsection*{4.6 Paired outcomes and uncertainty}
 
-The grid network operates frame by frame on 32 spatial points
-and three channels, giving 96 values per patch. Its multilayer
-encoder uses widths 96 \ensuremath{\to} 16 \ensuremath{\to} 8. The crystal model represents a site-padded crystal in 33 values and uses widths
-33 \ensuremath{\to} 8 \ensuremath{\to} 4. Both use tanh in the hidden and latent layers.
-The decoder mirrors the hidden width and uses a linear output, followed by the inverse normalization fitted on training
-data. Training uses a continuous bottleneck. In the stored
-representation the latent is rounded to signed int8 after scaling by 127. Decoding loads the integer latent, normalizer
-and decoder weights from the package. We optimize normalized MSE with Adam at learning rate 0.002, using 2,048 grid
-patches or 32 crystal records per minibatch. We use seeds 17,
-41 and 83, a cap of 450 epochs, and validation loss for checkpoint selection. The stopping rule requires 32 epochs without
-a 0.1\% improvement, with a minimum of 50 epochs.
-The CPU evaluator writes the quantized latent vector, decoder weights, normalization parameters and index to a package. It verifies member lengths and hashes, divides the stored
-latent coordinates by 127 and reconstructs the array using the
-packaged decoder. The physical tests take the resulting array,
-its reference and the fixed spatial spacing or active site count
-as input.
+Let $R(y)$ equal one when a reconstruction $y$ is rejected. For a change $T$, we record both $R(Ty)$ and the additional rejection
 
-Mi = max eijsv /aj ,
-j,s,v
+\begin{equation}A(y,T)=[1-R(y)]R(Ty).\end{equation}
 
-q = M(47) ,
+We sum both indicators over the same 1,440 pairs per domain. A false rejection at the unit level occurs when any of its six unaltered controls triggers a rejection. We estimate 95\% percentile intervals by resampling the 80 physical units with replacement 2,000 times using seed 1847. Each sampled unit retains all seeds, precision variants and changes.
 
-(1)
+\subsection*{4.7 Pipeline interventions}
 
-where M(47) is the 47th smallest of 48 validation maxima.
-The rank follows the split conformal rule \ensuremath{\lceil}(48 + 1)(1 \ensuremath{-}
-0.05)\ensuremath{\rceil}. 25 A candidate triggers rejection if any ej > aj q. Each
-scalar baseline uses the same procedure restricted to one metric. The separate-threshold comparator uses each diagnostic's
-validation maximum plus 10\ensuremath{-}12 . The reference precision test
-estimates its scales and threshold from one FP16 round trip
-per reference unit.
+We insert the evaluation unit's identifier into a copy of the training membership set and test for overlap. For unit conversions we replace the declared pressure factor of 1,000 (kPa to Pa) or length factor of 0.1 (angstrom to nm) with one. The check compares the declaration with a fixed conversion map. For the byte test we add an auxiliary file equal in size to the entire budget, 48 KiB for flow and 8 KiB for crystals. We verify the stored package and check exact equality of the decoded arrays before and after padding.
 
+\subsection*{4.8 Storage budgets and comparator selection}
 
-\section*{4.6 Paired outcomes and uncertainty}
+A standalone record includes the encoded payload, auxiliary bytes, index, normalization parameters and container. We measure all five terms on disk. For a collection of $N$ records sharing a model, we divide the common decoder and normalization bytes by $N$ and charge every record its own metadata and carrier bytes.
 
-Let R(y) equal one when a reconstruction y is rejected. For a
-change T , we record both R(T y) and the additional rejection
-A(y, T ) = [1 \ensuremath{-} R(y)]R(T y).
-
-(2)
-
-We sum both indicators over the same 1,440 pairs per domain.
-A false rejection at the unit level occurs when any of its six
-unaltered controls triggers a rejection. We estimate 95\% percentile intervals by resampling the 80 physical units with replacement 2,000 times using seed 1847. Each sampled unit
-retains all seeds, precision variants and changes.
-
-
-\section*{4.3 Interventions on decoded arrays}
-
-For each intensity s \ensuremath{\in} \{0.025, 0.12, 0.45\}, we negate the
-velocity at the first round(1024s) spatial positions at every
-time. The second intervention multiplies pressure in frame t
-by 1 + st/15, where t = 0, ... , 15. For the crystal shear, we
-replace the first lattice vector a with a + sb, where b is the
-second vector. The site displacement adds s modulo one to
-the first fractional coordinate of every other active site, beginning with the first. Each intervention starts from the singleprecision reconstruction.
-
-
-\section*{4.7 Pipeline interventions}
-
-We insert the evaluation unit's identifier into a copy of the
-training membership set and test for overlap. For unit conversions we replace the declared pressure factor of 1,000 (kPa to
-Pa) or length factor of 0.1 (angstrom to nm) with one. The
-check compares the declaration with a fixed conversion map.
-For the byte test we add an auxiliary file equal in size to the
-entire budget, 48 KiB for flow and 8 KiB for crystals. We verify the stored package and check exact equality of the decoded
-arrays before and after padding.
-
-
-\section*{4.4 Physical diagnostics}
-
-Both domains use RMSE and relative L2 error. For
-an array x and reference y, the latter is RMS(x \ensuremath{-}
-y)/ max(RMS(y), 10\ensuremath{-}12 ). We compute both metrics on the
-full array, including padded coordinates for crystals.
-We measure mass, momentum and energy drift against the
-corresponding PDEBench trajectory. For the periodic domain the integrals use the uniform cell measure. The idealgas total energy density is p/(\ensuremath{\gamma} \ensuremath{-} 1) + \ensuremath{\rho}u2 /2 with \ensuremath{\gamma} = 5/3
-
-
-\section*{4.8 Storage budgets and comparator selection}
-
-A standalone record includes the encoded payload, auxiliary
-bytes, index, normalization parameters and container. We
-measure all five terms on disk. For a collection of N records
-sharing a model, we divide the common decoder and normalization bytes by N and charge every record its own metadata
-and carrier bytes.
-5
-
-
-% Extracted chunk 6
-
-Beyond reconstruction error
-
-Shodh AI
-
-Data availability
-
-The grid comparators include SZ3 3.3.2, ZFP 1.0.1 and
-TTHRESH, plus POD/SVD and Tucker truncations. 1;3;4;26;27
-For each grid trajectory the fixed ceilings are 24,576, 49,152
-and 98,304 bytes. The corresponding crystal ceilings are
-512, 2,048 and 8,192 bytes. The crystal comparators include
-canonical coordinates and a linear basis fitted to training data.
-Two additional controls store the full array in metadata or
-broadcast a minimal carrier, the spatial mean for flow and zeros for crystals. The rate search evaluates a fixed menu of
-ranks or codec parameters and selects the largest measured
-package that fits the ceiling. For each eligible record a fresh
-process decodes the selected package. We average learned results across seeds within each unit before computing cohort
-means.
-
-Flow data are available from PDEBench on DaRUS and crystal structures from the JARVIS-DFT archive. The companion
-archive includes the split manifest, model weights, validation
-traces and per-unit scores. Reconstructing the input arrays requires the publisher data.
-
-Code availability
-The public Python repository provides the encoders, decoders, metrics and dataset preparation tools. The companion archive includes the experiment protocol, CPU evaluation
-script, score verifier and paired analysis.
-
-
-\section*{References}
-
-
+The grid comparators include SZ3 3.3.2, ZFP 1.0.1 and TTHRESH, plus POD/SVD and Tucker truncations.\textsuperscript{1;3;4;26;27} For each grid trajectory the fixed ceilings are 24,576, 49,152 and 98,304 bytes. The corresponding crystal ceilings are 512, 2,048 and 8,192 bytes. The crystal comparators include canonical coordinates and a linear basis fitted to training data. Two additional controls store the full array in metadata or broadcast a minimal carrier, the spatial mean for flow and zeros for crystals. The rate search evaluates a fixed menu of ranks or codec parameters and selects the largest measured package that fits the ceiling. For each eligible record a fresh process decodes the selected package. We average learned results across seeds within each unit before computing cohort means.
 
 \section*{5 Discussion}
 
+A velocity reversal changes the sign of a contribution to momentum and leaves its contribution to kinetic energy unchanged. If the affected strip is narrow, a global norm also averages its error over many unchanged cells. The extra sensitivity of the momentum diagnostic in this experiment illustrates how a physical quantity can expose the effect of a local change.
 
-1. Lindstrom, P. Fixed-rate compressed floating-point arrays. IEEE
-Trans. Vis. Comput. Graph. 20, 2674--2683 (2014).
-doi:10.1109/TVCG.2014.2346458.
-2. Liang, X. et al. Error-controlled lossy compression optimized for
-high compression ratios of scientific datasets. In IEEE
-International Conference on Big Data, 438--447 (2018).
-doi:10.1109/BigData.2018.8622520.
-3. Liang, X. et al. SZ3: a modular framework for composing
-prediction-based error-bounded lossy compressors. IEEE Trans.
-Big Data 9, 485--498 (2023).
-doi:10.1109/TBDATA.2022.3201176.
-4. Ballester-Ripoll, R., Lindstrom, P. \& Pajarola, R. TTHRESH:
-tensor compression for multidimensional visual data. IEEE
-Trans. Vis. Comput. Graph. 26, 2891--2903 (2020).
-doi:10.1109/TVCG.2019.2904063.
-5. Galletti, G. et al. Physics-informed neural compression of
-high-dimensional plasma data. Preprint at arXiv:2602.04758
-(2026).
-6. Takamoto, M. et al. PDEBench: an extensive benchmark for
-scientific machine learning. In Advances in Neural Information
-Processing Systems 35 (2022).
-7. Otness, K. et al. An extensible benchmark suite for learning to
-simulate physical systems. In NeurIPS Datasets and Benchmarks
-(2021).
-8. Ohana, R. et al. The Well: a large-scale collection of diverse
-physics simulations for machine learning. In NeurIPS Datasets
-and Benchmarks (2024).
-9. McGreivy, N. \& Hakim, A. Weak baselines and reporting biases
-lead to overoptimism in machine learning for fluid-related partial
-differential equations. Nat. Mach. Intell. 6, 1256--1269 (2024).
-doi:10.1038/s42256-024-00897-5.
-10. Xiao, H. et al. An invertible, invariant crystal representation for
-inverse design of solid-state materials using generative deep
-learning. Nat. Commun. 14, 7027 (2023).
-doi:10.1038/s41467-023-42870-7.
-11. Xie, T., Fu, X., Ganea, O.-E., Barzilay, R. \& Jaakkola, T. Crystal
-diffusion variational autoencoder for periodic material
-generation. In International Conference on Learning
-Representations (2022). arXiv:2110.06197.
-12. Yan, K. et al. Invariant tokenization of crystalline materials for
-language model enabled generation. In Advances in Neural
-Information Processing Systems 37 (2024).
-13. Yeo, D. A summary of industrial verification, validation, and
-uncertainty quantification procedures in computational fluid
-dynamics. NIST IR 8298 (2020). doi:10.6028/NIST.IR.8298.
-14. ASME. Standard for Verification and Validation in
-Computational Fluid Dynamics and Heat Transfer. V\&V
-20-2009 (2009).
+For crystals, the relevant geometry explains why counting rejections alone can mislead. Adding a multiple of one lattice vector to another preserves the determinant. Moving sites inside a fixed cell also preserves its volume. Volume was the only diagnostic that crossed its joint threshold on any of the altered crystals. At the nominal 5\% target, joint split conformal calibration on the 33 $\to$ 8 $\to$ 4 autoencoder's large baseline geometric errors (Fig. 5c,d) yielded cell Gram and pair-distance thresholds ($a_j q$) of 2.20 and 2.17, exceeding even the largest errors at $s=0.45$ (1.94 and 0.94, respectively). A detector responding to a pre-existing volume error can therefore appear sensitive to a shear even when its decision stays fixed. Reporting the paired decision alongside the aggregate rejection rate reveals this distinction.
 
-A velocity reversal changes the sign of a contribution to
-momentum and leaves its contribution to kinetic energy unchanged. If the affected strip is narrow, a global norm also
-averages its error over many unchanged cells. The extra sensitivity of the momentum diagnostic in this experiment illustrates how a physical quantity can expose the effect of a local
-change.
-For crystals, the relevant geometry explains why counting
-rejections alone can mislead. Adding a multiple of one lattice
-vector to another preserves the determinant. Moving sites inside a fixed cell also preserves its volume. Volume was the
-only diagnostic that crossed its joint threshold on any of the
-altered crystals. A detector responding to a pre-existing volume error can therefore appear sensitive to a shear even when
-its decision stays fixed. Reporting the paired decision alongside the aggregate rejection rate reveals this distinction.
-The pipeline experiment illustrates a complementary issue.
-Two records can carry identical values and disagree about how
-to use them. A split identifier determines whether a sample belongs to an independent evaluation set. A unit declaration determines the scale a downstream calculation will apply. Testing these facts directly keeps their contribution separate from
-the measured sensitivity of physical diagnostics.
+The pipeline experiment illustrates a complementary issue. Two records can carry identical values and disagree about how to use them. A split identifier determines whether a sample belongs to an independent evaluation set. A unit declaration determines the scale a downstream calculation will apply. Testing these facts directly keeps their contribution separate from the measured sensitivity of physical diagnostics.
 
+\subsection*{5.1 Limitations}
 
-\section*{5.1 Limitations}
+This retrospective analysis reuses a previously evaluated cohort of one-dimensional periodic flows and small crystals. The paired decision analysis is exploratory. Injected changes measure sensitivity to the specified operations and intensities. Their frequency in deployed compressors is unknown. The pipeline results describe deterministic checks of recorded membership, declared units and byte counts. The crystal diagnostics measure geometry within a fixed cell convention and a finite image search.
 
-This retrospective analysis reuses a previously evaluated cohort of one-dimensional periodic flows and small crystals.
-The paired decision analysis is exploratory. Injected changes
-measure sensitivity to the specified operations and intensities. Their frequency in deployed compressors is unknown.
-The pipeline results describe deterministic checks of recorded
-membership, declared units and byte counts. The crystal diagnostics measure geometry within a fixed cell convention and
-a finite image search.
-Checkpoint selection and threshold calibration share the
-48 validation units. The usual split conformal guarantee assumes exchangeable calibration and evaluation scores for a
-fixed scoring rule. Reuse of the validation data for model selection makes 5\% a nominal target here. The observed crystal
-false-rejection rate was 10\% at the unit level.
+Checkpoint selection and threshold calibration share the 48 validation units. The usual split conformal guarantee assumes exchangeable calibration and evaluation scores for a fixed scoring rule. Reuse of the validation data for model selection makes 5\% a nominal target here. The observed crystal false-rejection rate was 10\% at the unit level.
 
-6
+\clearpage
 
+\section*{Data availability}
 
-% Extracted chunk 7
+Flow trajectories come from PDEBench on DaRUS and crystals from the JARVIS-DFT archive. The companion archive includes the split manifest, model weights, validation traces and per-unit scores. Reconstructing the input arrays requires the publisher data.
 
-Beyond reconstruction error
+\noindent\href{https://darus.uni-stuttgart.de/api/access/datafile/164672}{PDEBench flow data}\par
+\noindent{\small\url{https://darus.uni-stuttgart.de/api/access/datafile/164672}}\par
 
-Shodh AI
+\noindent\href{https://doi.org/10.6084/m9.figshare.6815699}{JARVIS-DFT crystals}\par
+\noindent{\small\url{https://doi.org/10.6084/m9.figshare.6815699}}\par
 
-15. Lin, X., Simon, M. \& Niu, N. Exploratory metamorphic testing
-for scientific software. Comput. Sci. Eng. 22, 78--87 (2020).
-doi:10.1109/MCSE.2018.2880577.
-16. Jia, Y. \& Harman, M. An analysis and survey of the development
-of mutation testing. IEEE Trans. Softw. Eng. 37, 649--678 (2011).
-doi:10.1109/TSE.2010.62.
-17. Geirhos, R. et al. Shortcut learning in deep neural networks. Nat.
-Mach. Intell. 2, 665--673 (2020).
-doi:10.1038/s42256-020-00257-z.
-18. Lapuschkin, S. et al. Unmasking Clever Hans predictors and
-assessing what machines really learn. Nat. Commun. 10, 1096
-(2019). doi:10.1038/s41467-019-08987-4.
-19. Kapoor, S. \& Narayanan, A. Leakage and the reproducibility
-crisis in machine-learning-based science. Patterns 4, 100804
-(2023). doi:10.1016/j.patter.2023.100804.
-20. Joeres, R., Blumenthal, D. B. \& Kalinina, O. V. Data splitting to
-avoid information leakage with DataSAIL. Nat. Commun. 16,
-3337 (2025). doi:10.1038/s41467-025-58606-8.
-21. Roberts, D. R. et al. Cross-validation strategies for data with
-temporal, spatial, hierarchical, or phylogenetic structure.
-Ecography 40, 913--929 (2017). doi:10.1111/ecog.02881.
-22. Takamoto, M. et al. PDEBench dataset. DaRUS, periodic 1D
-compressible flow file 164672 (2022).
+\section*{Code availability}
 
-23. Choudhary, K. et al. The joint automated repository for various
-integrated simulations (JARVIS) for data-driven materials design.
-npj Comput. Mater. 6, 173 (2020).
-doi:10.1038/s41524-020-00440-1.
-24. Choudhary, K. JARVIS-DFT 3D dataset, 2022 snapshot.
-Figshare file 38521619. doi:10.6084/m9.figshare.6815699.
-25. Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R. J. \& Wasserman,
-L. Distribution-free predictive inference for regression. J. Am.
-Stat. Assoc. 113, 1094--1111 (2018).
-doi:10.1080/01621459.2017.1307116.
-26. Sirovich, L. Turbulence and the dynamics of coherent structures.
-I. Coherent structures. Q. Appl. Math. 45, 561--571 (1987).
-doi:10.1090/qam/910462.
-27. De Lathauwer, L., De Moor, B. \& Vandewalle, J. A multilinear
-singular value decomposition. SIAM J. Matrix Anal. Appl. 21,
-1253--1278 (2000). doi:10.1137/S0895479896305696.
+The public Python repository provides the encoders, decoders, metrics and dataset preparation tools. The source archive contains the exact version used in this study. The companion archive includes the experiment protocol, CPU evaluation script, score verifier and paired analysis.
 
-Competing interests
-Funding and competing-interest declarations remain to be
-confirmed.
+\noindent\href{https://github.com/shodh-ai/fail_closed_bench}{Benchmark code}\par
+\noindent{\small\url{https://github.com/shodh-ai/fail_closed_bench}}\par
 
-7
+\noindent\href{https://github.com/shodh-ai/fail_closed_bench/archive/3ae30f38c41c9092f47cef3770d62ae6619d6a40.zip}{Source ZIP for revision \texttt{3ae30f38c41c9092f47cef3770d62ae6619d6a40}}\par
 
+\section*{References}
+
+\begingroup\small
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+
+\item Lindstrom, P. Fixed-rate compressed floating-point arrays. IEEE Trans. Vis. Comput. Graph. 20, 2674--2683 (2014). doi:10.1109/TVCG.2014.2346458.
+
+\item Liang, X. et al. Error-controlled lossy compression optimized for high compression ratios of scientific datasets. In IEEE International Conference on Big Data, 438--447 (2018). doi:10.1109/BigData.2018.8622520.
+
+\item Liang, X. et al. SZ3: a modular framework for composing prediction-based error-bounded lossy compressors. IEEE Trans. Big Data 9, 485--498 (2023). doi:10.1109/TBDATA.2022.3201176.
+
+\item Ballester-Ripoll, R., Lindstrom, P. \& Pajarola, R. TTHRESH: tensor compression for multidimensional visual data. IEEE Trans. Vis. Comput. Graph. 26, 2891--2903 (2020). doi:10.1109/TVCG.2019.2904063.
+
+\item Galletti, G. et al. Physics-informed neural compression of high-dimensional plasma data. Preprint at arXiv:2602.04758 (2026).
+
+\item Takamoto, M. et al. PDEBench: an extensive benchmark for scientific machine learning. In Advances in Neural Information Processing Systems 35 (2022).
+
+\item Otness, K. et al. An extensible benchmark suite for learning to simulate physical systems. In NeurIPS Datasets and Benchmarks (2021).
+
+\item Ohana, R. et al. The Well: a large-scale collection of diverse physics simulations for machine learning. In NeurIPS Datasets and Benchmarks (2024).
+
+\item McGreivy, N. \& Hakim, A. Weak baselines and reporting biases lead to overoptimism in machine learning for fluid-related partial differential equations. Nat. Mach. Intell. 6, 1256--1269 (2024). doi:10.1038/s42256-024-00897-5.
+
+\item Xiao, H. et al. An invertible, invariant crystal representation for inverse design of solid-state materials using generative deep learning. Nat. Commun. 14, 7027 (2023). doi:10.1038/s41467-023-42870-7.
+
+\item Xie, T., Fu, X., Ganea, O.-E., Barzilay, R. \& Jaakkola, T. Crystal diffusion variational autoencoder for periodic material generation. In International Conference on Learning Representations (2022). arXiv:2110.06197.
+
+\item Yan, K. et al. Invariant tokenization of crystalline materials for language model enabled generation. In Advances in Neural Information Processing Systems 37 (2024).
+
+\item Yeo, D. A summary of industrial verification, validation, and uncertainty quantification procedures in computational fluid dynamics. NIST IR 8298 (2020). doi:10.6028/NIST.IR.8298.
+
+\item ASME. Standard for Verification and Validation in Computational Fluid Dynamics and Heat Transfer. V\&V 20-2009 (2009).
+
+\item Lin, X., Simon, M. \& Niu, N. Exploratory metamorphic testing for scientific software. Comput. Sci. Eng. 22, 78--87 (2020). doi:10.1109/MCSE.2018.2880577.
+
+\item Jia, Y. \& Harman, M. An analysis and survey of the development of mutation testing. IEEE Trans. Softw. Eng. 37, 649--678 (2011). doi:10.1109/TSE.2010.62.
+
+\item Geirhos, R. et al. Shortcut learning in deep neural networks. Nat. Mach. Intell. 2, 665--673 (2020). doi:10.1038/s42256-020-00257-z.
+
+\item Lapuschkin, S. et al. Unmasking Clever Hans predictors and assessing what machines really learn. Nat. Commun. 10, 1096 (2019). doi:10.1038/s41467-019-08987-4.
+
+\item Kapoor, S. \& Narayanan, A. Leakage and the reproducibility crisis in machine-learning-based science. Patterns 4, 100804 (2023). doi:10.1016/j.patter.2023.100804.
+
+\item Joeres, R., Blumenthal, D. B. \& Kalinina, O. V. Data splitting to avoid information leakage with DataSAIL. Nat. Commun. 16, 3337 (2025). doi:10.1038/s41467-025-58606-8.
+
+\item Roberts, D. R. et al. Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. Ecography 40, 913--929 (2017). doi:10.1111/ecog.02881.
+
+\item Takamoto, M. et al. PDEBench dataset. DaRUS, periodic 1D compressible flow file 164672 (2022).
+
+\item Choudhary, K. et al. The joint automated repository for various integrated simulations (JARVIS) for data-driven materials design. npj Comput. Mater. 6, 173 (2020). doi:10.1038/s41524-020-00440-1.
+
+\item Choudhary, K. JARVIS-DFT 3D dataset, 2022 snapshot. Figshare file 38521619. doi:10.6084/m9.figshare.6815699.
+
+\item Lei, J., G'Sell, M., Rinaldo, A., Tibshirani, R. J. \& Wasserman, L. Distribution-free predictive inference for regression. J. Am. Stat. Assoc. 113, 1094--1111 (2018). doi:10.1080/01621459.2017.1307116.
+
+\item Sirovich, L. Turbulence and the dynamics of coherent structures. I. Coherent structures. Q. Appl. Math. 45, 561--571 (1987). doi:10.1090/qam/910462.
+
+\item De Lathauwer, L., De Moor, B. \& Vandewalle, J. A multilinear singular value decomposition. SIAM J. Matrix Anal. Appl. 21, 1253--1278 (2000). doi:10.1137/S0895479896305696.
+
+\end{enumerate}
+\endgroup
+
+\section*{Funding}
+
+Shodh AI funded this work and provided the computing resources.
+
+\section*{Competing interests}
+
+The authors are employed by Shodh AI. They declare no other competing interests.
 
 \end{document}

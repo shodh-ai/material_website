@@ -1,7 +1,7 @@
                          Beyond Reconstruction Error:
                Falsification Tests for Scientific Representations
                                                               Shodh AI
-                                                     Preprint · 14 December 2026
+                                                 Preprint · Revised 17 December 2026
 
 
 Abstract
@@ -310,10 +310,10 @@ ring separates the overlapping canonical and metadata points.
 5,338 bytes per trajectory and the crystal autoencoder to 832                                                4 Methods
 bytes per structure. Direct storage of the canonical crystal ar-
                                                                                                              4.1 Data and split construction
-ray reconstructs it exactly in 558 bytes on average. Even with
-the shared payload spread over an arbitrarily large collection,                                              We select 256 trajectories without replacement from the
-the autoencoder requires 794 bytes per crystal (Supplemen-                                                   public PDEBench periodic 1D compressible Navier–Stokes
-tary Table 3).                                                                                               dataset. 6;22 We retain the source resolution of 1,024 cells and
+ray reconstructs it exactly in 558 bytes on average (Fig. 5c,d).
+Even with the shared payload spread over an arbitrarily large                                                We select 256 trajectories without replacement from the
+collection, the autoencoder requires 794 bytes per crystal                                                   public PDEBench periodic 1D compressible Navier–Stokes
+(Supplementary Table 3).                                                                                     dataset. 6;22 We retain the source resolution of 1,024 cells and
                                                                                                              16 time points per trajectory, with density, longitudinal veloc-
                                                                                                              ity and pressure. The HDF5 file is pinned to the publisher’s
 
@@ -386,112 +386,117 @@ gas total energy density is 𝑝/(𝛾 − 1) + 𝜌𝑢2 /2 with 𝛾 = 5/3    
                                                                          and carrier bytes.
 
                                                                      5
-Beyond reconstruction error                                                                                                           Shodh AI
+Beyond reconstruction error                                                                                                            Shodh AI
 
 
-  The grid comparators include SZ3 3.3.2, ZFP 1.0.1 and                 Data availability
-TTHRESH, plus POD/SVD and Tucker truncations. 1;3;4;26;27               Flow data are available from PDEBench on DaRUS and crys-
-For each grid trajectory the fixed ceilings are 24,576, 49,152          tal structures from the JARVIS-DFT archive. The companion
-and 98,304 bytes. The corresponding crystal ceilings are                archive includes the split manifest, model weights, validation
-512, 2,048 and 8,192 bytes. The crystal comparators include             traces and per-unit scores. Reconstructing the input arrays re-
-canonical coordinates and a linear basis fitted to training data.       quires the publisher data.
-Two additional controls store the full array in metadata or
-broadcast a minimal carrier, the spatial mean for flow and ze-          Code availability
-ros for crystals. The rate search evaluates a fixed menu of
-ranks or codec parameters and selects the largest measured              The public Python repository provides the encoders, de-
-package that fits the ceiling. For each eligible record a fresh         coders, metrics and dataset preparation tools. The compan-
-process decodes the selected package. We average learned re-            ion archive includes the experiment protocol, CPU evaluation
-sults across seeds within each unit before computing cohort             script, score verifier and paired analysis.
+  The grid comparators include SZ3 3.3.2, ZFP 1.0.1 and                  lection makes 5% a nominal target here. The observed crystal
+TTHRESH, plus POD/SVD and Tucker truncations. 1;3;4;26;27                false-rejection rate was 10% at the unit level.
+For each grid trajectory the fixed ceilings are 24,576, 49,152
+and 98,304 bytes. The corresponding crystal ceilings are                 Data availability
+512, 2,048 and 8,192 bytes. The crystal comparators include              Flow trajectories come from PDEBench on DaRUS and crys-
+canonical coordinates and a linear basis fitted to training data.        tals from the JARVIS-DFT archive. The companion archive
+Two additional controls store the full array in metadata or              includes the split manifest, model weights, validation traces
+broadcast a minimal carrier, the spatial mean for flow and ze-           and per-unit scores. Reconstructing the input arrays requires
+ros for crystals. The rate search evaluates a fixed menu of              the publisher data.
+ranks or codec parameters and selects the largest measured               https://darus.uni-stuttgart.de/api/access/datafile/164672
+package that fits the ceiling. For each eligible record a fresh          https://doi.org/10.6084/m9.figshare.6815699
+process decodes the selected package. We average learned re-
+sults across seeds within each unit before computing cohort              Code availability
 means.
-                                                                        References
-5 Discussion                                                             1. Lindstrom, P. Fixed-rate compressed floating-point arrays. IEEE
-                                                                            Trans. Vis. Comput. Graph. 20, 2674–2683 (2014).
-A velocity reversal changes the sign of a contribution to                   doi:10.1109/TVCG.2014.2346458.
-momentum and leaves its contribution to kinetic energy un-               2. Liang, X. et al. Error-controlled lossy compression optimized for
-changed. If the affected strip is narrow, a global norm also                high compression ratios of scientific datasets. In IEEE
-averages its error over many unchanged cells. The extra sen-                International Conference on Big Data, 438–447 (2018).
-sitivity of the momentum diagnostic in this experiment illus-               doi:10.1109/BigData.2018.8622520.
-trates how a physical quantity can expose the effect of a local          3. Liang, X. et al. SZ3: a modular framework for composing
-change.                                                                     prediction-based error-bounded lossy compressors. IEEE Trans.
-   For crystals, the relevant geometry explains why counting                Big Data 9, 485–498 (2023).
-                                                                            doi:10.1109/TBDATA.2022.3201176.
-rejections alone can mislead. Adding a multiple of one lattice
-                                                                         4. Ballester-Ripoll, R., Lindstrom, P. & Pajarola, R. TTHRESH:
-vector to another preserves the determinant. Moving sites in-
-                                                                            tensor compression for multidimensional visual data. IEEE
-side a fixed cell also preserves its volume. Volume was the                 Trans. Vis. Comput. Graph. 26, 2891–2903 (2020).
-only diagnostic that crossed its joint threshold on any of the              doi:10.1109/TVCG.2019.2904063.
-altered crystals. A detector responding to a pre-existing vol-           5. Galletti, G. et al. Physics-informed neural compression of
-ume error can therefore appear sensitive to a shear even when               high-dimensional plasma data. Preprint at arXiv:2602.04758
-its decision stays fixed. Reporting the paired decision along-              (2026).
-side the aggregate rejection rate reveals this distinction.              6. Takamoto, M. et al. PDEBench: an extensive benchmark for
-   The pipeline experiment illustrates a complementary issue.               scientific machine learning. In Advances in Neural Information
-Two records can carry identical values and disagree about how               Processing Systems 35 (2022).
-to use them. A split identifier determines whether a sample be-          7. Otness, K. et al. An extensible benchmark suite for learning to
-                                                                            simulate physical systems. In NeurIPS Datasets and Benchmarks
-longs to an independent evaluation set. A unit declaration de-
-                                                                            (2021).
-termines the scale a downstream calculation will apply. Test-
-                                                                         8. Ohana, R. et al. The Well: a large-scale collection of diverse
-ing these facts directly keeps their contribution separate from             physics simulations for machine learning. In NeurIPS Datasets
-the measured sensitivity of physical diagnostics.                           and Benchmarks (2024).
-                                                                         9. McGreivy, N. & Hakim, A. Weak baselines and reporting biases
-5.1 Limitations
-                                                                            lead to overoptimism in machine learning for fluid-related partial
-This retrospective analysis reuses a previously evaluated co-               differential equations. Nat. Mach. Intell. 6, 1256–1269 (2024).
-hort of one-dimensional periodic flows and small crystals.                  doi:10.1038/s42256-024-00897-5.
-The paired decision analysis is exploratory. Injected changes           10. Xiao, H. et al. An invertible, invariant crystal representation for
-measure sensitivity to the specified operations and intensi-                inverse design of solid-state materials using generative deep
-ties. Their frequency in deployed compressors is unknown.                   learning. Nat. Commun. 14, 7027 (2023).
-                                                                            doi:10.1038/s41467-023-42870-7.
+                                                                         The public Python repository provides the encoders, de-
+                                                                         coders, metrics and dataset preparation tools. The source
+5 Discussion
+                                                                         archive contains the exact version used in this study. The com-
+A velocity reversal changes the sign of a contribution to                panion archive includes the experiment protocol, CPU evalu-
+momentum and leaves its contribution to kinetic energy un-               ation script, score verifier and paired analysis.
+changed. If the affected strip is narrow, a global norm also             https://github.com/shodh-ai/fail_closed_bench
+averages its error over many unchanged cells. The extra sen-             https://github.com/shodh-ai/fail_closed_bench/archive/
+sitivity of the momentum diagnostic in this experiment illus-            3ae30f38c41c9092f47cef3770d62ae6619d6a40.zip
+trates how a physical quantity can expose the effect of a local
+change.                                                                  References
+   For crystals, the relevant geometry explains why counting              1. Lindstrom, P. Fixed-rate compressed floating-point arrays. IEEE
+rejections alone can mislead. Adding a multiple of one lattice               Trans. Vis. Comput. Graph. 20, 2674–2683 (2014).
+vector to another preserves the determinant. Moving sites in-                doi:10.1109/TVCG.2014.2346458.
+side a fixed cell also preserves its volume. Volume was the               2. Liang, X. et al. Error-controlled lossy compression optimized for
+only diagnostic that crossed its joint threshold on any of the al-           high compression ratios of scientific datasets. In IEEE
+                                                                             International Conference on Big Data, 438–447 (2018).
+tered crystals. At the nominal 5% target, joint split conformal
+                                                                             doi:10.1109/BigData.2018.8622520.
+calibration on the 33 → 8 → 4 autoencoder’s large baseline ge-
+                                                                          3. Liang, X. et al. SZ3: a modular framework for composing
+ometric errors (Fig. 5c,d) yielded cell Gram and pair-distance               prediction-based error-bounded lossy compressors. IEEE Trans.
+thresholds (𝑎𝑗 𝑞) of 2.20 and 2.17, exceeding even the largest               Big Data 9, 485–498 (2023).
+errors at 𝑠 = 0.45 (1.94 and 0.94, respectively). A detector re-             doi:10.1109/TBDATA.2022.3201176.
+sponding to a pre-existing volume error can therefore appear              4. Ballester-Ripoll, R., Lindstrom, P. & Pajarola, R. TTHRESH:
+sensitive to a shear even when its decision stays fixed. Report-             tensor compression for multidimensional visual data. IEEE
+ing the paired decision alongside the aggregate rejection rate               Trans. Vis. Comput. Graph. 26, 2891–2903 (2020).
+reveals this distinction.                                                    doi:10.1109/TVCG.2019.2904063.
+   The pipeline experiment illustrates a complementary issue.             5. Galletti, G. et al. Physics-informed neural compression of
+Two records can carry identical values and disagree about how                high-dimensional plasma data. Preprint at arXiv:2602.04758
+                                                                             (2026).
+to use them. A split identifier determines whether a sample be-
+                                                                          6. Takamoto, M. et al. PDEBench: an extensive benchmark for
+longs to an independent evaluation set. A unit declaration de-               scientific machine learning. In Advances in Neural Information
+termines the scale a downstream calculation will apply. Test-                Processing Systems 35 (2022).
+ing these facts directly keeps their contribution separate from           7. Otness, K. et al. An extensible benchmark suite for learning to
+the measured sensitivity of physical diagnostics.                            simulate physical systems. In NeurIPS Datasets and Benchmarks
+                                                                             (2021).
+5.1 Limitations                                                           8. Ohana, R. et al. The Well: a large-scale collection of diverse
+This retrospective analysis reuses a previously evaluated co-                physics simulations for machine learning. In NeurIPS Datasets
+hort of one-dimensional periodic flows and small crystals.                   and Benchmarks (2024).
+The paired decision analysis is exploratory. Injected changes             9. McGreivy, N. & Hakim, A. Weak baselines and reporting biases
+measure sensitivity to the specified operations and intensi-                 lead to overoptimism in machine learning for fluid-related partial
+ties. Their frequency in deployed compressors is unknown.                    differential equations. Nat. Mach. Intell. 6, 1256–1269 (2024).
+                                                                             doi:10.1038/s42256-024-00897-5.
 The pipeline results describe deterministic checks of recorded
-                                                                        11. Xie, T., Fu, X., Ganea, O.-E., Barzilay, R. & Jaakkola, T. Crystal
+                                                                         10. Xiao, H. et al. An invertible, invariant crystal representation for
 membership, declared units and byte counts. The crystal diag-
-                                                                            diffusion variational autoencoder for periodic material
-nostics measure geometry within a fixed cell convention and                 generation. In International Conference on Learning
-a finite image search.                                                      Representations (2022). arXiv:2110.06197.
-   Checkpoint selection and threshold calibration share the             12. Yan, K. et al. Invariant tokenization of crystalline materials for
-48 validation units. The usual split conformal guarantee as-                language model enabled generation. In Advances in Neural
-sumes exchangeable calibration and evaluation scores for a                  Information Processing Systems 37 (2024).
-fixed scoring rule. Reuse of the validation data for model se-          13. Yeo, D. A summary of industrial verification, validation, and
-lection makes 5% a nominal target here. The observed crystal                uncertainty quantification procedures in computational fluid
-false-rejection rate was 10% at the unit level.                             dynamics. NIST IR 8298 (2020). doi:10.6028/NIST.IR.8298.
-                                                                        14. ASME. Standard for Verification and Validation in
-                                                                            Computational Fluid Dynamics and Heat Transfer. V&V
-                                                                            20-2009 (2009).
+                                                                             inverse design of solid-state materials using generative deep
+nostics measure geometry within a fixed cell convention and                  learning. Nat. Commun. 14, 7027 (2023).
+a finite image search.                                                       doi:10.1038/s41467-023-42870-7.
+   Checkpoint selection and threshold calibration share the              11. Xie, T., Fu, X., Ganea, O.-E., Barzilay, R. & Jaakkola, T. Crystal
+48 validation units. The usual split conformal guarantee as-                 diffusion variational autoencoder for periodic material
+sumes exchangeable calibration and evaluation scores for a                   generation. In International Conference on Learning
+fixed scoring rule. Reuse of the validation data for model se-               Representations (2022). arXiv:2110.06197.
 
 
 
-
-                                                                    6
+                                                                     6
 Beyond reconstruction error                                                                                                              Shodh AI
 
 
-15. Lin, X., Simon, M. & Niu, N. Exploratory metamorphic testing             23. Choudhary, K. et al. The joint automated repository for various
-    for scientific software. Comput. Sci. Eng. 22, 78–87 (2020).                 integrated simulations (JARVIS) for data-driven materials design.
-    doi:10.1109/MCSE.2018.2880577.                                               npj Comput. Mater. 6, 173 (2020).
-16. Jia, Y. & Harman, M. An analysis and survey of the development               doi:10.1038/s41524-020-00440-1.
-    of mutation testing. IEEE Trans. Softw. Eng. 37, 649–678 (2011).         24. Choudhary, K. JARVIS-DFT 3D dataset, 2022 snapshot.
-    doi:10.1109/TSE.2010.62.                                                     Figshare file 38521619. doi:10.6084/m9.figshare.6815699.
-17. Geirhos, R. et al. Shortcut learning in deep neural networks. Nat.       25. Lei, J., G’Sell, M., Rinaldo, A., Tibshirani, R. J. & Wasserman,
-    Mach. Intell. 2, 665–673 (2020).                                             L. Distribution-free predictive inference for regression. J. Am.
-    doi:10.1038/s42256-020-00257-z.                                              Stat. Assoc. 113, 1094–1111 (2018).
-18. Lapuschkin, S. et al. Unmasking Clever Hans predictors and                   doi:10.1080/01621459.2017.1307116.
-    assessing what machines really learn. Nat. Commun. 10, 1096              26. Sirovich, L. Turbulence and the dynamics of coherent structures.
-    (2019). doi:10.1038/s41467-019-08987-4.                                      I. Coherent structures. Q. Appl. Math. 45, 561–571 (1987).
-19. Kapoor, S. & Narayanan, A. Leakage and the reproducibility                   doi:10.1090/qam/910462.
-    crisis in machine-learning-based science. Patterns 4, 100804             27. De Lathauwer, L., De Moor, B. & Vandewalle, J. A multilinear
-    (2023). doi:10.1016/j.patter.2023.100804.                                    singular value decomposition. SIAM J. Matrix Anal. Appl. 21,
-20. Joeres, R., Blumenthal, D. B. & Kalinina, O. V. Data splitting to            1253–1278 (2000). doi:10.1137/S0895479896305696.
-    avoid information leakage with DataSAIL. Nat. Commun. 16,
-    3337 (2025). doi:10.1038/s41467-025-58606-8.
-21. Roberts, D. R. et al. Cross-validation strategies for data with          Competing interests
+12. Yan, K. et al. Invariant tokenization of crystalline materials for       22. Takamoto, M. et al. PDEBench dataset. DaRUS, periodic 1D
+    language model enabled generation. In Advances in Neural                     compressible flow file 164672 (2022).
+    Information Processing Systems 37 (2024).                                23. Choudhary, K. et al. The joint automated repository for various
+13. Yeo, D. A summary of industrial verification, validation, and                integrated simulations (JARVIS) for data-driven materials design.
+    uncertainty quantification procedures in computational fluid                 npj Comput. Mater. 6, 173 (2020).
+    dynamics. NIST IR 8298 (2020). doi:10.6028/NIST.IR.8298.                     doi:10.1038/s41524-020-00440-1.
+14. ASME. Standard for Verification and Validation in                        24. Choudhary, K. JARVIS-DFT 3D dataset, 2022 snapshot.
+    Computational Fluid Dynamics and Heat Transfer. V&V                          Figshare file 38521619. doi:10.6084/m9.figshare.6815699.
+    20-2009 (2009).                                                          25. Lei, J., G’Sell, M., Rinaldo, A., Tibshirani, R. J. & Wasserman,
+15. Lin, X., Simon, M. & Niu, N. Exploratory metamorphic testing                 L. Distribution-free predictive inference for regression. J. Am.
+    for scientific software. Comput. Sci. Eng. 22, 78–87 (2020).                 Stat. Assoc. 113, 1094–1111 (2018).
+    doi:10.1109/MCSE.2018.2880577.                                               doi:10.1080/01621459.2017.1307116.
+16. Jia, Y. & Harman, M. An analysis and survey of the development           26. Sirovich, L. Turbulence and the dynamics of coherent structures.
+    of mutation testing. IEEE Trans. Softw. Eng. 37, 649–678 (2011).             I. Coherent structures. Q. Appl. Math. 45, 561–571 (1987).
+    doi:10.1109/TSE.2010.62.                                                     doi:10.1090/qam/910462.
+17. Geirhos, R. et al. Shortcut learning in deep neural networks. Nat.       27. De Lathauwer, L., De Moor, B. & Vandewalle, J. A multilinear
+    Mach. Intell. 2, 665–673 (2020).                                             singular value decomposition. SIAM J. Matrix Anal. Appl. 21,
+    doi:10.1038/s42256-020-00257-z.                                              1253–1278 (2000). doi:10.1137/S0895479896305696.
+18. Lapuschkin, S. et al. Unmasking Clever Hans predictors and
+    assessing what machines really learn. Nat. Commun. 10, 1096
+    (2019). doi:10.1038/s41467-019-08987-4.                                  Funding
+19. Kapoor, S. & Narayanan, A. Leakage and the reproducibility
+                                                                             Shodh AI funded this work and provided the computing re-
+    crisis in machine-learning-based science. Patterns 4, 100804
+    (2023). doi:10.1016/j.patter.2023.100804.
+                                                                             sources.
+20. Joeres, R., Blumenthal, D. B. & Kalinina, O. V. Data splitting to
+    avoid information leakage with DataSAIL. Nat. Commun. 16,                Competing interests
+    3337 (2025). doi:10.1038/s41467-025-58606-8.                             The authors are employed by Shodh AI. They declare no other
+21. Roberts, D. R. et al. Cross-validation strategies for data with          competing interests.
     temporal, spatial, hierarchical, or phylogenetic structure.
-                                                                             Funding and competing-interest declarations remain to be
     Ecography 40, 913–929 (2017). doi:10.1111/ecog.02881.
-                                                                             confirmed.
-22. Takamoto, M. et al. PDEBench dataset. DaRUS, periodic 1D
-    compressible flow file 164672 (2022).
 
 
 
